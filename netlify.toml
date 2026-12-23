@@ -1,6 +1,8 @@
 [build]
   # npm ci installs exactly what package-lock.json lists and fails if it is out of date.
-  command = "npm ci && npm run build"
+  # npm run migrate applies pending Payload migrations to this context's DATABASE_URI and
+  # fails on schema drift, so a bad migration stops the deploy before anything is published.
+  command = "npm ci && npm run migrate && npm run build"
   publish = ".next"
 
 [build.environment]

@@ -77,6 +77,38 @@ jobs:
       - name: next build
         run: npm run build
 
+  migrations:
+    name: Migrations (fresh database)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Throwaway Postgres that exists only for this job. Runs every migration from an
+    # empty database, then the drift check confirms the result matches the Payload
+    # config. Catches a schema change that was committed without a migration.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U ci" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URI: postgresql://ci:ci@127.0.0.1:5432/ci
+      PAYLOAD_SECRET: ci-only-not-a-real-secret
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Run all migrations, then check for drift
+        run: npm run migrate
+      - name: Running again is a no-op
+        run: npm run migrate
+
   secrets:
     name: Secret scan (gitleaks)
     runs-on: ubuntu-latest
