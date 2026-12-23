@@ -8,8 +8,11 @@ import { EnterpriseBanner } from '@/components/sections/EnterpriseBanner'
 import { PricingComparisonTable } from '@/components/sections/PricingComparisonTable'
 import { PricingFAQ } from '@/components/sections/PricingFAQ'
 import { PricingCTA } from '@/components/sections/PricingCTA'
+import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 
-export const dynamic = 'force-dynamic'
+// Static + ISR. Payload afterChange hooks call revalidateTag() for instant updates;
+// the hourly window is a safety net for data that is not tag-tracked.
+export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
@@ -39,6 +42,7 @@ export default async function PricingPage(): Promise<React.ReactElement> {
   try {
     page = (await getCachedGlobal('pricing-page', 1)()) as PricingPageType
   } catch (error) {
+    rethrowRenderError(error)
     console.error('Failed to fetch pricing-page global:', error)
     return (
       <main className="flex min-h-[60vh] items-center justify-center">

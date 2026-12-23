@@ -11,8 +11,17 @@ import { DocsContent } from '@/components/sections/DocsLayout/DocsContent'
 import { DocsBottomNav } from '@/components/sections/DocsLayout/DocsBottomNav'
 import { DocsFeedback } from '@/components/sections/DocsLayout/DocsFeedback'
 import { getDocsSidebar } from '@/lib/getDocsSidebar'
+import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 
-export const dynamic = 'force-dynamic'
+// Static + ISR. Payload afterChange hooks call revalidateTag() for instant updates;
+// the hourly window is a safety net for data that is not tag-tracked.
+export const revalidate = 3600
+
+// Returning [] enables ISR for this dynamic route: each page renders on its first
+// request, is cached, and is then served from cache until revalidated.
+export async function generateStaticParams() {
+  return []
+}
 
 // ── Helpers ──
 
@@ -202,6 +211,7 @@ export default async function DocsSlugPage({
       </DocsLayout>
     )
   } catch (error) {
+    rethrowRenderError(error)
     console.error('Failed to render doc page:', error)
     return (
       <main className="min-h-[60vh] flex items-center justify-center">

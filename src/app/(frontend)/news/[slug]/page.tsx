@@ -12,6 +12,7 @@ import { NewsArticleHeader } from '@/components/sections/NewsArticleHeader'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { NewsArticleFooter } from '@/components/sections/NewsArticleFooter'
 import type { NewsCard } from '@/components/sections/NewsListingClient'
+import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 
 function formatDate(dateString: string): string {
   const date = new Date(dateString)
@@ -71,7 +72,15 @@ async function getRelatedArticles(currentId: number): Promise<NewsCard[]> {
   return result.docs.map(toCard)
 }
 
-export const dynamic = 'force-dynamic'
+// Static + ISR. Payload afterChange hooks call revalidateTag() for instant updates;
+// the hourly window is a safety net for data that is not tag-tracked.
+export const revalidate = 3600
+
+// Returning [] enables ISR for this dynamic route: each page renders on its first
+// request, is cached, and is then served from cache until revalidated.
+export async function generateStaticParams() {
+  return []
+}
 
 export async function generateMetadata({
   params,
@@ -137,6 +146,7 @@ export default async function NewsArticlePage({
       </main>
     )
   } catch (error) {
+    rethrowRenderError(error)
     console.error('Failed to render news article:', error)
     return (
       <main className="min-h-[60vh] flex items-center justify-center">

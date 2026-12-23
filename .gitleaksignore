@@ -1,0 +1,10 @@
+# Reviewed false positives. Each line is one finding, identified as commit:file:rule:line.
+# All of these are API documentation examples with placeholder keys
+# (rvn_live_your_key_here, YOUR_API_KEY), not real credentials.
+# Before adding a line here, confirm the value is not a real secret.
+fb5a2bf5f382842c189c4e487ce5c5e31ee666cd:src/scripts/seed-docs-content.ts:curl-auth-header:968
+fb5a2bf5f382842c189c4e487ce5c5e31ee666cd:src/scripts/seed-docs-content.ts:curl-auth-header:1006
+fb5a2bf5f382842c189c4e487ce5c5e31ee666cd:src/scripts/seed-docs-content.ts:curl-auth-header:1065
+fb5a2bf5f382842c189c4e487ce5c5e31ee666cd:src/scripts/seed-docs-content.ts:curl-auth-header:1091
+f282c7da18ef069413eecb95ef78d05321fef0b6:src/scripts/seed-docs.ts:curl-auth-header:403
+93b91c7a424383eac0d402374553154638b309f7:src/components/sections/_docs/docsData.ts:curl-auth-header:254

@@ -1,6 +1,8 @@
 [build]
-  command = "rm -rf node_modules && npm install && npm run build"
+  # npm ci installs exactly what package-lock.json lists and fails if it is out of date.
+  command = "npm ci && npm run build"
   publish = ".next"
 
 [build.environment]
   NODE_VERSION = "20"
+  NEXT_TELEMETRY_DISABLED = "1"

@@ -8,8 +8,11 @@ import { BeforeAfter } from '@/components/sections/BeforeAfter'
 import { ValueProps } from '@/components/sections/ValueProps'
 import { WhyFAQ } from '@/components/sections/WhyFAQ'
 import { WhyCTA } from '@/components/sections/WhyCTA'
+import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 
-export const dynamic = 'force-dynamic'
+// Static + ISR. Payload afterChange hooks call revalidateTag() for instant updates;
+// the hourly window is a safety net for data that is not tag-tracked.
+export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
@@ -30,6 +33,7 @@ export default async function WhyRevnatorPage(): Promise<React.ReactElement> {
   try {
     page = (await getCachedGlobal('why-revnator', 1)()) as WhyRevnatorType
   } catch (error) {
+    rethrowRenderError(error)
     console.error('Failed to fetch why-revnator global:', error)
     return (
       <main className="flex min-h-[60vh] items-center justify-center">

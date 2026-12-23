@@ -16,8 +16,11 @@ import { getCachedGlobal } from '@/utilities/getGlobals'
 
 import { ResourcesHub } from '@/components/sections/ResourcesHub'
 import { ResourcesHubClient, type ResourceCard } from '@/components/sections/ResourcesHubClient'
+import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 
-export const dynamic = 'force-dynamic'
+// Static + ISR. Payload afterChange hooks call revalidateTag() for instant updates;
+// the hourly window is a safety net for data that is not tag-tracked.
+export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
@@ -172,6 +175,7 @@ export default async function ResourcesPage(): Promise<React.ReactElement> {
       </main>
     )
   } catch (error) {
+    rethrowRenderError(error)
     console.error('Failed to render resources hub:', error)
     return (
       <main className="min-h-[60vh] flex items-center justify-center">

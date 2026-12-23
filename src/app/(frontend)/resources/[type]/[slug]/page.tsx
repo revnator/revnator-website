@@ -19,6 +19,7 @@ import { WebinarLayout } from '@/components/sections/WebinarLayout'
 import { WhitepaperLayout } from '@/components/sections/WhitepaperLayout'
 import { TemplateLayout } from '@/components/sections/TemplateLayout'
 import { SuccessStoryLayout } from '@/components/sections/SuccessStoryLayout'
+import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 
 const validTypes = ['ebooks', 'case-studies', 'webinars', 'whitepapers', 'templates', 'success-stories'] as const
 type ResourceType = (typeof validTypes)[number]
@@ -55,7 +56,15 @@ async function getResource(type: ResourceType, slug: string): Promise<unknown | 
   return fetcher()
 }
 
-export const dynamic = 'force-dynamic'
+// Static + ISR. Payload afterChange hooks call revalidateTag() for instant updates;
+// the hourly window is a safety net for data that is not tag-tracked.
+export const revalidate = 3600
+
+// Returning [] enables ISR for this dynamic route: each page renders on its first
+// request, is cached, and is then served from cache until revalidated.
+export async function generateStaticParams() {
+  return []
+}
 
 export async function generateMetadata({
   params,
@@ -125,6 +134,7 @@ export default async function ResourceDetailPage({
         notFound()
     }
   } catch (error) {
+    rethrowRenderError(error)
     console.error('Failed to render resource detail:', error)
     return (
       <main className="min-h-[60vh] flex items-center justify-center">

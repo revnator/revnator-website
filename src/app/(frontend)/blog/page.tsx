@@ -10,8 +10,11 @@ import { BlogHero } from '@/components/sections/BlogHero'
 import { BlogFeaturedPost } from '@/components/sections/BlogFeaturedPost'
 import { BlogListingClient } from '@/components/sections/BlogListingClient'
 import type { BlogPostCard } from '@/components/sections/_blog/types'
+import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 
-export const dynamic = 'force-dynamic'
+// Static + ISR. Payload afterChange hooks call revalidateTag() for instant updates;
+// the hourly window is a safety net for data that is not tag-tracked.
+export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: 'Blog | Revnator',
@@ -95,6 +98,7 @@ export default async function BlogPage(): Promise<React.ReactElement> {
       </main>
     )
   } catch (error) {
+    rethrowRenderError(error)
     console.error('Failed to render blog listing:', error)
     return (
       <main className="min-h-[60vh] flex items-center justify-center">

@@ -21,6 +21,7 @@ import {
   toRelatedModulesData,
   toCTAData,
 } from '@/lib/adapters/module'
+import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 
 const getModuleBySlug = (slug: string) =>
   unstable_cache(
@@ -41,7 +42,15 @@ const getModuleBySlug = (slug: string) =>
     { tags: [`module-${slug}`] },
   )
 
-export const dynamic = 'force-dynamic'
+// Static + ISR. Payload afterChange hooks call revalidateTag() for instant updates;
+// the hourly window is a safety net for data that is not tag-tracked.
+export const revalidate = 3600
+
+// Returning [] enables ISR for this dynamic route: each page renders on its first
+// request, is cached, and is then served from cache until revalidated.
+export async function generateStaticParams() {
+  return []
+}
 
 export async function generateMetadata({
   params,
@@ -102,6 +111,7 @@ export default async function ModulePage({
       </main>
     )
   } catch (error) {
+    rethrowRenderError(error)
     console.error('Failed to render module page:', error)
     return (
       <main className="min-h-[60vh] flex items-center justify-center">
