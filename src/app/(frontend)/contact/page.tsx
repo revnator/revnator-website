@@ -5,8 +5,11 @@ import { getCachedGlobal } from '@/utilities/getGlobals'
 import { ContactHero } from '@/components/sections/ContactHero'
 import { ContactOptions } from '@/components/sections/ContactOptions'
 import { ContactMain } from '@/components/sections/ContactMain'
+import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 
-export const dynamic = 'force-dynamic'
+// Static + ISR. Payload afterChange hooks call revalidateTag() for instant updates;
+// the hourly window is a safety net for data that is not tag-tracked.
+export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
@@ -27,6 +30,7 @@ export default async function ContactPage(): Promise<React.ReactElement> {
   try {
     page = (await getCachedGlobal('contact-page', 1)()) as ContactPageType
   } catch (error) {
+    rethrowRenderError(error)
     console.error('Failed to fetch contact-page global:', error)
     return (
       <main className="flex min-h-[60vh] items-center justify-center">

@@ -2,7 +2,6 @@
 
 import React, { useState, useMemo, useEffect } from 'react'
 import Link from 'next/link'
-import { useSearchParams } from 'next/navigation'
 import { ImageIcon } from 'lucide-react'
 import { cn } from '@/utilities/ui'
 import type { BlogPostCard } from '../_blog/types'
@@ -81,13 +80,15 @@ export function BlogListingClient({
   posts: BlogPostCard[]
   categories: string[]
 }): React.ReactElement {
-  const searchParams = useSearchParams()
   const [activeFilter, setActiveFilter] = useState('All')
-  // Initialise from the ?page= query param so shared links land on the right page.
-  const [currentPage, setCurrentPage] = useState(() => {
-    const raw = parseInt(searchParams.get('page') ?? '1', 10)
-    return Number.isFinite(raw) && raw > 0 ? raw : 1
-  })
+  const [currentPage, setCurrentPage] = useState(1)
+
+  // Read ?page= after mount so shared links land on the right page. Reading it from
+  // window (not useSearchParams) keeps page 1 in the statically rendered HTML.
+  useEffect(() => {
+    const raw = parseInt(new URLSearchParams(window.location.search).get('page') ?? '1', 10)
+    if (Number.isFinite(raw) && raw > 1) setCurrentPage(raw)
+  }, [])
 
   const filteredPosts = useMemo(
     () =>

@@ -18,8 +18,11 @@ import './globals.css'
 import { getServerSideURL } from '@/utilities/getURL'
 import { getImageUrl } from '@/lib/getImageUrl'
 import { getOgImageUrl } from '@/lib/getOgImageUrl'
+import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 
-export const dynamic = 'force-dynamic'
+// Static + ISR. Payload afterChange hooks call revalidateTag() for instant updates;
+// the hourly window is a safety net for data that is not tag-tracked.
+export const revalidate = 3600
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -50,11 +53,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   try {
     header = await Header()
   } catch (error) {
+    rethrowRenderError(error)
     console.error('Layout Header fetch failed:', error)
   }
   try {
     footer = await Footer()
   } catch (error) {
+    rethrowRenderError(error)
     console.error('Layout Footer fetch failed:', error)
   }
 
@@ -62,6 +67,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   try {
     siteSettings = (await getCachedGlobal('site-settings', 1)()) as SiteSetting
   } catch (error) {
+    rethrowRenderError(error)
     console.error('Layout site settings fetch failed:', error)
   }
 
@@ -137,6 +143,7 @@ export async function generateMetadata(): Promise<Metadata> {
       },
     }
   } catch (error) {
+    rethrowRenderError(error)
     console.error('Layout metadata fetch failed:', error)
     return {
       metadataBase: new URL(getServerSideURL()),

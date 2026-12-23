@@ -13,6 +13,7 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import { BlogPostFooter } from '@/components/sections/BlogPostFooter'
 import { RelatedPosts } from '@/components/sections/RelatedPosts'
 import type { BlogPostCard } from '@/components/sections/_blog/types'
+import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 
 function formatDate(dateString: string): string {
   const date = new Date(dateString)
@@ -108,7 +109,15 @@ async function getRelatedPosts(post: BlogPost): Promise<BlogPostCard[]> {
   return filler.docs.map(toCard)
 }
 
-export const dynamic = 'force-dynamic'
+// Static + ISR. Payload afterChange hooks call revalidateTag() for instant updates;
+// the hourly window is a safety net for data that is not tag-tracked.
+export const revalidate = 3600
+
+// Returning [] enables ISR for this dynamic route: each page renders on its first
+// request, is cached, and is then served from cache until revalidated.
+export async function generateStaticParams() {
+  return []
+}
 
 export async function generateMetadata({
   params,
@@ -168,6 +177,7 @@ export default async function BlogPostPage({
       </main>
     )
   } catch (error) {
+    rethrowRenderError(error)
     console.error('Failed to render blog post:', error)
     return (
       <main className="min-h-[60vh] flex items-center justify-center">

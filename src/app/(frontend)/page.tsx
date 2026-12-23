@@ -10,14 +10,18 @@ import { StatsBar } from '@/components/sections/StatsBar'
 import { Testimonials } from '@/components/sections/Testimonials'
 import { Integrations } from '@/components/sections/Integrations'
 import { FinalCTA } from '@/components/sections/FinalCTA'
+import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 
-export const dynamic = 'force-dynamic'
+// Static + ISR. Payload afterChange hooks call revalidateTag() for instant updates;
+// the hourly window is a safety net for data that is not tag-tracked.
+export const revalidate = 3600
 
 export default async function HomePage(): Promise<React.ReactElement> {
   let page: HomePageType
   try {
     page = (await getCachedGlobal('home-page', 1)()) as HomePageType
   } catch (error) {
+    rethrowRenderError(error)
     console.error('Failed to fetch home-page global:', error)
     return (
       <main className="flex min-h-[60vh] items-center justify-center">

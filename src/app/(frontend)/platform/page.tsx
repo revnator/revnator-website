@@ -7,8 +7,11 @@ import { PlatformModulesGrid } from '@/components/sections/PlatformModulesGrid'
 import { PlatformConnected } from '@/components/sections/PlatformConnected'
 import { PlatformPricingTeaser } from '@/components/sections/PlatformPricingTeaser'
 import { PlatformFinalCTA } from '@/components/sections/PlatformFinalCTA'
+import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 
-export const dynamic = 'force-dynamic'
+// Static + ISR. Payload afterChange hooks call revalidateTag() for instant updates;
+// the hourly window is a safety net for data that is not tag-tracked.
+export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
@@ -29,6 +32,7 @@ export default async function PlatformPage(): Promise<React.ReactElement> {
   try {
     page = (await getCachedGlobal('platform-page', 1)()) as PlatformPageType
   } catch (error) {
+    rethrowRenderError(error)
     console.error('Failed to fetch platform-page global:', error)
     return (
       <main className="flex min-h-[60vh] items-center justify-center">
