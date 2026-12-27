@@ -491,7 +491,10 @@ const flowBlock = (h: Head, bg: Bg, anchor?: string): Block => ({
   settings: set(bg, anchor),
 })
 
-function pages(capIds: Map<string, number>): { slug: string; title: string; description: string; layout: Block[] }[] {
+function pages(
+  capIds: Map<string, number>,
+  moduleId: (s?: string) => number | undefined,
+): { slug: string; title: string; description: string; layout: Block[] }[] {
   const how = (display: 'animated' | 'numbered', h: Head, bg: Bg): Block => ({
     blockType: 'howItWorks',
     head: head(h),
@@ -696,7 +699,7 @@ function pages(capIds: Map<string, number>): { slug: string; title: string; desc
           afterLabel: 'In Revnator',
           rows: why.replaces.map((r) => {
             const f = features.find((x) => x.slug === r.feature)
-            return { before: r.tool, after: r.with, href: f ? `/platform/${f.module}/${moduleSlug(f.slug)}` : undefined }
+            return { before: r.tool, after: r.with, href: f ? `/platform/${moduleSlug(f.slug)}` : undefined }
           }),
           settings: set('sunken'),
         },
@@ -732,12 +735,12 @@ function pages(capIds: Map<string, number>): { slug: string; title: string; desc
           statement:
             'Revnator helps lean teams grow revenue by putting data, operations, orchestration and analytics in one platform, with intelligence that works alongside people.',
           text: 'Revenue is sales volume multiplied by price. Volume comes from marketing, sales, partnerships and customer success. It rises with operational efficiency, which shortens the sales cycle, and with better support, which brings retention, upsell and referrals. Revnator gives each of those teams the same record to work from, so the effort of one adds to the others.',
-          art: 'none',
+          art: 'revenueEquation',
           settings: set(),
         },
         {
           blockType: 'cards',
-          style: 'timeline',
+          style: 'numbered',
           columns: '4',
           head: head({
             eyebrow: 'Our story',
@@ -749,9 +752,9 @@ function pages(capIds: Map<string, number>): { slug: string; title: string; desc
         },
         {
           blockType: 'cards',
-          style: 'plain',
+          style: 'list',
           columns: '3',
-          head: head({ eyebrow: 'What we believe', title: 'The rules behind every decision' }),
+          head: head({ eyebrow: 'What we believe', title: 'The rules behind every decision', layout: 'split' }),
           items: beliefs.map((b) => ({ title: b.title, text: b.text })),
           settings: set(),
         },
@@ -779,12 +782,13 @@ function pages(capIds: Map<string, number>): { slug: string; title: string; desc
         roadmapBlock({ eyebrow: 'Where we are going', title: 'The path to autonomous revenue' }, 'sunken'),
         {
           blockType: 'cards',
-          style: 'plain',
+          style: 'person',
           columns: '2',
           head: head({
             eyebrow: 'The team',
             title: 'Meet the founder',
             lead: 'Revnator is a founder-led company, and the team is growing.',
+            layout: 'split',
           }),
           items: [{ kicker: founder.role, title: founder.name, text: founder.bio }],
           settings: set(),
@@ -878,14 +882,17 @@ function pages(capIds: Map<string, number>): { slug: string; title: string; desc
       ],
     },
     {
-      slug: 'agencies',
+      slug: 'for-agencies',
       title: agencies.title,
       description: agencies.lead,
       layout: [
-        hero('Solutions · Agencies', 'The revenue platform for client-first agencies', agencies.lead, [
-          btn('Start free', START),
-          btn('Talk to our team', DEMO, 'outline'),
-        ]),
+        {
+          ...hero('Solutions · Agencies', 'The revenue platform for client-first agencies', agencies.lead, [
+            btn('Start free', START),
+            btn('Talk to our team', DEMO, 'outline'),
+          ]),
+          highlights: list(agencies.kinds),
+        } as Block,
         {
           blockType: 'cards',
           style: 'numbered',
@@ -897,14 +904,14 @@ function pages(capIds: Map<string, number>): { slug: string; title: string; desc
         {
           blockType: 'cards',
           style: 'numbered',
-          columns: '4',
+          columns: '5',
           head: head({ eyebrow: 'End to end', title: 'From first email to renewal', lead: 'One workspace handles every stage of a client relationship.' }),
           items: agencies.steps.map((s) => {
             const f = features.find((x) => x.slug === s.feature)
             return {
               title: s.title,
               text: s.text,
-              link: f ? { label: f.name, href: `/platform/${f.module}/${moduleSlug(f.slug)}` } : undefined,
+              link: f ? { label: f.name, href: `/platform/${moduleSlug(f.slug)}` } : undefined,
             }
           }),
           settings: set('sunken'),
@@ -912,6 +919,7 @@ function pages(capIds: Map<string, number>): { slug: string; title: string; desc
         {
           blockType: 'moduleCards',
           head: head({ eyebrow: 'Recommended', title: 'The modules agencies use most' }),
+          modules: agencies.stack.map((s) => moduleId(s)).filter((id): id is number => Boolean(id)),
           settings: set(),
         },
         closing('Run your agency on one platform', 'Free for one user. Paid plans start with a 14-day trial, no card needed.'),
@@ -984,8 +992,9 @@ function pages(capIds: Map<string, number>): { slug: string; title: string; desc
   ]
 }
 
-async function seedPages(payload: Payload, capIds: Map<string, number>) {
-  for (const p of pages(capIds)) {
+async function seedPages(payload: Payload, capIds: Map<string, number>, moduleId: (s?: string) => number | undefined) {
+  const all = pages(capIds, moduleId)
+  for (const p of all) {
     await upsert(payload, 'pages', p.slug, {
       title: p.title,
       hero: { type: 'none' },
@@ -995,12 +1004,12 @@ async function seedPages(payload: Payload, capIds: Map<string, number>) {
       _status: 'published',
     })
   }
-  console.log(`pages: ${pages(capIds).length}`)
+  console.log(`pages: ${all.length}`)
 }
 
 const payload = await getPayload({ config })
-const { capIds } = await seedCollections(payload)
+const { capIds, moduleIds } = await seedCollections(payload)
 await seedGlobals(payload)
-await seedPages(payload, capIds)
+await seedPages(payload, capIds, moduleIds)
 console.log('seed:v2 done')
 process.exit(0)

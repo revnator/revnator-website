@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { SolutionPage } from '@/components/site/pages/SolutionPage'
+import { Unavailable } from '@/components/site/pages/BlockPage'
 import { getOgImageUrl } from '@/lib/getOgImageUrl'
 import { getSolutionBySlug, getSolutions } from '@/lib/v2/data'
 import { rethrowRenderError } from '@/utilities/rethrowRenderError'
@@ -33,13 +34,15 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function TeamPage({ params }: Params) {
   const { slug } = await params
+  let solution: Awaited<ReturnType<typeof getSolutionBySlug>>
+  let all: Awaited<ReturnType<typeof getSolutions>>
   try {
-    const solution = await getSolutionBySlug(slug)
-    if (!solution) notFound()
-    const all = await getSolutions()
-    return <SolutionPage solution={solution} others={all.filter((o) => o.slug !== solution.slug)} />
+    ;[solution, all] = await Promise.all([getSolutionBySlug(slug), getSolutions()])
   } catch (error) {
     rethrowRenderError(error)
-    throw error
+    console.error(`Failed to load solution "${slug}":`, error)
+    return <Unavailable />
   }
+  if (!solution) notFound()
+  return <SolutionPage solution={solution} others={all.filter((o) => o.slug !== solution.slug)} />
 }

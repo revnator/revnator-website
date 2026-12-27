@@ -602,6 +602,15 @@ export interface PageHeroBlock {
    */
   note?: string | null;
   /**
+   * Optional one-line checklist under an inner-page hero, such as "Built for".
+   */
+  highlights?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * Show the stepped-columns pattern on inner pages.
    */
   showArt?: boolean | null;
@@ -648,7 +657,7 @@ export interface StatementBlock {
    */
   statement: string;
   text?: string | null;
-  art?: ('twoIntelligences' | 'none') | null;
+  art?: ('twoIntelligences' | 'revenueEquation' | 'none') | null;
   settings?: {
     /**
      * Alternate backgrounds between sections.
@@ -687,8 +696,11 @@ export interface CardsBlock {
       href?: string | null;
     };
   };
-  style?: ('icon' | 'numbered' | 'timeline' | 'plain') | null;
-  columns?: ('2' | '3' | '4') | null;
+  style?: ('icon' | 'numbered' | 'timeline' | 'plain' | 'list' | 'person') | null;
+  /**
+   * Ignored by the timeline, list and person styles.
+   */
+  columns?: ('2' | '3' | '4' | '5') | null;
   items?:
     | {
         /**
@@ -2298,7 +2310,7 @@ export interface ComparisonTableBlock {
         before: string;
         after: string;
         /**
-         * Optional. Links the Revnator side, such as /platform/data/contacts.
+         * Optional. Links the Revnator side, such as /platform/contacts.
          */
         href?: string | null;
         id?: string | null;
@@ -4721,6 +4733,12 @@ export interface PageHeroBlockSelect<T extends boolean = true> {
         id?: T;
       };
   note?: T;
+  highlights?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
   showArt?: T;
   settings?:
     | T

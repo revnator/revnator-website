@@ -102,6 +102,11 @@ export const PageHeroBlock = block({
     { name: 'lead', type: 'textarea' },
     actionsField(),
     { name: 'note', type: 'text', admin: { description: 'Small print under the buttons.' } },
+    textList('highlights', {
+      label: 'Highlights strip',
+      description: 'Optional one-line checklist under an inner-page hero, such as "Built for".',
+      maxRows: 6,
+    }),
     {
       name: 'showArt',
       type: 'checkbox',
@@ -140,6 +145,7 @@ export const StatementBlock = block({
       defaultValue: 'twoIntelligences',
       options: [
         { label: 'Two intelligences diagram', value: 'twoIntelligences' },
+        { label: 'Revenue = sales volume × pricing', value: 'revenueEquation' },
         { label: 'None', value: 'none' },
       ],
     },
@@ -162,17 +168,19 @@ export const CardsBlock = block({
           admin: { width: '50%' },
           options: [
             { label: 'With icons', value: 'icon' },
-            { label: 'Numbered (01, 02…)', value: 'numbered' },
-            { label: 'Timeline (date above the title)', value: 'timeline' },
+            { label: 'Numbered (01, 02…, or the label if set)', value: 'numbered' },
+            { label: 'Timeline (rising bars, date above the title)', value: 'timeline' },
             { label: 'Plain', value: 'plain' },
+            { label: 'List beside the heading', value: 'list' },
+            { label: 'Person (initials, name, role and bio)', value: 'person' },
           ],
         },
         {
           name: 'columns',
           type: 'select',
           defaultValue: '3',
-          admin: { width: '50%' },
-          options: ['2', '3', '4'].map((n) => ({ label: `${n} columns`, value: n })),
+          admin: { width: '50%', description: 'Ignored by the timeline, list and person styles.' },
+          options: ['2', '3', '4', '5'].map((n) => ({ label: `${n} columns`, value: n })),
         },
       ],
     },
@@ -252,7 +260,7 @@ export const ComparisonTableBlock = block({
         {
           name: 'href',
           type: 'text',
-          admin: { description: 'Optional. Links the Revnator side, such as /platform/data/contacts.' },
+          admin: { description: 'Optional. Links the Revnator side, such as /platform/contacts.' },
         },
       ],
     },

@@ -1,0 +1,338 @@
+import type {
+  Capability,
+  CapabilityTilesBlock,
+  CollectionListBlock,
+  ContactFormBlock,
+  Module,
+  ModuleCardsBlock,
+  PricingCompareBlock,
+  PricingPlansBlock,
+  Solution,
+  TeamCardsBlock,
+} from '@/payload-types'
+
+import { icons } from '@/design-system/icons'
+import { ContactForm } from '@/components/site/contact/ContactForm'
+import { Icon } from '@/components/site/Icon'
+import { Plans } from '@/components/site/pricing/Plans'
+import { CapabilityTiles, ModuleTiles } from '@/components/site/sections'
+import { getCapabilities, getSolutions } from '@/lib/v2/data'
+import {
+  getDocTopics,
+  getLatestBlogPosts,
+  getLatestNews,
+  getModules,
+  getResources,
+  getUseCases,
+} from '@/lib/v2/pages'
+
+import { type BlockContext, Head, icon, labelId, Section, SmartLink, Title } from './shared'
+
+type P<T> = { block: T; ctx: BlockContext }
+
+/** Relationship values arrive as documents at depth 1; ids mean "not populated". */
+function populated<T extends { id: number }>(values: (number | T)[] | null | undefined): T[] {
+  return (values ?? []).filter((v): v is T => typeof v === 'object' && v !== null)
+}
+
+export async function CapabilityTilesSection({ block: b, ctx }: P<CapabilityTilesBlock>) {
+  const chosen = populated<Capability>(b.capabilities).filter((c) => c.isPublished !== false)
+  const items = chosen.length ? chosen : await getCapabilities()
+  if (!items.length) return null
+  return (
+    <Section settings={b.settings} labelledBy={labelId(b.head, ctx)}>
+      <Head head={b.head} ctx={ctx} />
+      <CapabilityTiles items={items} />
+    </Section>
+  )
+}
+
+export async function ModuleCardsSection({ block: b, ctx }: P<ModuleCardsBlock>) {
+  const chosen = populated<Module>(b.modules).filter((m) => m.isPublished !== false)
+  const items = chosen.length ? chosen : await getModules()
+  if (!items.length) return null
+  return (
+    <Section settings={b.settings} labelledBy={labelId(b.head, ctx)}>
+      <Head head={b.head} ctx={ctx} />
+      <ModuleTiles items={items} />
+    </Section>
+  )
+}
+
+export async function TeamCardsSection({ block: b, ctx }: P<TeamCardsBlock>) {
+  const chosen = populated<Solution>(b.solutions).filter((s) => s.isPublished !== false)
+  const items = chosen.length ? chosen : await getSolutions()
+  if (!items.length) return null
+  return (
+    <Section settings={b.settings} labelledBy={labelId(b.head, ctx)}>
+      <Head head={b.head} ctx={ctx} />
+      <ul className={`ws-teams ws-cells ws-cols-${Math.min(Math.max(items.length, 2), 4)}`}>
+        {items.map((t) => (
+          <li key={t.slug}>
+            <SmartLink href={`/solutions/${t.slug}`} className="ws-team">
+              <span className="ws-team__icon">
+                <Icon name={icon(t.icon)} size={24} />
+              </span>
+              <span className="ws-team__role">{t.role}</span>
+              <h3 className="ws-h3">{t.name}</h3>
+              <p className="ws-small">{t.gets}</p>
+              {(t.brings ?? []).length > 0 && (
+                <span className="ws-team__brings">
+                  <span className="ws-small">Brings</span>
+                  {(t.brings ?? []).map((x) => (
+                    <span key={x.id ?? x.text} className="rv-tag rv-tag--s">
+                      {x.text}
+                    </span>
+                  ))}
+                </span>
+              )}
+              <span className="ws-more">
+                For {t.name.toLowerCase()} <Icon name="arrow-right" size={16} />
+              </span>
+            </SmartLink>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}
+
+// ── Latest items ────────────────────────────────────────────────────────
+
+type Item = { key: string; href: string; icon: keyof typeof icons; label: string; title: string; text?: string | null }
+
+const RESOURCE_LABEL: Record<string, string> = {
+  ebooks: 'E-book',
+  whitepapers: 'Whitepaper',
+  templates: 'Template',
+  webinars: 'Webinar',
+  'case-studies': 'Customer story',
+}
+const RESOURCE_ICON: Record<string, keyof typeof icons> = {
+  ebooks: 'book-open',
+  whitepapers: 'file-text',
+  templates: 'layers',
+  webinars: 'play',
+  'case-studies': 'team',
+}
+
+const safeIcon = (name: unknown, fallback: keyof typeof icons): keyof typeof icons =>
+  typeof name === 'string' && name in icons ? (name as keyof typeof icons) : fallback
+
+async function listItems(source: CollectionListBlock['source'], limit: number): Promise<Item[]> {
+  switch (source) {
+    case 'useCases':
+      return (await getUseCases()).slice(0, limit).map((u) => ({
+        key: u.slug,
+        href: `/use-cases/${u.slug}`,
+        icon: safeIcon(u.designIcon, 'target'),
+        label: 'Use case',
+        title: u.shortName || u.name,
+        text: u.pageTitle || u.lead,
+      }))
+    case 'resources':
+      return (await getResources()).slice(0, limit).map((r) => ({
+        key: `${r.type}-${r.slug}`,
+        href: `/resources/${r.type}/${r.slug}`,
+        icon: RESOURCE_ICON[r.type] ?? 'file-text',
+        label: RESOURCE_LABEL[r.type] ?? 'Resource',
+        title: r.title,
+        text: r.summary,
+      }))
+    case 'blog':
+      return (await getLatestBlogPosts()).slice(0, limit).map((p) => ({
+        key: p.slug,
+        href: `/blog/${p.slug}`,
+        icon: 'file-text',
+        label: typeof p.category === 'object' && p.category ? p.category.name : 'Blog',
+        title: p.title,
+        text: p.excerpt,
+      }))
+    case 'news':
+      return (await getLatestNews()).slice(0, limit).map((n) => ({
+        key: n.slug,
+        href: `/news/${n.slug}`,
+        icon: 'megaphone',
+        label: n.category,
+        title: n.title,
+        text: n.excerpt,
+      }))
+    default:
+      return []
+  }
+}
+
+export async function CollectionListSection({ block: b, ctx }: P<CollectionListBlock>) {
+  const limit = b.limit ?? 3
+
+  if (b.source === 'docs') {
+    const topics = (await getDocTopics()).slice(0, limit)
+    if (!topics.length) return null
+    return (
+      <Section settings={b.settings} labelledBy={labelId(b.head, ctx)}>
+        <Head head={b.head} ctx={ctx} />
+        <ul className="ws-cells ws-cells--open ws-cols-4 ws-topiclinks">
+          {topics.map((t) => (
+            <li key={t.section.slug}>
+              <SmartLink href={t.href}>
+                <Icon name={safeIcon(t.section.icon, 'book-open')} size={20} />
+                <span>{t.section.title}</span>
+                <span className="ws-topiclinks__n">
+                  {t.count} {t.count === 1 ? 'guide' : 'guides'}
+                </span>
+              </SmartLink>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    )
+  }
+
+  const items = await listItems(b.source, limit)
+  if (!items.length) return null
+  return (
+    <Section settings={b.settings} labelledBy={labelId(b.head, ctx)}>
+      <Head head={b.head} ctx={ctx} />
+      <ul className="ws-cells ws-cells--open ws-cols-3 ws-others">
+        {items.map((it) => (
+          <li key={it.key}>
+            <SmartLink href={it.href} className="ws-team">
+              <span className="ws-team__icon">
+                <Icon name={it.icon} size={24} />
+              </span>
+              <span className="ws-team__role">{it.label}</span>
+              <h3 className="ws-h3">{it.title}</h3>
+              {it.text && <p className="ws-small">{it.text}</p>}
+              <span className="ws-more">
+                Read more <Icon name="arrow-right" size={16} />
+              </span>
+            </SmartLink>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}
+
+// ── Pricing and contact ─────────────────────────────────────────────────
+
+export function PricingPlansSection({ block: b, ctx }: P<PricingPlansBlock>) {
+  const plans = (b.plans ?? []).map((p) => ({
+    name: p.name,
+    monthly: typeof p.monthlyPrice === 'number' ? p.monthlyPrice : null,
+    featured: Boolean(p.featured),
+    blurb: p.blurb,
+    users: p.users,
+    features: (p.features ?? []).map((f) => f.text),
+    cta: p.cta?.href && p.cta.label ? { label: p.cta.label, href: p.cta.href } : null,
+  }))
+  return (
+    <Section settings={b.settings} className="ws-pricing-head" labelledBy={labelId(b.head, ctx)}>
+      <Head head={b.head} ctx={ctx} center />
+      <Plans plans={plans} annualDiscount={b.annualDiscount ?? 0} />
+      {b.note && <p className="ws-small ws-plans__note">{b.note}</p>}
+    </Section>
+  )
+}
+
+export function PricingCompareSection({
+  block: b,
+  ctx,
+  featuredPlan,
+}: P<PricingCompareBlock> & { featuredPlan?: string }) {
+  const names = (b.planNames ?? []).map((n) => n.text)
+  const featured = names.findIndex((n) => n === featuredPlan)
+  const us = (i: number) => (i === featured ? 'ws-compare__us' : undefined)
+  return (
+    <Section settings={b.settings} labelledBy={labelId(b.head, ctx)}>
+      <Head head={b.head} ctx={ctx} />
+      <div className="ws-compare ws-plancmp" role="region" aria-label="Plan comparison" tabIndex={0}>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">
+                <span className="rv-visually-hidden">Feature</span>
+              </th>
+              {names.map((n, i) => (
+                <th key={n} scope="col" className={us(i)}>
+                  {n}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          {(b.groups ?? []).map((g) => (
+            <tbody key={g.id ?? g.group}>
+              <tr className="ws-plancmp__group">
+                <th scope="colgroup" colSpan={names.length + 1}>
+                  {g.group}
+                </th>
+              </tr>
+              {(g.rows ?? []).map((r) => (
+                <tr key={r.id ?? r.name}>
+                  <th scope="row">{r.name}</th>
+                  {names.map((n, i) => {
+                    const v = (r.values ?? [])[i]?.value?.trim() ?? ''
+                    return (
+                      <td key={n} className={us(i)}>
+                        {v.toLowerCase() === 'yes' ? (
+                          <Icon name="check" size={16} className="ws-compare__yes" label="Included" />
+                        ) : v.toLowerCase() === 'no' || v === '' ? (
+                          <Icon name="minus" size={16} className="ws-compare__no" label="Not included" />
+                        ) : (
+                          v
+                        )}
+                      </td>
+                    )
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
+      </div>
+    </Section>
+  )
+}
+
+export function ContactFormSection({ block: b, ctx }: P<ContactFormBlock>) {
+  const steps = b.steps ?? []
+  const channels = b.channels ?? []
+  const sales = channels.find((c) => c.value.includes('@'))?.value ?? 'sales@revnator.com'
+  const head = b.head
+  return (
+    <Section settings={b.settings} className="ws-contact" wrapClassName="ws-split" labelledBy={labelId(head, ctx)}>
+      <div className="ws-head">
+        {head?.eyebrow && <p className="ws-eyebrow">{head.eyebrow}</p>}
+        {head?.title && (
+          <Title id={`${ctx.id}-title`} first={ctx.first}>
+            {head.title}
+          </Title>
+        )}
+        {head?.lead && <p className="ws-lead">{head.lead}</p>}
+        {steps.length > 0 && (
+          <ol className="ws-contact__steps">
+            {steps.map((s, i) => (
+              <li key={s.id ?? s.text}>
+                <span>{i + 1}</span>
+                {s.text}
+              </li>
+            ))}
+          </ol>
+        )}
+        {channels.length > 0 && (
+          <dl className="ws-contact__ways">
+            {channels.map((c) => (
+              <div key={c.id ?? c.label}>
+                <dt>{c.label}</dt>
+                <dd>{c.href ? <SmartLink href={c.href}>{c.value}</SmartLink> : c.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+      <div className="ws-contact__form">
+        <ContactForm successPath={b.successPath} salesEmail={sales} />
+      </div>
+    </Section>
+  )
+}

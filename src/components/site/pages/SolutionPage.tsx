@@ -16,7 +16,7 @@ export function SolutionPage({ solution: t, others }: Props) {
   const jobs = t.jobs ?? []
 
   return (
-    <>
+    <main>
       <PageHero eyebrow={`Solutions · ${t.name}`} title={t.gets} lead={t.lead}>
         <HeroActions />
       </PageHero>
@@ -132,6 +132,6 @@ export function SolutionPage({ solution: t, others }: Props) {
       )}
 
       <Closing />
-    </>
+    </main>
   )
 }
