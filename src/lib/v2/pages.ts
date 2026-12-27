@@ -119,7 +119,7 @@ export const getLatestBlogPosts = unstable_cache(
       sort: '-publishedDate',
       limit: 24,
       depth: 1,
-      select: { title: true, slug: true, excerpt: true, publishedDate: true, category: true },
+      select: { title: true, slug: true, excerpt: true, publishedDate: true, category: true, readTime: true },
     })
     return docs as BlogPost[]
   },

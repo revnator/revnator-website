@@ -2,10 +2,8 @@ import Link from 'next/link'
 
 import type { Capability, Module } from '@/payload-types'
 import type { DocGuide } from '@/lib/v2/pages'
-import { Media } from '@/components/Media'
-
 import { Icon } from '../Icon'
-import { CapabilityTiles, Closing, Crumbs, HeroActions, ModuleTiles, PageHero } from '../sections'
+import { CapabilityTiles, Closing, Crumbs, HeroActions, ModuleTiles, PageHero, PointRows } from '../sections'
 
 type Props = {
   module: Module
@@ -55,30 +53,7 @@ export function ModulePage({ module: m, siblings, otherCapabilities, guides }: P
       {sections.length > 0 && (
         <section className="ws-section" aria-label={`What ${short.toLowerCase()} does`}>
           <div className="ws-wrap">
-            <ol className="ws-rows">
-              {sections.map((s) => (
-                <li key={s.id ?? s.title} className="ws-row">
-                  <div className="ws-head">
-                    {s.eyebrow && <p className="ws-eyebrow">{s.eyebrow}</p>}
-                    <h2 className="ws-h2">{s.title}</h2>
-                    {s.text && <p className="ws-lead">{s.text}</p>}
-                  </div>
-                  <div className="ws-shot">
-                    {(s.points ?? []).length > 0 && (
-                      <ul className="ws-checks">
-                        {(s.points ?? []).map((p) => (
-                          <li key={p.id ?? p.text}>
-                            <Icon name="check" size={20} />
-                            {p.text}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    {s.image && typeof s.image === 'object' && <Media resource={s.image} />}
-                  </div>
-                </li>
-              ))}
-            </ol>
+            <PointRows items={sections} />
           </div>
         </section>
       )}

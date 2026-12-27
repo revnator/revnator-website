@@ -2,7 +2,8 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import type { IconName } from '@/design-system/icons'
-import type { Capability, Module } from '@/payload-types'
+import type { Capability, Media as MediaDoc, Module } from '@/payload-types'
+import { Media } from '@/components/Media'
 
 import { Cta } from './Cta'
 import { Icon } from './Icon'
@@ -71,6 +72,45 @@ export function Crumbs({ items }: { items: { label: string; href?: string }[] })
         ))}
       </ol>
     </nav>
+  )
+}
+
+type PointRow = {
+  id?: string | null
+  eyebrow?: string | null
+  title: string
+  text?: string | null
+  points?: { id?: string | null; text: string }[] | null
+  image?: number | MediaDoc | null
+}
+
+/** Alternating topic rows: heading and text beside a check list or screenshot. */
+export function PointRows({ items }: { items: PointRow[] }) {
+  return (
+    <ol className="ws-rows">
+      {items.map((s) => (
+        <li key={s.id ?? s.title} className="ws-row">
+          <div className="ws-head">
+            {s.eyebrow && <p className="ws-eyebrow">{s.eyebrow}</p>}
+            <h2 className="ws-h2">{s.title}</h2>
+            {s.text && <p className="ws-lead">{s.text}</p>}
+          </div>
+          <div className="ws-shot">
+            {(s.points ?? []).length > 0 && (
+              <ul className="ws-checks">
+                {(s.points ?? []).map((p) => (
+                  <li key={p.id ?? p.text}>
+                    <Icon name="check" size={20} />
+                    {p.text}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {s.image && typeof s.image === 'object' && <Media resource={s.image} />}
+          </div>
+        </li>
+      ))}
+    </ol>
   )
 }
 

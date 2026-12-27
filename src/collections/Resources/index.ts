@@ -103,7 +103,7 @@ export const Resources: CollectionConfig = {
               relationTo: 'media',
               admin: { description: 'Optional cover image. Recommended 1200×800px.' },
             },
-            textList('meta', {
+            textList('details', {
               label: 'Details',
               description: 'Short facts shown under the title, such as "45 pages" or "On demand".',
               maxRows: 4,

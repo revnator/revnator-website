@@ -242,7 +242,7 @@ async function seedCollections(payload: Payload) {
       featured: Boolean(r.featured),
       summary: r.summary,
       intro: r.intro,
-      meta: list(r.meta),
+      details: list(r.meta),
       inside: list(r.inside),
       findings: r.findings,
       contents: list(r.contents),
@@ -416,7 +416,19 @@ async function seedGlobals(payload: Payload) {
       socialLinks: [{ platform: 'twitter', href: 'https://x.com/revnator' }],
     },
   })
-  console.log('globals: header, footer')
+  await payload.updateGlobal({
+    slug: 'resources-page',
+    context: ctx,
+    data: {
+      heading: 'Guides, reports and templates for revenue teams',
+      subheading: 'Free material from the Revnator team on outreach, pipeline, forecasting and AI.',
+      meta: {
+        title: 'Resources',
+        description: 'Free ebooks, reports, templates and webinars from Revnator on outreach, pipeline, forecasting and AI.',
+      },
+    },
+  })
+  console.log('globals: header, footer, resources-page')
 }
 
 // ── Pages ───────────────────────────────────────────────────────────────

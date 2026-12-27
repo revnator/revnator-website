@@ -3545,14 +3545,15 @@ export interface Resource {
    * Optional cover image. Recommended 1200×800px.
    */
   cover?: (number | null) | Media;
-  meta?: {
-    title?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (number | null) | Media;
-    description?: string | null;
-  };
+  /**
+   * Short facts shown under the title, such as "45 pages" or "On demand".
+   */
+  details?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Shown as a checklist.
    */
@@ -3642,6 +3643,14 @@ export interface Resource {
    * Link to the file or recording, sent after the form. Leave empty to collect requests only.
    */
   downloadUrl?: string | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+  };
   /**
    * Used in the URL. Generated from the title when left empty.
    */
@@ -5923,12 +5932,11 @@ export interface ResourcesSelect<T extends boolean = true> {
   summary?: T;
   intro?: T;
   cover?: T;
-  meta?:
+  details?:
     | T
     | {
-        title?: T;
-        image?: T;
-        description?: T;
+        text?: T;
+        id?: T;
       };
   inside?:
     | T
@@ -5996,6 +6004,13 @@ export interface ResourcesSelect<T extends boolean = true> {
         role?: T;
       };
   downloadUrl?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
   slug?: T;
   publishedAt?: T;
   isPublished?: T;
