@@ -16,6 +16,7 @@ import { getPayload, type CollectionSlug, type Payload } from 'payload'
 
 import type { Footer, Header, Page } from '@/payload-types'
 import type { IconName } from '@/design-system/icons'
+import { BRAND_NAME, DEFAULT_DESCRIPTION, DEFAULT_TITLE } from '@/lib/v2/brand'
 
 import { comparisonRows, flow, howItWorks, roadmap, story, beliefs, principles, milestones, founder } from '../seed/v2/company'
 import { agencies, supportFaq, why } from '../seed/v2/legacy'
@@ -40,6 +41,12 @@ const ctx = { disableRevalidate: true }
 const MODULE_SLUG: Record<string, string> = { 'apps-and-api': 'integrations' }
 const moduleSlug = (s: string) => MODULE_SLUG[s] ?? s
 
+/**
+ * Modules whose slug changed. The seed renames the existing document, so its
+ * id and relationships survive; next.config redirects the old URL.
+ */
+const RENAMED_MODULES: Record<string, string> = { 'ai-sdr': 'revenue-intelligence' }
+
 /** Short names for menus and cards (Capability > Module > Feature). */
 const SHORT_NAME: Record<string, string> = {
   contacts: 'Contacts',
@@ -52,13 +59,23 @@ const SHORT_NAME: Record<string, string> = {
   'social-media': 'Social',
   pipeline: 'Pipeline',
   reports: 'Reports',
-  'ai-sdr': 'AI SDR',
+  'revenue-intelligence': 'Revenue Intelligence',
   integrations: 'Integrations & API',
 }
 
-const APP = 'https://app.revnator.com'
+/** A meta description from a lead: the first sentences that fit in 160 characters. */
+function metaDescription(text: string): string {
+  const sentences = text.match(/[^.!?]+[.!?]+/g) ?? [text]
+  let out = ''
+  for (const s of sentences) {
+    if ((out + s).trim().length > 160) break
+    out += s
+  }
+  return (out || text.slice(0, 157) + '...').trim()
+}
+
+const BETA = '/get-started'
 const DEMO = '/contact?intent=demo'
-const START = `${APP}/signup`
 const EMAIL = {
   sales: 'sales@revnator.com',
   support: 'support@revnator.com',
@@ -129,6 +146,15 @@ async function idsBySlug(payload: Payload, collection: CollectionSlug) {
 // ── Collections ─────────────────────────────────────────────────────────
 
 async function seedCollections(payload: Payload) {
+  for (const [from, to] of Object.entries(RENAMED_MODULES)) {
+    const [old] = (await payload.find({ collection: 'modules', where: { slug: { equals: from } }, limit: 1, depth: 0 })).docs
+    const taken = (await payload.find({ collection: 'modules', where: { slug: { equals: to } }, limit: 1, depth: 0 })).totalDocs
+    if (old && !taken) {
+      await payload.update({ collection: 'modules', id: old.id, data: { slug: to }, context: ctx })
+      console.log(`modules: renamed ${from} to ${to}`)
+    }
+  }
+
   const moduleIds = await idsBySlug(payload, 'modules')
   const docIds = await idsBySlug(payload, 'doc-sections')
   const moduleId = (s?: string) => (s ? moduleIds.get(moduleSlug(s)) : undefined)
@@ -202,6 +228,8 @@ async function seedCollections(payload: Payload) {
         facts: f.facts,
         docSections: f.docs.map((d) => docIds.get(d)!).filter(Boolean),
         order: i + 1,
+        // The v1 SEO fields still said "B2B Sales OS"; derive them from the v2 copy.
+        meta: { title: f.name, description: metaDescription(f.lead) },
       },
     })
     updated++
@@ -299,7 +327,7 @@ async function seedGlobals(payload: Payload) {
           title: 'Learn',
           source: 'manual',
           links: [
-            { label: 'Blog', href: '/blog', icon: 'file-text', text: 'Practical guides on sales, outreach, pipeline and AI.' },
+            { label: 'Blog', href: '/blog', icon: 'file-text', text: 'Practical guides on marketing, sales, pipeline and forecasting.' },
             { label: 'Webinars', href: '/resources/webinars', icon: 'play', text: 'Recorded sessions with the Revnator team, 45 minutes each.' },
           ],
         },
@@ -335,7 +363,7 @@ async function seedGlobals(payload: Payload) {
             { label: 'About', href: '/about', icon: 'office', text: 'Why we started Revnator, and where it is going.' },
             { label: 'Why Revnator', href: '/why-revnator', icon: 'accelerate', text: 'One platform in place of the whole stack.' },
             { label: 'Newsroom', href: '/news', icon: 'megaphone', text: 'Announcements, press contact and brand assets.' },
-            { label: 'Contact', href: '/contact', icon: 'mail', text: 'Book a demo or ask a question.' },
+            { label: 'Contact', href: '/contact', icon: 'mail', text: 'Book a walkthrough or ask a question.' },
           ],
         },
       ],
@@ -348,10 +376,22 @@ async function seedGlobals(payload: Payload) {
     context: ctx,
     data: {
       navItems,
-      loginText: 'Log in',
-      loginHref: `${APP}/login`,
-      primaryCtaText: 'Book a demo',
-      primaryCtaHref: DEMO,
+      // No public app login yet: the quieter header action is the demo.
+      loginText: 'Book a demo',
+      loginHref: DEMO,
+      primaryCtaText: 'Sign up for beta',
+      primaryCtaHref: BETA,
+    },
+  })
+
+  await payload.updateGlobal({
+    slug: 'site-settings',
+    context: ctx,
+    data: {
+      siteName: BRAND_NAME,
+      tagline: 'The revenue accelerator platform for lean teams',
+      defaultMetaTitle: DEFAULT_TITLE,
+      defaultMetaDescription: DEFAULT_DESCRIPTION,
     },
   })
 
@@ -421,10 +461,10 @@ async function seedGlobals(payload: Payload) {
     context: ctx,
     data: {
       heading: 'Guides, reports and templates for revenue teams',
-      subheading: 'Free material from the Revnator team on outreach, pipeline, forecasting and AI.',
+      subheading: 'Material from the Revnator team on marketing, outreach, pipeline and forecasting.',
       meta: {
         title: 'Resources',
-        description: 'Free ebooks, reports, templates and webinars from Revnator on outreach, pipeline, forecasting and AI.',
+        description: 'Ebooks, reports, templates and webinars from Revnator on marketing, outreach, pipeline and forecasting.',
       },
     },
   })
@@ -432,6 +472,10 @@ async function seedGlobals(payload: Payload) {
 }
 
 // ── Pages ───────────────────────────────────────────────────────────────
+//
+// Page rules (docs/design-system-rules.md): one primary action, "Sign up for
+// beta"; eyebrows only where they add information; no section repeated from
+// another page under the same heading; each page ends on its own closing.
 
 type Block = Page['layout'][number]
 type Head = { eyebrow?: string; title?: string; lead?: string; layout?: 'stacked' | 'split'; link?: { label?: string; href?: string } }
@@ -440,9 +484,9 @@ type Bg = 'default' | 'sunken'
 const head = (h: Head) => ({ layout: 'stacked' as const, ...h })
 const set = (background: Bg = 'default', anchor?: string) => ({ background, anchor })
 const btn = (label: string, href: string, style: 'primary' | 'outline' = 'primary') => ({ label, href, style })
-const demoStart = [btn('Book a demo', DEMO), btn('Start free', START, 'outline')]
+const betaDemo = [btn('Sign up for beta', BETA), btn('Book a demo', DEMO, 'outline')]
 
-const hero = (eyebrow: string, title: string, lead: string, actions = demoStart): Block => ({
+const hero = (title: string, lead: string, actions = betaDemo, eyebrow?: string): Block => ({
   blockType: 'pageHero',
   variant: 'section',
   eyebrow,
@@ -453,17 +497,19 @@ const hero = (eyebrow: string, title: string, lead: string, actions = demoStart)
   settings: set(),
 })
 
-const closing = (title = 'See Revnator with your own data', lead = 'Three steps, at your pace. Nothing to install.'): Block => ({
+/** The early-access steps. Every closing offers the same thing, because the offer is the same. */
+const BETA_STEPS = list([
+  'Sign up for the beta',
+  'A 30-minute call to map your revenue process',
+  'Your workspace, set up with your own data',
+])
+
+const closing = (title: string, lead = 'Revnator is in early access. Sign up and we set up your workspace with you.'): Block => ({
   blockType: 'closing',
-  eyebrow: 'Next step',
   title,
   lead,
-  actions: demoStart,
-  offer: list([
-    'A 30-minute walkthrough of your current revenue process',
-    'A two-week pilot with one team',
-    'A results review with your leadership',
-  ]),
+  actions: betaDemo,
+  offer: BETA_STEPS,
   settings: set(),
 })
 
@@ -506,11 +552,11 @@ const flowBlock = (h: Head, bg: Bg, anchor?: string): Block => ({
 function pages(
   capIds: Map<string, number>,
   moduleId: (s?: string) => number | undefined,
-): { slug: string; title: string; description: string; layout: Block[] }[] {
-  const how = (display: 'animated' | 'numbered', h: Head, bg: Bg): Block => ({
+): { slug: string; title: string; metaTitle?: string; description: string; layout: Block[] }[] {
+  const how = (h: Head, bg: Bg): Block => ({
     blockType: 'howItWorks',
     head: head(h),
-    display,
+    display: 'animated',
     steps: howItWorks.map((s) => ({
       title: s.title,
       text: s.text,
@@ -523,123 +569,89 @@ function pages(
     {
       slug: 'home',
       title: 'Home',
-      description:
-        'Revnator puts marketing, sales, operations and leadership on one revenue platform: shared data, operations and analytics, with intelligence that works alongside your people.',
+      metaTitle: DEFAULT_TITLE,
+      description: DEFAULT_DESCRIPTION,
       layout: [
+        // Hero: the platform story explainer (PlatformStory) renders under this text.
         {
           blockType: 'pageHero',
           variant: 'cover',
           eyebrow: 'Revenue accelerator platform',
           title: 'One platform for the whole of revenue.',
           lead: 'Revnator brings your data, the work of marketing, sales, operations and leadership, and the intelligence that reads across all of it into one platform, so every team works from the same picture and revenue moves faster.',
-          actions: [btn('Book a demo', DEMO), btn('Start free', START, 'outline')],
-          note: 'Free for one user. Paid plans start with a 14-day trial, no card needed.',
+          actions: betaDemo,
           settings: set(),
         },
         {
           blockType: 'statement',
-          head: head({ eyebrow: 'Why revenue', title: 'Revenue comes from two kinds of intelligence' }),
-          statement: 'Revenue happens when people and machine intelligence work on the same problem.',
-          text: 'People bring judgement and relationships. Machines bring memory and pattern-finding at scale. Revnator is the platform that brings the two together.',
+          head: head({ title: 'Revenue needs your team’s judgement and what the data shows' }),
+          statement: 'People bring instinct, experience and context. The machine brings memory, patterns and scale. Revnator puts both on the same record.',
+          text: 'We call these subjective and objective intelligence. The machine complements your people. It does not replace them.',
           art: 'twoIntelligences',
           settings: set(),
         },
+        {
+          blockType: 'capabilityTiles',
+          head: head({
+            title: 'Six capabilities on one data model',
+            lead: 'Start with the capability you need most. Every module reads and writes the same record, so the next one adds to what you have.',
+            layout: 'split',
+            link: { label: 'How the platform fits together', href: '/platform' },
+          }),
+          settings: set('sunken'),
+        },
         how(
-          'animated',
           {
-            eyebrow: 'How it works',
             title: 'Connect, orchestrate, accelerate',
             lead: 'Bring your data in once. Revnator runs the work from it, then shows where revenue is at risk and what to do next.',
           },
-          'sunken',
+          'default',
         ),
         {
           blockType: 'teamCards',
           head: head({
-            eyebrow: 'Solutions',
             title: 'Built for the four teams that make revenue',
             lead: 'Each team brings what it knows. Each one gets back a clearer picture than it could build alone.',
             layout: 'split',
           }),
-          settings: set(),
-        },
-        flowBlock(
-          {
-            eyebrow: 'Example',
-            title: 'From form fill to booked meeting, with no manual steps',
-            lead: 'Three of the five steps run on their own. The buyer does the other two.',
-            layout: 'split',
-          },
-          'sunken',
-        ),
-        {
-          blockType: 'capabilityTiles',
-          head: head({
-            eyebrow: 'Platform',
-            title: 'Six capabilities on one data model',
-            lead: 'Start with the capability you need most. Every module reads and writes the same record, so the next one adds to what you have.',
-            layout: 'split',
-          }),
-          settings: set(),
+          settings: set('sunken'),
         },
         comparisonBlock(
           {
-            eyebrow: 'Why one platform',
             title: 'One platform in place of three to five tools',
             lead: 'When every tool keeps its own copy of the customer, every team works from a different version of the truth.',
             layout: 'split',
-            link: { label: 'See the platform', href: '/platform' },
-          },
-          'sunken',
-        ),
-        roadmapBlock(
-          {
-            eyebrow: 'Intelligence',
-            title: 'The path to autonomous revenue',
-            lead: 'Agents take on more of the routine work at each stage. People set the rules and make the decisions throughout.',
-            layout: 'split',
+            link: { label: 'Why one platform', href: '/why-revnator' },
           },
           'default',
         ),
-        closing(),
+        roadmapBlock(
+          {
+            title: 'The path to autonomous revenue',
+            lead: 'Intelligence takes on more of the routine work at each stage. People set the rules and make the decisions throughout.',
+            layout: 'split',
+          },
+          'sunken',
+        ),
+        closing('Run your revenue on one platform'),
       ],
     },
     {
       slug: 'platform',
       title: 'Platform',
       description:
-        'Six capabilities and twelve modules on one data model, with intelligence that reads across all of it.',
+        'Six capabilities and twelve modules on one data model: data, operations, analytics, intelligence, integration and Whiteboard.',
       layout: [
         hero(
-          'Platform',
-          'Data, operations and analytics in one place',
-          'Revnator is one platform on one data model. Every module reads and writes the same record, and intelligence reads across all of them.',
-          [btn('Book a demo', DEMO), btn('See pricing', '/pricing', 'outline')],
+          'Six capabilities and twelve modules on one record',
+          'Every module reads and writes the same record. Intelligence reads across all of them, and integration connects the tools you keep.',
         ),
         {
-          blockType: 'capabilityTiles',
-          head: head({
-            eyebrow: 'The platform',
-            title: 'Six capabilities, twelve modules, one data model',
-            lead: 'A shared data model and workflow engine sit under all six. Intelligence informs; autonomy acts, within the rules you set.',
-          }),
-          settings: set(),
-        },
-        {
-          blockType: 'cards',
-          style: 'icon',
-          columns: '3',
-          head: head({}),
-          items: [
-            { icon: 'layers', title: 'One unified platform', text: 'Shared data model and workflow engine.' },
-            { icon: 'ai', title: 'Intelligence informs', text: 'Agents read across the whole platform and suggest the next action.' },
-            { icon: 'automation', title: 'Autonomy acts', text: 'Approved actions run on their own, and people review the results.' },
-          ],
-          settings: set(),
-        },
-        {
           blockType: 'architecture',
-          head: head({ eyebrow: 'Architecture', title: 'How data moves through Revnator' }),
+          head: head({
+            title: 'How a lead becomes revenue',
+            lead: 'Social media and form fills, plus your own data, become contacts and accounts. Outreach books the meeting, the deal moves through the pipeline, and reports read all of it.',
+          }),
           sources: [
             { icon: 'social', label: 'Social media' },
             { icon: 'forms', label: 'Form fills' },
@@ -653,56 +665,71 @@ function pages(
             { name: 'Reports', items: [{ icon: 'kpi', label: 'Dashboards' }] },
           ],
           bands: [
-            { icon: 'plug', text: 'Integration and extensibility', ai: false },
-            { icon: 'ai', text: 'Intelligence: data, workflows, patterns and context', ai: true },
+            { icon: 'plug', text: 'Integration and extensibility: data in and out, your choice of models', ai: false },
+            { icon: 'ai', text: 'Intelligence: data, orchestration, patterns and context', ai: true },
           ],
           outcomeLabel: 'Outcome',
           outcome: 'Autonomous, accelerated, amplified revenue',
           settings: set('sunken'),
         },
         {
-          blockType: 'moduleCards',
-          head: head({ eyebrow: 'Modules', title: 'Twelve modules, ready on day one' }),
+          blockType: 'cards',
+          style: 'list',
+          columns: '3',
+          head: head({
+            title: 'Three rules the platform follows',
+            lead: 'They decide how every module is built.',
+          }),
+          items: [
+            { title: 'One record', text: 'A shared data model and workflow engine sit under every module. Nothing is copied between tools.' },
+            { title: 'Intelligence informs', text: 'It reads across the whole platform, names the next step, says why and shows how sure it is.' },
+            { title: 'Autonomy acts within your rules', text: 'Actions you approve run on their own and are logged. People review the results and change the rules.' },
+          ],
           settings: set(),
         },
-        how('numbered', { eyebrow: 'How it works', title: 'Connect, orchestrate, accelerate' }, 'sunken'),
+        {
+          blockType: 'moduleCards',
+          head: head({
+            title: 'The twelve modules',
+            lead: 'Grouped by capability. Each one works on its own and adds to the others.',
+            layout: 'split',
+          }),
+          settings: set('sunken'),
+        },
         flowBlock(
           {
-            eyebrow: 'Example',
             title: 'From form fill to booked meeting, with no manual steps',
-            lead: 'Capabilities used: Data, Operations and Analytics.',
+            lead: 'Three of the five steps run on their own. The buyer does the other two. Capabilities used: Data, Operations and Analytics.',
+            layout: 'split',
           },
           'default',
           'flow',
         ),
-        comparisonBlock({ eyebrow: 'Why one platform', title: 'One platform in place of three to five tools', layout: 'split' }, 'sunken'),
-        closing(),
+        closing('See the platform with your own data', 'Sign up for the beta and we map your revenue process onto it with you.'),
       ],
     },
     {
       slug: 'why-revnator',
       title: 'Why Revnator',
       description:
-        'Most revenue teams juggle five to seven tools. Revnator puts CRM, sequences, pipeline, calendar, analytics and AI on one platform.',
+        'Lean revenue teams juggle five to seven tools. Revnator runs data, outreach, scheduling, pipeline and reports on one record.',
       layout: [
         hero(
-          'Why Revnator',
-          'One platform in place of the whole stack',
-          'Most revenue teams juggle five to seven tools. Revnator puts CRM, sequences, pipeline, calendar, analytics and AI on one record.',
-          [btn('Start free', START), btn('See pricing', '/pricing', 'outline')],
+          'One revenue platform in place of the whole stack',
+          'Lean revenue teams juggle five to seven tools. Revnator runs data, outreach, scheduling, pipeline and reports on one record, with intelligence across it.',
+          [btn('Sign up for beta', BETA), btn('See the platform', '/platform', 'outline')],
         ),
         {
           blockType: 'cards',
           style: 'numbered',
           columns: '3',
-          head: head({ eyebrow: 'The problem', title: 'A stack that works against you' }),
+          head: head({ title: 'A stack that works against you' }),
           items: why.problems.map((p) => ({ title: p.title, text: p.text })),
           settings: set(),
         },
         {
           blockType: 'comparisonTable',
           head: head({
-            eyebrow: 'The solution',
             title: 'What it replaces',
             lead: 'Each tool on the left becomes a part of the same platform, working from the same data.',
             layout: 'split',
@@ -719,31 +746,27 @@ function pages(
           blockType: 'cards',
           style: 'plain',
           columns: '3',
-          head: head({ eyebrow: 'Why teams choose it', title: 'Built for the way you sell' }),
+          head: head({ title: 'Built for the way lean teams work' }),
           items: why.reasons.map((r) => ({ title: r.title, text: r.text, points: list(r.points) })),
           settings: set(),
         },
-        comparisonBlock({ eyebrow: 'Side by side', title: 'Separate tools compared with one platform' }, 'sunken'),
-        faq('Common questions', 'More on the pricing page and in the documentation.', why.faq),
+        faq('Common questions', 'More on the pricing page and in the documentation.', why.faq, 'sunken'),
         closing('Simplify your revenue stack'),
       ],
     },
     {
       slug: 'about',
       title: 'About',
-      description: 'Revnator is a revenue accelerator platform for lean teams. We build for the people who generate revenue.',
+      description: 'Revnator is the revenue accelerator platform for lean teams. We build for the people who generate revenue.',
       layout: [
-        {
-          ...hero(
-            'Company',
-            'Every business runs on revenue',
-            'Profit and loss follow from it. So we build for the people who generate it: marketing, sales, partnerships, operations and customer success.',
-          ),
-          actions: [],
-        } as Block,
+        hero(
+          'Every business runs on revenue',
+          'Profit and loss follow from it. So we build for the people who generate it: marketing, sales, partnerships, operations and customer success.',
+          [],
+        ),
         {
           blockType: 'statement',
-          head: head({ eyebrow: 'Vision', title: 'Revenue software for lean teams' }),
+          head: head({ title: 'Revenue software for lean teams' }),
           statement:
             'Revnator helps lean teams grow revenue by putting data, operations and analytics in one platform, with intelligence that works alongside people.',
           text: 'Revenue is sales volume multiplied by price. Volume comes from marketing, sales, partnerships and customer success. It rises with operational efficiency, which shortens the sales cycle, and with better support, which brings retention, upsell and referrals. Revnator gives each of those teams the same record to work from, so the effort of one adds to the others.',
@@ -752,73 +775,58 @@ function pages(
         },
         {
           blockType: 'cards',
-          style: 'numbered',
-          columns: '4',
+          style: 'timeline',
+          columns: '3',
           head: head({
-            eyebrow: 'Our story',
-            title: 'Why we started Revnator',
+            title: 'Why we started Revnator, and where it is going',
             lead: 'The revenue tools we used were bloated, expensive and built for IT departments, not for the people closing deals.',
           }),
-          items: story.map((s) => ({ kicker: s.when, title: s.title, text: s.text })),
+          items: [...story.slice(0, 2), ...milestones.slice(3)].map((m) => ({
+            kicker: m.when,
+            title: m.title,
+            text: m.text,
+            current: Boolean((m as { current?: boolean }).current),
+          })),
           settings: set('sunken', 'story'),
         },
         {
           blockType: 'cards',
           style: 'list',
           columns: '3',
-          head: head({ eyebrow: 'What we believe', title: 'The rules behind every decision', layout: 'split' }),
-          items: beliefs.map((b) => ({ title: b.title, text: b.text })),
-          settings: set(),
-        },
-        {
-          blockType: 'cards',
-          style: 'numbered',
-          columns: '4',
-          head: head({ eyebrow: 'Principles', title: 'How we design the product' }),
-          items: principles.map((p) => ({ title: p.title, text: p.text })),
-          settings: set('sunken'),
-        },
-        {
-          blockType: 'cards',
-          style: 'timeline',
-          columns: '3',
-          head: head({ eyebrow: 'Milestones', title: 'Built one layer at a time' }),
-          items: milestones.map((m) => ({
-            kicker: m.when,
-            title: m.title,
-            text: m.text,
-            current: Boolean((m as { current?: boolean }).current),
+          head: head({ title: 'The rules behind every decision', layout: 'split' }),
+          items: [...beliefs, ...principles.map((p) => ({ title: p.title, text: p.text }))].map((b) => ({
+            title: b.title,
+            text: b.text,
           })),
           settings: set(),
         },
-        roadmapBlock({ eyebrow: 'Where we are going', title: 'The path to autonomous revenue' }, 'sunken'),
         {
           blockType: 'cards',
           style: 'person',
           columns: '2',
           head: head({
-            eyebrow: 'The team',
             title: 'Meet the founder',
             lead: 'Revnator is a founder-led company, and the team is growing.',
             layout: 'split',
           }),
           items: [{ kicker: founder.role, title: founder.name, text: founder.bio }],
-          settings: set(),
+          settings: set('sunken'),
         },
-        closing('Grow with us', 'See the platform, or tell us how your team generates revenue today.'),
+        closing('Grow with us', 'Sign up for the beta, or tell us how your team generates revenue today.'),
       ],
     },
     {
       slug: 'pricing',
       title: 'Pricing',
-      description: 'Start free. Paid plans from $15 per user a month, each with a 14-day trial and no card needed.',
+      metaTitle: 'Planned pricing',
+      description: 'Revnator is in early access. These are the plans we plan to offer at general availability, from free for one user to $55 per user a month.',
       layout: [
         {
           blockType: 'pricingPlans',
           head: head({
-            eyebrow: 'Pricing',
-            title: 'Start free. Pay as the team grows.',
-            lead: 'Every paid plan starts with a 14-day trial. No credit card needed.',
+            eyebrow: 'Planned pricing',
+            title: 'Pay as the team grows',
+            lead: 'Revnator is in early access. These are the plans we expect to offer at general availability. Sign up for the beta to use it now.',
           }),
           annualDiscount: annualDiscount * 100,
           plans: plans.map((p) => ({
@@ -828,9 +836,9 @@ function pages(
             blurb: p.blurb,
             users: p.users,
             features: list(p.features),
-            cta: { label: p.cta.label, href: p.cta.href === 'start' ? START : DEMO },
+            cta: { label: p.cta.label, href: p.cta.href === 'beta' ? BETA : DEMO },
           })),
-          note: 'Prices in USD, per user per month.',
+          note: 'Planned prices in USD, per user per month.',
           settings: set(),
         },
         {
@@ -838,11 +846,10 @@ function pages(
           style: 'plain',
           columns: '2',
           head: head({
-            eyebrow: 'Enterprise',
             title: 'Teams of 20 or more',
             lead: 'SSO, SCIM, a dedicated onboarding lead, an SLA and priority support.',
             layout: 'split',
-            link: { label: 'Talk to sales', href: DEMO },
+            link: { label: 'Talk to us', href: DEMO },
           }),
           items: [],
           settings: set('sunken'),
@@ -861,7 +868,7 @@ function pages(
           settings: set(),
         },
         faq('Questions', `Something else? Write to ${EMAIL.sales}.`, pricingFaq, 'sunken'),
-        closing(),
+        closing('Use Revnator before the plans start', 'Beta teams shape the product and get set up with our help.'),
       ],
     },
     {
@@ -870,14 +877,11 @@ function pages(
       description:
         'Revnator by team, by use case and for agencies: marketing, sales, operations and leadership on one revenue platform.',
       layout: [
-        {
-          ...hero(
-            'Solutions',
-            'One platform, shaped around the work',
-            'Start from your team, from the job you need done, or from the kind of business you run. Every route leads to the same record.',
-          ),
-          actions: [],
-        } as Block,
+        hero(
+          'One platform, shaped around the work',
+          'Start from your team, from the job you need done, or from the kind of business you run. Every route leads to the same record.',
+          [],
+        ),
         {
           blockType: 'teamCards',
           head: head({ eyebrow: 'By team', title: 'Every team that makes revenue' }),
@@ -900,7 +904,7 @@ function pages(
           ],
           settings: set('sunken', 'use-cases'),
         },
-        closing(),
+        closing('Find where Revnator fits your team', 'Sign up for the beta and we map it onto how your teams work today.'),
       ],
     },
     {
@@ -909,17 +913,19 @@ function pages(
       description: agencies.lead,
       layout: [
         {
-          ...hero('Solutions · Agencies', 'The revenue platform for client-first agencies', agencies.lead, [
-            btn('Start free', START),
-            btn('Talk to our team', DEMO, 'outline'),
-          ]),
+          ...hero(
+            'The revenue platform for client-first agencies',
+            agencies.lead,
+            [btn('Sign up for beta', BETA), btn('Talk to our team', DEMO, 'outline')],
+            'Solutions · Agencies',
+          ),
           highlights: list(agencies.kinds),
         } as Block,
         {
           blockType: 'cards',
-          style: 'numbered',
+          style: 'icon',
           columns: '3',
-          head: head({ eyebrow: 'How agencies work', title: 'Three workflows, one workspace', lead: `Built for ${agencies.kinds.join(', ').toLowerCase()}.` }),
+          head: head({ title: 'Three workflows, one workspace', lead: `Built for ${agencies.kinds.join(', ').toLowerCase()}.` }),
           items: agencies.workflows.map((w) => ({ icon: w.icon, title: w.title, text: w.text, tag: w.tag })),
           settings: set(),
         },
@@ -927,7 +933,7 @@ function pages(
           blockType: 'cards',
           style: 'numbered',
           columns: '5',
-          head: head({ eyebrow: 'End to end', title: 'From first email to renewal', lead: 'One workspace handles every stage of a client relationship.' }),
+          head: head({ title: 'From first email to renewal', lead: 'One workspace handles every stage of a client relationship.' }),
           items: agencies.steps.map((s) => {
             const f = features.find((x) => x.slug === s.feature)
             return {
@@ -940,11 +946,11 @@ function pages(
         },
         {
           blockType: 'moduleCards',
-          head: head({ eyebrow: 'Recommended', title: 'The modules agencies use most' }),
+          head: head({ title: 'The modules agencies use most' }),
           modules: agencies.stack.map((s) => moduleId(s)).filter((id): id is number => Boolean(id)),
           settings: set(),
         },
-        closing('Run your agency on one platform', 'Free for one user. Paid plans start with a 14-day trial, no card needed.'),
+        closing('Run your agency on one platform'),
       ],
     },
     {
@@ -952,10 +958,7 @@ function pages(
       title: 'Support',
       description: 'Documentation, email support, bug reports and feature requests for Revnator.',
       layout: [
-        {
-          ...hero('Support', 'How can we help?', 'Read the documentation, or write to the team. We reply to every message.'),
-          actions: [],
-        } as Block,
+        hero('How can we help?', 'Read the documentation, or write to the team. We reply to every message.', []),
         {
           blockType: 'cards',
           style: 'icon',
@@ -971,13 +974,13 @@ function pages(
         },
         {
           blockType: 'collectionList',
-          head: head({ eyebrow: 'Documentation', title: 'Browse by topic', layout: 'split', link: { label: 'Documentation home', href: '/docs' } }),
+          head: head({ title: 'Browse by topic', layout: 'split', link: { label: 'Documentation home', href: '/docs' } }),
           source: 'docs',
           limit: 24,
           settings: set('sunken'),
         },
         faq('Questions', `Still stuck? Write to ${EMAIL.support}.`, supportFaq),
-        closing('New to Revnator?', 'Start free, or book a walkthrough with the team.'),
+        closing('New to Revnator?', 'Sign up for the beta, or book a walkthrough with the team.'),
       ],
     },
     {
@@ -988,9 +991,8 @@ function pages(
         {
           blockType: 'contactForm',
           head: head({
-            eyebrow: 'Contact',
-            title: 'See Revnator with your own data',
-            lead: 'Tell us a little about your team. We reply within one working day.',
+            title: 'Talk to the Revnator team',
+            lead: 'Book a walkthrough of your revenue process, or ask a question. We reply within one working day.',
             layout: 'split',
           }),
           steps: list([
@@ -1019,7 +1021,6 @@ function pages(
         {
           blockType: 'collectionList',
           head: head({
-            eyebrow: 'Legal',
             title: 'Legal documents',
             lead: 'How Revnator operates, protects your data and respects your privacy.',
           }),
@@ -1037,7 +1038,6 @@ function pages(
         {
           blockType: 'pageHero',
           variant: 'section',
-          eyebrow: 'Newsroom',
           title: 'News and announcements',
           lead: 'Product launches, company milestones and press resources from the Revnator team.',
           actions: [],
@@ -1046,7 +1046,7 @@ function pages(
         },
         {
           blockType: 'collectionList',
-          head: head({ eyebrow: 'Latest', title: 'Announcements', layout: 'split' }),
+          head: head({ title: 'Announcements', layout: 'split' }),
           source: 'news',
           limit: 12,
           emptyText:
@@ -1056,7 +1056,6 @@ function pages(
         {
           blockType: 'cards',
           head: head({
-            eyebrow: 'For journalists',
             title: 'Press contact and brand assets',
             lead: `Media enquiries go to ${EMAIL.press}. We usually reply within 12 hours.`,
             link: { label: `Email ${EMAIL.press}`, href: `mailto:${EMAIL.press}` },
@@ -1088,7 +1087,7 @@ async function seedPages(payload: Payload, capIds: Map<string, number>, moduleId
       title: p.title,
       hero: { type: 'none' },
       layout: p.layout,
-      meta: { title: p.title, description: p.description },
+      meta: { title: p.metaTitle ?? p.title, description: p.description },
       publishedAt: new Date().toISOString(),
       _status: 'published',
     })

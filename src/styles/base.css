@@ -89,7 +89,7 @@ ul, ol { margin: 0; padding: 0; }
 .ws-prose ul, .ws-prose ol { padding-inline-start: 1.25em; }
 .ws-prose li + li { margin-top: 0.5em; }
 .ws-prose ul li::marker { content: '■  '; color: var(--rv-lagoon-500); font-size: 0.6em; }
-.ws-prose blockquote { margin-inline: 0; padding: var(--rv-space-200) 0 var(--rv-space-200) var(--rv-space-600); border-inline-start: 2px solid var(--rv-border-brand); color: var(--rv-text-secondary); }
+.ws-prose blockquote { margin-inline: 0; padding: var(--rv-space-400) var(--rv-space-500); background: var(--rv-bg-surface-sunken); color: var(--rv-text-secondary); }
 .ws-prose table { width: 100%; border-collapse: collapse; font: var(--rv-type-body-s); display: block; overflow-x: auto; }
 .ws-prose th, .ws-prose td { text-align: start; padding: 10px 12px; border-bottom: 1px solid var(--rv-border-default); vertical-align: top; }
 .ws-prose th { font: var(--rv-type-label-m); background: var(--rv-bg-surface-sunken); }

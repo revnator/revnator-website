@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { Capability, Module } from '@/payload-types'
 import type { DocGuide } from '@/lib/v2/pages'
 import { Icon } from '../Icon'
+import { ModuleFlow } from '../flow/ModuleFlow'
 import { CapabilityTiles, Closing, Crumbs, HeroActions, ModuleTiles, PageHero, PointRows } from '../sections'
 
 type Props = {
@@ -50,6 +51,8 @@ export function ModulePage({ module: m, siblings, otherCapabilities, guides }: P
         </div>
       )}
 
+      <ModuleFlow module={m} name={short} />
+
       {sections.length > 0 && (
         <section className="ws-section" aria-label={`What ${short.toLowerCase()} does`}>
           <div className="ws-wrap">
@@ -62,7 +65,6 @@ export function ModulePage({ module: m, siblings, otherCapabilities, guides }: P
         <section className="ws-section ws-section--sunken" aria-labelledby="why-title">
           <div className="ws-wrap">
             <div className="ws-head">
-              <p className="ws-eyebrow">Why Revnator</p>
               <h2 id="why-title" className="ws-h2">
                 How it compares
               </h2>
@@ -96,7 +98,6 @@ export function ModulePage({ module: m, siblings, otherCapabilities, guides }: P
         <section className="ws-section" aria-labelledby="docs-title">
           <div className="ws-wrap ws-split">
             <div className="ws-head">
-              <p className="ws-eyebrow">Documentation</p>
               <h2 id="docs-title" className="ws-h2">
                 Set it up
               </h2>
@@ -121,7 +122,6 @@ export function ModulePage({ module: m, siblings, otherCapabilities, guides }: P
         <section className="ws-section ws-section--sunken" aria-labelledby="more-title">
           <div className="ws-wrap">
             <div className="ws-head">
-              <p className="ws-eyebrow">Same data model</p>
               <h2 id="more-title" className="ws-h2">
                 {siblings.length && cap ? `More in ${cap.name.toLowerCase()}` : 'Works with the other capabilities'}
               </h2>

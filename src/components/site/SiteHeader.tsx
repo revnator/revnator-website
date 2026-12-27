@@ -64,14 +64,14 @@ export function SiteHeader({ nav, actions }: Props) {
         (item.feature && isCurrent(path, item.feature.href.split('#')[0])),
   )
 
-  const loginLink = (className: string) =>
-    isExternal(actions.login.href) ? (
-      <a className={className} href={actions.login.href}>
-        {actions.login.label}
+  const secondaryLink = (className: string) =>
+    isExternal(actions.secondary.href) ? (
+      <a className={className} href={actions.secondary.href}>
+        {actions.secondary.label}
       </a>
     ) : (
-      <Link className={className} href={actions.login.href}>
-        {actions.login.label}
+      <Link className={className} href={actions.secondary.href}>
+        {actions.secondary.label}
       </Link>
     )
 
@@ -171,8 +171,8 @@ export function SiteHeader({ nav, actions }: Props) {
         </nav>
 
         <div className="ws-header__actions">
-          {loginLink('rv-btn rv-btn--ghost ws-hide-s')}
-          <Cta href={actions.primary.href} size="m" className="ws-hide-s">
+          {secondaryLink('rv-btn rv-btn--ghost ws-hide-s')}
+          <Cta href={actions.primary.href} size="m" className="ws-header__cta">
             {actions.primary.label}
           </Cta>
           <button
@@ -246,7 +246,7 @@ export function SiteHeader({ nav, actions }: Props) {
           )}
           <div className="ws-drawer__actions">
             <Cta href={actions.primary.href}>{actions.primary.label}</Cta>
-            {loginLink('rv-btn rv-btn--l rv-btn--secondary')}
+            {secondaryLink('rv-btn rv-btn--l rv-btn--secondary')}
           </div>
         </nav>
       </div>

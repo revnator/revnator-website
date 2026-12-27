@@ -1263,7 +1263,7 @@ export interface Module {
       }[]
     | null;
   /**
-   * Alternating rows: what the module does, one topic per row.
+   * Alternating rows: what the module does, one topic per row. Each row can carry a screenshot.
    */
   sections?:
     | {
@@ -1286,6 +1286,39 @@ export interface Module {
         id?: string | null;
       }[]
     | null;
+  /**
+   * The main application screen for this module, shown under the hero. A real screenshot only: PNG, 1600px wide. Write alt text that says what the screen shows.
+   */
+  screenshot?: (number | null) | Media;
+  /**
+   * One line under the screenshot, such as "The contact record, with the lead score and timeline".
+   */
+  screenshotCaption?: string | null;
+  /**
+   * The revenue flow diagram on the module page. Pick the steps this module handles; they are highlighted. Leave empty to use the default for this module.
+   */
+  explainer?: {
+    nodes?:
+      | (
+          | 'social'
+          | 'forms'
+          | 'own-data'
+          | 'contacts'
+          | 'accounts'
+          | 'email'
+          | 'whatsapp'
+          | 'scheduling'
+          | 'pipeline'
+          | 'reports'
+          | 'intelligence'
+          | 'integration'
+        )[]
+      | null;
+    /**
+     * One or two sentences under the diagram: what this module does at that step.
+     */
+    caption?: string | null;
+  };
   /**
    * How this module compares with tools buyers know. Check every claim before publishing.
    */
@@ -5780,6 +5813,14 @@ export interface ModulesSelect<T extends boolean = true> {
             };
         image?: T;
         id?: T;
+      };
+  screenshot?: T;
+  screenshotCaption?: T;
+  explainer?:
+    | T
+    | {
+        nodes?: T;
+        caption?: T;
       };
   compare?:
     | T

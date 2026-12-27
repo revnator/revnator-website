@@ -80,7 +80,7 @@
    { "eyebrow": "Forecast", "title": "A forecast from the data", "text": "Weighted by stage probability and each deal's score.", "points": ["Pipeline weighted by stage probability", "Win score and risk on every deal", "A six-month projection", "Deals that need attention, listed"] },
    { "eyebrow": "Plan", "title": "Plan from the same numbers", "text": "Leadership and sellers read the same dashboards.", "points": ["Forecast against target, by team and month", "Revenue won by month", "Stage conversion and win/loss", "Reports exported or printed for reviews"] }
   ],
-  "features": ["pipeline", "reports", "ai-sdr"],
+  "features": ["pipeline", "reports", "revenue-intelligence"],
   "closing": "Forecast with confidence"
  },
  {

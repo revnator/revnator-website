@@ -25,7 +25,6 @@ export function SolutionPage({ solution: t, others }: Props) {
         <section className="ws-section" aria-labelledby="ba-title">
           <div className="ws-wrap ws-split">
             <div className="ws-head">
-              <p className="ws-eyebrow">Before and after</p>
               <h2 id="ba-title" className="ws-h2">
                 What changes for {team}
               </h2>
@@ -75,7 +74,6 @@ export function SolutionPage({ solution: t, others }: Props) {
         <section className="ws-section ws-section--sunken" aria-labelledby="jobs-title">
           <div className="ws-wrap">
             <div className="ws-head">
-              <p className="ws-eyebrow">The work</p>
               <h2 id="jobs-title" className="ws-h2">
                 {jobs.length === 4 ? 'Four jobs, one platform' : 'The jobs, on one platform'}
               </h2>
@@ -105,7 +103,6 @@ export function SolutionPage({ solution: t, others }: Props) {
         <section className="ws-section" aria-labelledby="other-title">
           <div className="ws-wrap">
             <div className="ws-head">
-              <p className="ws-eyebrow">One platform</p>
               <h2 id="other-title" className="ws-h2">
                 The teams you work with use it too
               </h2>
@@ -131,7 +128,7 @@ export function SolutionPage({ solution: t, others }: Props) {
         </section>
       )}
 
-      <Closing />
+      <Closing title={`Put ${team} on the same revenue platform`} />
     </>
   )
 }

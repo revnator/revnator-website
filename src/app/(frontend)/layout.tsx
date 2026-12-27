@@ -21,6 +21,7 @@ import { getServerSideURL } from '@/utilities/getURL'
 import { getOgImageUrl } from '@/lib/getOgImageUrl'
 import { getImageUrl } from '@/lib/getImageUrl'
 import { rethrowRenderError } from '@/utilities/rethrowRenderError'
+import { BRAND_NAME, DEFAULT_DESCRIPTION, DEFAULT_TITLE } from '@/lib/v2/brand'
 
 // Static + ISR. Payload afterChange hooks call revalidateTag() for instant updates;
 // the hourly window is a safety net for data that is not tag-tracked.
@@ -104,11 +105,11 @@ export async function generateMetadata(): Promise<Metadata> {
   try {
     const settings = await getCachedGlobal('site-settings', 1)() as SiteSetting
 
-    const siteName = settings.siteName || 'Revnator'
-    const defaultTitle = settings.defaultMetaTitle || 'Revnator — B2B Sales OS'
+    const siteName = BRAND_NAME
+    const defaultTitle = settings.defaultMetaTitle || DEFAULT_TITLE
     const defaultDescription =
       settings.defaultMetaDescription ||
-      'Revnator is the all-in-one B2B Sales OS that unifies your contacts, accounts, email, pipeline, and revenue operations.'
+      DEFAULT_DESCRIPTION
 
     const ogImage =
       getOgImageUrl(settings.defaultOgImage) || getImageUrl(settings.defaultOgImage, 'ogImage')
@@ -138,12 +139,11 @@ export async function generateMetadata(): Promise<Metadata> {
     return {
       metadataBase: new URL(getServerSideURL()),
       title: {
-        default: 'Revnator — B2B Sales OS',
-        template: '%s | Revnator',
+        default: DEFAULT_TITLE,
+        template: `%s | ${BRAND_NAME}`,
       },
       ...brandIcons,
-      description:
-        'The all-in-one sales workspace for lean B2B teams.',
+      description: DEFAULT_DESCRIPTION,
     }
   }
 }

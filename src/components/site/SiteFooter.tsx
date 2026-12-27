@@ -40,7 +40,7 @@ export function SiteFooter({ columns, brand, actions }: Props) {
           © {new Date().getFullYear()} {brand.copyright}
         </p>
         <p>
-          <FooterLink href={actions.login.href} label={actions.login.label} />
+          <FooterLink href={actions.primary.href} label={actions.primary.label} />
           <span aria-hidden="true"> · </span>
           <Link href="/contact">Contact</Link>
         </p>

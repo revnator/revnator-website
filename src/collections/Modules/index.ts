@@ -10,6 +10,7 @@ import { revalidateModule, revalidateModuleDelete } from './hooks/revalidateModu
 import { lucideIconOptions } from '../../fields/iconOptions'
 import { designIcon } from '../../fields/designIcon'
 import { factItems, pointSections, textList } from '../../fields/v2'
+import { FLOW_NODES } from '../../lib/v2/flow'
 
 export const Modules: CollectionConfig = {
   slug: 'modules',
@@ -85,7 +86,49 @@ export const Modules: CollectionConfig = {
         },
         {
           label: 'Sections',
-          fields: [pointSections('sections', 'Alternating rows: what the module does, one topic per row.')],
+          fields: [pointSections('sections', 'Alternating rows: what the module does, one topic per row. Each row can carry a screenshot.')],
+        },
+        {
+          label: 'Explainer and screens',
+          description: 'How the module page shows where the module fits, and what it looks like.',
+          fields: [
+            {
+              name: 'screenshot',
+              type: 'upload',
+              relationTo: 'media',
+              admin: {
+                description:
+                  'The main application screen for this module, shown under the hero. A real screenshot only: PNG, 1600px wide. Write alt text that says what the screen shows.',
+              },
+            },
+            {
+              name: 'screenshotCaption',
+              type: 'text',
+              admin: { description: 'One line under the screenshot, such as "The contact record, with the lead score and timeline".' },
+            },
+            {
+              name: 'explainer',
+              type: 'group',
+              admin: {
+                description:
+                  'The revenue flow diagram on the module page. Pick the steps this module handles; they are highlighted. Leave empty to use the default for this module.',
+              },
+              fields: [
+                {
+                  name: 'nodes',
+                  label: 'Steps this module handles',
+                  type: 'select',
+                  hasMany: true,
+                  options: FLOW_NODES.map((n) => ({ label: n.label, value: n.key })),
+                },
+                {
+                  name: 'caption',
+                  type: 'textarea',
+                  admin: { description: 'One or two sentences under the diagram: what this module does at that step.' },
+                },
+              ],
+            },
+          ],
         },
         {
           label: 'Compare and facts',

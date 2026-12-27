@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 
 import { RenderV2Blocks } from '@/blocks/v2/RenderV2Blocks'
 import { getOgImageUrl } from '@/lib/getOgImageUrl'
+import { DEFAULT_TITLE } from '@/lib/v2/brand'
 import { getPage } from '@/lib/v2/pages'
 import { pagePath } from '@/lib/v2/pagePath'
 import { rethrowRenderError } from '@/utilities/rethrowRenderError'
@@ -14,8 +15,11 @@ export async function blockPageMetadata(slug: string): Promise<Metadata> {
     if (!page) return {}
     const og = getOgImageUrl(page.meta?.image)
     return {
-      // The home page uses the layout's default title template.
-      title: slug === 'home' ? undefined : page.meta?.title || page.title,
+      // The home page sets the full title itself, without the "| Revnator" suffix.
+      title:
+        slug === 'home'
+          ? { absolute: page.meta?.title && page.meta.title !== 'Home' ? page.meta.title : DEFAULT_TITLE }
+          : page.meta?.title || page.title,
       description: page.meta?.description || undefined,
       alternates: { canonical: pagePath(slug) },
       openGraph: { images: og ? [{ url: og }] : undefined },

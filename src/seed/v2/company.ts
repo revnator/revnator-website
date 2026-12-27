@@ -30,7 +30,7 @@ export const comparisonRows = [
   { area: 'Follow-ups', before: 'Set up again in each tool', after: 'One sequence across email and WhatsApp' },
   { area: 'Pricing and proposals', before: 'Spreadsheets and documents', after: 'Priced and sent from the deal' },
   { area: 'Forecast', before: 'Exported and rebuilt each week', after: 'Live from pipeline data' },
-  { area: 'Intelligence', before: 'An add-on per tool, each with partial data', after: 'Agents that read all of it' },
+  { area: 'Intelligence', before: 'An add-on per tool, each with partial data', after: 'One intelligence layer that reads all of it' },
 ];
 
 // The solution-flow slide.
@@ -55,13 +55,13 @@ export const story = [
   { when: '2024', title: 'The frustration', text: 'Working as a solo founder, Sabareesh was spending more time managing five sales tools than selling, and decided there had to be a better way.' },
   { when: 'March 2025', title: 'First lines of code', text: 'The first prototype combined contacts, email sequences and pipeline in one workspace, built on nights and weekends.' },
   { when: 'Q4 2025', title: 'First customers', text: 'The first beta users joined, and their feedback shaped what Revnator is today.' },
-  { when: '2026', title: 'Public launch', text: 'Revnator launched publicly: integrated modules on one platform, for lean teams who refuse to drown in tools.' },
+  { when: '2026', title: 'Early access', text: 'Revnator opened its beta: the modules on one platform, for lean teams who would rather run revenue than manage tools.' },
 ];
 
 export const beliefs = [
   { title: 'Speed over scope', text: 'We would rather ship ten great features than a hundred average ones. Every feature has to earn its place.' },
   { title: 'Built for users, not buyers', text: 'Many CRMs are designed to win over procurement. We design for the person who opens the app every morning.' },
-  { title: 'Honest pricing', text: 'Public, simple prices with no hidden enterprise tiers.' },
+  { title: 'Honest about where we are', text: 'Revnator is in early access. We publish the prices we plan to charge, and we say what is live and what is not.' },
 ];
 
 export const founder = {

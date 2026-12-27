@@ -13,9 +13,11 @@ import { beforeSyncWithSearch } from '@/search/beforeSync'
 
 import { Page, Post } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
+import { DEFAULT_TITLE } from '@/lib/v2/brand'
 
+// The layout's title template adds "| Revnator", so the generated title is the page title alone.
 const generateTitle: GenerateTitle<Post | Page> = ({ doc }) => {
-  return doc?.title ? `${doc.title} | Revnator` : 'Revnator — B2B Sales OS'
+  return doc?.title || DEFAULT_TITLE
 }
 
 const generateURL: GenerateURL<Post | Page> = ({ doc }) => {

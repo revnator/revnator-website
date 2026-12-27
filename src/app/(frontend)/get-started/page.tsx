@@ -54,12 +54,22 @@ export default function GetStartedPage() {
       <div className="ws-wrap ws-split">
         <div className="ws-head">
           <p className="ws-eyebrow">Early access</p>
-          <h1 className="ws-h1">Try Revnator free</h1>
+          <h1 className="ws-h1">Sign up for the beta</h1>
           <p className="ws-lead">
-            Join the early access programme. We onboard new teams every week and email your login details when your
-            workspace is ready.
+            Revnator is in early access. We bring on new teams every week, set up the workspace with you, and email
+            your login when it is ready.
           </p>
-          <p className="ws-small">No credit card. Nothing to install.</p>
+          <ol className="ws-contact__steps">
+            <li>
+              <span>1</span>Sign up with your work email
+            </li>
+            <li>
+              <span>2</span>A 30-minute call to map your revenue process
+            </li>
+            <li>
+              <span>3</span>Your workspace, set up with your own data
+            </li>
+          </ol>
         </div>
         <div className="ws-contact__form">
           {state === 'sent' ? (
@@ -76,7 +86,7 @@ export default function GetStartedPage() {
           ) : (
             <form className="ws-form" onSubmit={onSubmit} noValidate aria-labelledby="gs-title">
               <h2 id="gs-title" className="ws-h3">
-                Request early access
+                Your details
               </h2>
               <p className="rv-visually-hidden" aria-hidden="true">
                 <label>
@@ -96,7 +106,8 @@ export default function GetStartedPage() {
               {state === 'error' && (
                 <p className="rv-error" role="alert">
                   <Icon name="warning" size={16} />
-                  The request did not send. Try again in a minute.
+                  The sign-up did not send. Try again in a minute, or email{' '}
+                  <a href="mailto:sales@revnator.com">sales@revnator.com</a>.
                 </p>
               )}
               <button
@@ -104,7 +115,7 @@ export default function GetStartedPage() {
                 className="rv-btn rv-btn--l ws-form__submit"
                 aria-busy={state === 'sending' || undefined}
               >
-                {state === 'sending' ? 'Sending' : 'Request access'}
+                {state === 'sending' ? 'Sending' : 'Sign up for beta'}
               </button>
               <p className="ws-small">
                 We use your details to set up your workspace. See the{' '}

@@ -11,6 +11,9 @@
 .ws-header__actions { display: flex; align-items: center; gap: var(--rv-space-200); margin-inline-start: auto; }
 .ws-header__menu { display: none; }
 @media (max-width: 63.99rem) { .ws-header__menu { display: inline-flex; width: 44px; height: 44px; } .ws-nav { display: none; } }
+/* The beta button stays in the bar down to 24rem; below that it would push the page sideways, so it lives in the drawer only. */
+@media (max-width: 63.99rem) { .ws-header__bar { gap: var(--rv-space-400); } .ws-header__cta { min-height: 44px; } }
+@media (max-width: 23.99rem) { .ws-header__cta { display: none; } }
 
 .ws-nav > ul { display: flex; gap: var(--rv-space-100); list-style: none; }
 .ws-nav__link {
@@ -100,7 +103,7 @@ a.rv-tile:is(:hover, :active, :focus-visible) .rv-tile__go .rv-icon[data-icon='a
 .ws-cta--light:focus-visible, .ws-cta--outline-light:focus-visible { outline-color: #FFFFFF; box-shadow: none; }
 @media (forced-colors: active) { .ws-cta::before { display: none; } }
 
-/* Plain text link with an arrow, for "Learn more". */
+/* Plain text link with an arrow. The label names the destination. */
 .ws-more { display: inline-flex; align-items: center; gap: var(--rv-space-100); font: var(--rv-type-label-m); color: var(--rv-text-link); text-decoration: none; }
 .ws-more:hover { text-decoration: underline; }
 

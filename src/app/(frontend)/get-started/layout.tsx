@@ -1,15 +1,16 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Try Revnator Free — Join the Beta',
+  title: 'Sign up for the beta',
   description:
-    'Sign up for early access to Revnator, the all-in-one sales workspace for lean B2B teams.',
+    'Revnator is in early access. Sign up for the beta and we set up your workspace with you: data, outreach, pipeline and reports on one platform.',
+  alternates: { canonical: '/get-started' },
   openGraph: {
-    title: 'Try Revnator Free — Join the Beta',
-    description: 'Join the early access program for the sales OS built for closers.',
+    title: 'Sign up for the Revnator beta',
+    description: 'Early access to the revenue operating system for lean teams.',
   },
 }
 
-export default function GetStartedLayout({ children }: { children: React.ReactNode }) {
-  return children
+export default function GetStartedLayout({ children }: { children: React.ReactNode }): React.ReactElement {
+  return <>{children}</>
 }

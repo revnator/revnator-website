@@ -51,11 +51,11 @@ export function PageHero({
 export function HeroActions() {
   return (
     <>
-      <Cta href={links.demo} kind="light">
-        Book a demo
+      <Cta href={links.beta} kind="light">
+        Sign up for beta
       </Cta>
-      <Cta href={links.start} kind="outline-light">
-        Start free
+      <Cta href={links.demo} kind="outline-light">
+        Book a demo
       </Cta>
     </>
   )
@@ -185,24 +185,27 @@ export function CapabilityTiles({ items, headingLevel = 3 }: { items: Capability
   )
 }
 
-/** The closing slide: next step plus the three-step offer. */
+/**
+ * The closing band on collection pages (capabilities, modules, solutions,
+ * use cases). Pages pass a title and lead that follow from what they said;
+ * the early-access steps are the same everywhere because the offer is.
+ */
 export function Closing({
-  title = 'See Revnator with your own data',
-  lead = 'Three steps, at your pace. Nothing to install.',
+  title = 'Run your revenue on one platform',
+  lead = 'Revnator is in early access. Sign up and we set up your workspace with you.',
 }: {
   title?: string
   lead?: string
 }) {
   const offer = [
-    'A 30-minute walkthrough of your current revenue process',
-    'A two-week pilot with one team',
-    'A results review with your leadership',
+    'Sign up for the beta',
+    'A 30-minute call to map your revenue process',
+    'Your workspace, set up with your own data',
   ]
   return (
     <section className="ws-closing ws-field ws-field--cover" aria-labelledby="closing-title">
       <div className="ws-wrap ws-closing__inner">
         <div>
-          <p className="ws-eyebrow ws-eyebrow--on-dark">Next step</p>
           <h2 id="closing-title" className="ws-h1">
             {title}
           </h2>

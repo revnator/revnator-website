@@ -52,7 +52,6 @@ export function Plans({ plans, annualDiscount }: { plans: Plan[]; annualDiscount
           <li key={p.name} className={`ws-plan${p.featured ? ' ws-plan--featured' : ''}`}>
             <div className="ws-plan__head">
               <h2 className="ws-h3">{p.name}</h2>
-              {p.featured && <span className="rv-tag rv-tag--s rv-tag--brand">Most chosen</span>}
             </div>
             {p.blurb && <p className="ws-small">{p.blurb}</p>}
             <p className="ws-plan__price" aria-live="polite">

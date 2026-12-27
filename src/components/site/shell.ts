@@ -20,22 +20,22 @@ export type NavItem =
     }
 export type FooterColumn = { title: string; links: { label: string; href: string }[] }
 export type ShellActions = {
-  login: { label: string; href: string }
+  /** The quieter header action. */
+  secondary: { label: string; href: string }
   primary: { label: string; href: string }
 }
 export type ShellBrand = { tagline: string; email: string; copyright: string }
 
-// CONFIRM: where the product app lives once revnator.com is the marketing site.
-const APP_URL = 'https://app.revnator.com'
-
+// Revnator is in early access: the one primary action everywhere is the beta
+// sign-up. There is no public app login yet, so the site does not link to one.
 export const links = {
+  beta: '/get-started',
   demo: '/contact?intent=demo',
-  start: `${APP_URL}/signup`,
 }
 
 export const actions: ShellActions = {
-  login: { label: 'Log in', href: `${APP_URL}/login` },
-  primary: { label: 'Book a demo', href: '/contact?intent=demo' },
+  secondary: { label: 'Book a demo', href: links.demo },
+  primary: { label: 'Sign up for beta', href: links.beta },
 }
 
 export const brand: ShellBrand = {
@@ -48,7 +48,7 @@ export const capabilities: { slug: string; name: string; icon: IconName; summary
   { slug: 'data', name: 'Data', icon: 'database', summary: 'One record for every contact, account, form fill and conversation.' },
   { slug: 'operations', name: 'Operations', icon: 'workflow', summary: 'Sequences, follow-ups, pricing, proposals and scheduling from the same record.' },
   { slug: 'analytics', name: 'Analytics', icon: 'chart-columns', summary: 'Dashboards, forecasting and risk, live from pipeline data.' },
-  { slug: 'intelligence', name: 'Intelligence', icon: 'ai', summary: 'Agents that read the whole platform and suggest, or take, the next action.' },
+  { slug: 'intelligence', name: 'Intelligence', icon: 'ai', summary: 'Reads the whole platform, names the next step and runs approved actions within your rules.' },
   { slug: 'integration', name: 'Integration', icon: 'api', summary: 'Data in and out, two-way sync and your choice of models.' },
   { slug: 'whiteboard', name: 'Whiteboard', icon: 'component', summary: 'Build, customise and extend the platform with standard building blocks.' },
 ]
@@ -65,7 +65,7 @@ const useCases: NavLink[] = [
   { label: 'Lead generation', href: '/use-cases/lead-generation', icon: 'forms' },
   { label: 'Prospecting and accounts', href: '/use-cases/prospect-and-manage', icon: 'accounts' },
   { label: 'Forecasting', href: '/use-cases/forecast-and-plan', icon: 'forecast' },
-  { label: 'Sales operations', href: '/use-cases/sales-operations', icon: 'workflow' },
+  { label: 'Revenue operations', href: '/use-cases/sales-operations', icon: 'workflow' },
 ]
 
 // Resource types with published items. Customer stories are all drafts, so
@@ -110,7 +110,7 @@ export const nav: NavItem[] = [
       {
         title: 'Learn',
         links: [
-          { label: 'Blog', href: '/blog', text: 'Practical guides on sales, outreach, pipeline and AI.', icon: 'file-text' },
+          { label: 'Blog', href: '/blog', text: 'Practical guides on marketing, sales, pipeline and forecasting.', icon: 'file-text' },
           typeLink('webinars'),
         ],
       },
@@ -136,7 +136,7 @@ export const nav: NavItem[] = [
           { label: 'About', href: '/about', text: 'Why we started Revnator, and where it is going.', icon: 'office' },
           { label: 'Why Revnator', href: '/why-revnator', text: 'One platform in place of the whole stack.', icon: 'accelerate' },
           { label: 'Newsroom', href: '/news', text: 'Announcements, press contact and brand assets.', icon: 'megaphone' },
-          { label: 'Contact', href: '/contact', text: 'Book a demo or ask a question.', icon: 'mail' },
+          { label: 'Contact', href: '/contact', text: 'Book a walkthrough or ask a question.', icon: 'mail' },
         ],
       },
     ],

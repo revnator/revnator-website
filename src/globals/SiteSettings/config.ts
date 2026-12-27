@@ -25,7 +25,7 @@ export const SiteSettings: GlobalConfig = {
             {
               name: 'tagline',
               type: 'text',
-              defaultValue: 'B2B Sales OS',
+              defaultValue: 'The revenue accelerator platform for lean teams',
             },
             {
               name: 'logo',
@@ -62,7 +62,7 @@ export const SiteSettings: GlobalConfig = {
             {
               name: 'defaultMetaTitle',
               type: 'text',
-              defaultValue: 'Revnator — B2B Sales OS',
+              defaultValue: 'Revnator: the revenue accelerator platform for lean teams',
               admin: {
                 description: 'Fallback meta title when pages don\'t specify one (max 60 chars)',
               },
@@ -70,7 +70,7 @@ export const SiteSettings: GlobalConfig = {
             {
               name: 'defaultMetaDescription',
               type: 'textarea',
-              defaultValue: 'Revnator is the all-in-one B2B Sales OS that unifies your contacts, accounts, email, pipeline, and revenue operations.',
+              defaultValue: 'Revnator is the revenue operating system for lean teams: data, outreach, pipeline and reports on one platform, with intelligence across it. Now in early access.',
               admin: {
                 description: 'Fallback meta description (max 160 chars)',
               },

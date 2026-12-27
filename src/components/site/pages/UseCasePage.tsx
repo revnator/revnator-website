@@ -26,11 +26,11 @@ export function UseCasePage({ useCase: u }: { useCase: UseCase }) {
         ]}
       />
       <PageHero eyebrow={u.badge || 'Use case'} title={u.pageTitle || u.heroHeading} lead={u.lead || u.heroDescription}>
-        <Cta href={links.start} kind="light">
-          Start free
+        <Cta href={links.beta} kind="light">
+          Sign up for beta
         </Cta>
-        <Cta href="/pricing" kind="outline-light">
-          See pricing
+        <Cta href="/platform" kind="outline-light">
+          See the platform
         </Cta>
       </PageHero>
 
@@ -38,7 +38,6 @@ export function UseCasePage({ useCase: u }: { useCase: UseCase }) {
         <section className="ws-section" aria-labelledby="problem-title">
           <div className="ws-wrap">
             <div className="ws-head">
-              <p className="ws-eyebrow">What you are up against</p>
               <h2 id="problem-title" className="ws-h2">
                 {u.problemsTitle || u.painHeading}
               </h2>
@@ -69,7 +68,6 @@ export function UseCasePage({ useCase: u }: { useCase: UseCase }) {
           <div className="ws-wrap">
             <div className="ws-head ws-head--split">
               <div className="ws-head">
-                <p className="ws-eyebrow">Powered by</p>
                 <h2 id="powered-title" className="ws-h2">
                   The modules behind it
                 </h2>

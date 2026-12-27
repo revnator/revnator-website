@@ -230,27 +230,27 @@
   "docs": ["reports"]
  },
  {
-  "slug": "ai-sdr",
-  "module": "intelligence",
-  "legacy": "/platform/ai-sdr",
-  "name": "AI assistant and AI SDR",
-  "icon": "agent",
-  "title": "An assistant in every module, running on the AI you choose",
-  "lead": "Press Ctrl+K anywhere to ask about your pipeline or have the assistant act on it. Scoring runs in every module, on Revnator credits, your own provider key or models on your own hardware.",
-  "highlights": ["Assistant on Ctrl+K", "Six providers for your own key", "Self-hosted with Ollama", "AI credits", "Scoring in every module"],
-  "sections": [
-   { "eyebrow": "Assistant", "title": "One keystroke away", "text": "Press Ctrl+K (⌘K on a Mac) to open an assistant that answers questions about your data and takes action, such as creating tasks and updating records. It remembers the conversation.", "points": ["Opens anywhere with Ctrl+K or ⌘K", "Answers questions about contacts and pipeline", "Creates tasks and updates records", "Remembers the conversation between sessions"] },
-   { "eyebrow": "Your own key", "title": "Bring your own AI key, or use ours", "text": "Use Revnator credits, connect your own provider key so no credits are used, or self-host. You can switch at any time.", "points": ["Anthropic, OpenAI, Google, Groq, Mistral and Cohere", "No Revnator credits used on your own key", "Keys stored with AES-256-GCM encryption", "Switch source any time in settings"] },
-   { "eyebrow": "Self-hosted", "title": "Run models on your own hardware", "text": "Route every AI call to Ollama, on a seller's machine or a server you control, so sensitive data stays inside your infrastructure.", "points": ["Ollama support", "Local or remote server mode", "Choose your own open models", "Data stays in your infrastructure"] },
-   { "eyebrow": "Everywhere", "title": "Scoring and drafting in every module", "text": "Lead scores, deal scores, account health, sequence drafts, reply analysis, meeting prep and the daily briefing all run through the same engine.", "points": ["Per-contact agents with scores and next actions", "Deal and account scoring", "Sequence drafts and subject-line suggestions", "A monthly credit allowance with top-up packs"] }
-  ],
-  "compare": [
-   { "vs": "Standalone AI SDR tools", "text": "You're not locked into one model or one price. Bring your own key, or self-host." },
-   { "vs": "CRM AI add-ons", "text": "AI is on every plan, with a usage ledger you can audit." },
-   { "vs": "A chatbot in another tab", "text": "The assistant can see and act on your real pipeline." }
-  ],
-  "facts": [{ "value": "Ctrl+K", "label": "assistant, anywhere" }, { "value": "6", "label": "providers for your own key" }, { "value": "Ollama", "label": "for self-hosted models" }],
-  "docs": ["ai-features"]
+   "slug": "revenue-intelligence",
+   "module": "intelligence",
+   "legacy": "/platform/ai-sdr",
+   "name": "Revenue Intelligence",
+   "icon": "ai-insight",
+   "title": "Your team’s judgement, and what the data shows, on every deal",
+   "lead": "Revenue Intelligence reads contacts, accounts, outreach and pipeline together. It scores, shows why, and names the next step. People decide, and approved actions run within your rules.",
+   "highlights": ["Scores with the reasons shown", "A next step on every deal", "Ask anything with Ctrl+K", "Your own AI key", "Self-hosted with Ollama"],
+   "sections": [
+    { "eyebrow": "", "title": "One layer that reads the whole record", "text": "Lead scores, deal scores, account health, reply analysis, meeting prep and the daily briefing all come from the same engine, reading the same record. Every score shows the signals behind it.", "points": ["Lead, deal and account scores from 0 to 100", "The signals behind each score, in plain words", "Reply analysis on email and WhatsApp", "A daily briefing of what changed"] },
+    { "eyebrow": "", "title": "It names the next step. People decide.", "text": "Revenue Intelligence suggests the next action on a contact or deal and says how sure it is. Actions you approve, such as sending a meeting brief or creating a task, run by rule and are logged.", "points": ["Next best action with a confidence level", "Approval rules for actions that run on their own", "Every action logged against the record", "Drafts for sequences and follow-ups, for review"] },
+    { "eyebrow": "", "title": "Ask about your revenue, anywhere", "text": "Press Ctrl+K (⌘K on a Mac) to ask about your pipeline or accounts, or to create tasks and update records. It remembers the conversation.", "points": ["Opens anywhere with Ctrl+K or ⌘K", "Answers questions about contacts, accounts and pipeline", "Creates tasks and updates records", "Remembers the conversation between sessions"] },
+    { "eyebrow": "", "title": "Your choice of AI, and where it runs", "text": "Use Revnator credits, connect your own provider key so no credits are used, or route every call to Ollama on hardware you control. You can switch at any time.", "points": ["Anthropic, OpenAI, Google, Groq, Mistral and Cohere", "No Revnator credits used on your own key", "Keys stored with AES-256-GCM encryption", "Ollama, on a laptop or a server you control"] }
+   ],
+   "compare": [
+    { "vs": "AI add-ons in each tool", "text": "Each add-on sees only its own tool’s data. Revenue Intelligence reads contacts, outreach, pipeline and reports together." },
+    { "vs": "A chatbot in another tab", "text": "It can see and act on your real records, within the rules you set." },
+    { "vs": "Tools tied to one model", "text": "Bring your own key, or self-host. You are not locked into one model or one price." }
+   ],
+   "facts": [{ "value": "Ctrl+K", "label": "ask or act, anywhere" }, { "value": "6", "label": "providers for your own key" }, { "value": "Ollama", "label": "for self-hosted models" }],
+   "docs": ["ai-features"]
  },
  {
   "slug": "apps-and-api",

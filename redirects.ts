@@ -14,5 +14,9 @@ export const redirects: NextConfig['redirects'] = async () => {
     source: '/:path((?!ie-incompatible.html$).*)', // all pages except the incompatibility page
   }
 
-  return [internetExplorerRedirect]
+  return [
+    internetExplorerRedirect,
+    // The AI SDR module became Revenue Intelligence (December 2026).
+    { source: '/platform/ai-sdr', destination: '/platform/revenue-intelligence', permanent: true },
+  ]
 }
