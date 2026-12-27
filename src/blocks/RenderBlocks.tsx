@@ -30,7 +30,8 @@ export const RenderBlocks: React.FC<{
           const { blockType } = block
 
           if (blockType && blockType in blockComponents) {
-            const Block = blockComponents[blockType]
+            // v2 blocks get their own renderer in phase 3; only v1 blocks render here.
+            const Block = blockComponents[blockType as keyof typeof blockComponents]
 
             if (Block) {
               return (

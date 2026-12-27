@@ -11,7 +11,7 @@ import { revalidateEbook, revalidateEbookDelete } from './hooks/revalidateEbook'
 export const Ebooks: CollectionConfig = {
   slug: 'ebooks',
   admin: {
-    group: 'Resources',
+    group: 'Legacy (v1)',
     useAsTitle: 'title',
     defaultColumns: ['title', 'status', 'pages', 'updatedAt'],
   },

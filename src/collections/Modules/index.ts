@@ -8,13 +8,16 @@ import {
 import { authenticated } from '../../access/authenticated'
 import { revalidateModule, revalidateModuleDelete } from './hooks/revalidateModule'
 import { lucideIconOptions } from '../../fields/iconOptions'
+import { designIcon } from '../../fields/designIcon'
+import { factItems, pointSections, textList } from '../../fields/v2'
 
 export const Modules: CollectionConfig = {
   slug: 'modules',
   admin: {
-    group: 'Module Pages',
+    group: 'Platform',
     useAsTitle: 'name',
-    defaultColumns: ['name', 'slug', 'badge', 'updatedAt'],
+    defaultColumns: ['name', 'capability', 'slug', 'order', 'isPublished'],
+    description: 'The twelve modules, such as Contacts and Pipeline. Each belongs to one capability.',
   },
   access: {
     create: authenticated,
@@ -24,8 +27,12 @@ export const Modules: CollectionConfig = {
   },
   defaultPopulate: {
     name: true,
+    shortName: true,
     slug: true,
     icon: true,
+    designIcon: true,
+    capability: true,
+    lead: true,
     heroDescription: true,
     meta: {
       image: true,
@@ -36,9 +43,82 @@ export const Modules: CollectionConfig = {
     {
       type: 'tabs',
       tabs: [
+        // ── v2 tabs: what the rebranded module page reads ──
+        {
+          label: 'Page',
+          description: 'The module page at /platform/<capability>/<module>.',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'capability',
+                  type: 'relationship',
+                  relationTo: 'capabilities',
+                  index: true,
+                  admin: { width: '50%', description: 'The capability this module belongs to. Sets the URL.' },
+                },
+                {
+                  name: 'shortName',
+                  type: 'text',
+                  admin: { width: '50%', description: 'Short name for menus and cards, such as "Contacts".' },
+                },
+              ],
+            },
+            designIcon({ name: 'designIcon', label: 'Icon', width: '50%' }),
+            {
+              name: 'pageTitle',
+              type: 'text',
+              admin: { description: 'The page heading, such as "Every contact scored, ranked and ready to work".' },
+            },
+            {
+              name: 'lead',
+              type: 'textarea',
+              admin: { description: 'The paragraph under the heading. Also used on cards.' },
+            },
+            textList('highlights', {
+              label: 'Highlights',
+              description: 'Short phrases shown in a strip under the hero. Five works best.',
+              maxRows: 6,
+            }),
+          ],
+        },
+        {
+          label: 'Sections',
+          fields: [pointSections('sections', 'Alternating rows: what the module does, one topic per row.')],
+        },
+        {
+          label: 'Compare and facts',
+          fields: [
+            {
+              name: 'compare',
+              type: 'array',
+              maxRows: 3,
+              labels: { singular: 'Comparison', plural: 'Comparisons' },
+              admin: {
+                initCollapsed: true,
+                description: 'How this module compares with tools buyers know. Check every claim before publishing.',
+              },
+              fields: [
+                { name: 'vs', type: 'text', required: true, label: 'Compared with' },
+                { name: 'text', type: 'textarea', required: true },
+              ],
+            },
+            factItems('facts'),
+            {
+              name: 'docSections',
+              type: 'relationship',
+              relationTo: 'doc-sections',
+              hasMany: true,
+              admin: { description: 'Documentation sections linked under "Set it up".' },
+            },
+          ],
+        },
+
+        // ── v1 tabs: read by the old module page until phase 3 replaces it ──
         // ── Tab 1: Basic Info ──
         {
-          label: 'Basic Info',
+          label: 'v1 · Basic info',
           fields: [
             {
               name: 'name',
@@ -116,7 +196,7 @@ export const Modules: CollectionConfig = {
 
         // ── Tab 2: Hero ──
         {
-          label: 'Hero',
+          label: 'v1 · Hero',
           fields: [
             {
               name: 'heroHeading',
@@ -169,7 +249,7 @@ export const Modules: CollectionConfig = {
 
         // ── Tab 3: Capabilities Strip ──
         {
-          label: 'Capabilities Strip',
+          label: 'v1 · Strip',
           fields: [
             {
               name: 'capabilities',
@@ -201,7 +281,7 @@ export const Modules: CollectionConfig = {
 
         // ── Tab 4: Feature Blocks ──
         {
-          label: 'Feature Blocks',
+          label: 'v1 · Feature blocks',
           fields: [
             {
               name: 'featureBlocks',
@@ -272,7 +352,7 @@ export const Modules: CollectionConfig = {
 
         // ── Tab 5: Comparison ──
         {
-          label: 'Comparison',
+          label: 'v1 · Comparison',
           fields: [
             {
               name: 'comparisonLabel',
@@ -334,7 +414,7 @@ export const Modules: CollectionConfig = {
 
         // ── Tab 6: Related Modules ──
         {
-          label: 'Related Modules',
+          label: 'v1 · Related',
           fields: [
             {
               name: 'relatedModules',
@@ -359,7 +439,7 @@ export const Modules: CollectionConfig = {
 
         // ── Tab 7: Final CTA ──
         {
-          label: 'Final CTA',
+          label: 'v1 · Closing',
           fields: [
             {
               name: 'ctaHeading',

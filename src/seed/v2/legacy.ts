@@ -1,0 +1,65 @@
+import type { IconName } from '@/design-system/icons';
+
+// Copied from the v2 prototype (src/content/legacy.ts): the agencies, why and
+// support content. Seed input only; the site reads these from Payload.
+
+// /for/agencies. The legacy page's figures ("200+ agencies", "3.2x") and its
+// testimonial are unverified, so they are left out.
+export const agencies = {
+  title: 'Revnator for agencies',
+  lead: 'Win new business, onboard clients and grow accounts without five separate tools. Built for agencies that win by being responsive.',
+  kinds: ['Marketing agencies', 'Creative studios', 'PR firms', 'Consultancies'],
+  workflows: [
+    { title: 'New business pitches', text: 'Track every prospect from first touch to signed contract, and see where each pitch stands at a glance.', tag: 'Pitch tracking', icon: 'pipeline' as IconName },
+    { title: 'Client onboarding', text: 'Turn a signed contract into a mission with its own task list, so every client is welcomed the same way.', tag: 'Onboarding missions', icon: 'tasks' as IconName },
+    { title: 'Account growth', text: 'Watch client health, schedule regular check-ins and see which accounts are ready to buy more.', tag: 'Expansion', icon: 'trend-up' as IconName },
+  ],
+  steps: [
+    { title: 'Capture leads', text: 'Forms on your site create contacts.', feature: 'forms' },
+    { title: 'Follow up', text: 'Sequences make the first contact.', feature: 'outreach' },
+    { title: 'Pitch and close', text: 'The pipeline tracks every pitch.', feature: 'pipeline' },
+    { title: 'Onboard', text: 'Mission templates standardise the hand-off.', feature: 'sales-ops' },
+    { title: 'Grow and retain', text: 'Account health shows which clients need attention.', feature: 'accounts' },
+  ],
+  stack: ['pipeline', 'outreach', 'sales-ops', 'forms'],
+};
+
+// /why-revnator. Tool prices on the legacy page are left out: they go out of
+// date and the legacy page's own plan price did not match the pricing page.
+export const why = {
+  problems: [
+    { title: 'Too many tools', text: 'CRM in one tab, email in another, pipeline in a spreadsheet and the calendar somewhere else. Hours go on switching between them.' },
+    { title: 'Data in silos', text: 'Contacts don’t sync with the email tool, the pipeline doesn’t show engagement, and every report starts with a CSV export.' },
+    { title: 'Costs that add up', text: 'A seat in each tool, for each person, before anyone sends an email.' },
+  ],
+  replaces: [
+    { tool: 'CRM', with: 'Contacts and accounts', feature: 'contacts' },
+    { tool: 'Sequencing tool', with: 'Sequences', feature: 'outreach' },
+    { tool: 'Scheduling tool', with: 'Calendar and booking', feature: 'calendar' },
+    { tool: 'Team chat', with: 'Team chat', feature: 'chat' },
+    { tool: 'Social scheduler', with: 'Social publishing', feature: 'social-media' },
+    { tool: 'Report spreadsheets', with: 'Reports and dashboards', feature: 'reports' },
+  ],
+  reasons: [
+    { title: 'Running in an afternoon', text: 'No implementation team and no training sessions. Sign up, import contacts and start the first sequence in one sitting.', points: ['Connect Gmail or Outlook in one click', 'CSV import with column mapping', 'Sequence templates to start from'] },
+    { title: 'Built for sellers, not admins', text: 'Most CRMs need a dedicated admin. Revnator works the way sellers do, so they open it and start selling.', points: ['A daily workspace with tasks, calls and follow-ups', 'Drag-and-drop pipeline updates', 'Useful before you configure anything'] },
+    { title: 'AI that works alongside your team', text: 'AI handles the routine work, such as account research, email drafts and next steps, while people handle the conversations.', points: ['Personalised email drafts', 'Suggested next steps', 'Account research'] },
+  ],
+  faq: [
+    { q: 'How is Revnator different from HubSpot?', a: 'Revnator covers the core revenue work, CRM, sequences, pipeline and reports, on one data model with less setup and a lower per-seat price.' },
+    { q: 'Can I move from my current CRM?', a: 'Yes. Import contacts from CSV with column mapping. There are guides for HubSpot, Salesforce and Pipedrive.' },
+    { q: 'Is it right for my team size?', a: 'Revnator suits teams from 1 to 50 people. Solo founders use the free plan, growing teams use Growth and high-volume teams use Pro.' },
+    { q: 'Do I need technical skills to set it up?', a: 'No. It is self-serve: connect your email, import contacts and start.' },
+    { q: 'What does it integrate with?', a: 'Gmail, Outlook, Google Calendar, Salesforce, HubSpot, Pipedrive, Zapier, Slack, Stripe, SendGrid and more, plus a public API.' },
+    { q: 'Is there a free plan?', a: 'Yes. It is free for good, with up to 100 contacts, one sequence and a basic pipeline. No credit card needed.' },
+  ],
+};
+
+export const supportFaq = [
+  { q: 'How do I get started?', a: 'Sign up free, connect your email and import your contacts. The quick start guide covers the first five minutes.' },
+  { q: 'What if I get stuck during setup?', a: 'The documentation has step-by-step guides for each module. Or email support and we reply within one working day.' },
+  { q: 'Can I move from another CRM?', a: 'Yes. The CSV import maps your columns. There are guides for HubSpot, Salesforce, Pipedrive and others.' },
+  { q: 'How do I report a bug?', a: 'Use the feedback button in the app, or email bugs@revnator.com with a description and a screenshot. We reply to every report.' },
+  { q: 'Where can I request a feature?', a: 'Email feedback@revnator.com. Popular requests move up the roadmap.' },
+  { q: 'Do you offer priority support?', a: 'Pro and Enterprise plans include priority support with faster replies. Enterprise customers also get a dedicated account manager.' },
+];

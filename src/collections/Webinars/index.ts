@@ -11,7 +11,7 @@ import { revalidateWebinar, revalidateWebinarDelete } from './hooks/revalidateWe
 export const Webinars: CollectionConfig = {
   slug: 'webinars',
   admin: {
-    group: 'Resources',
+    group: 'Legacy (v1)',
     useAsTitle: 'title',
     defaultColumns: ['title', 'isUpcoming', 'date', 'status', 'updatedAt'],
   },

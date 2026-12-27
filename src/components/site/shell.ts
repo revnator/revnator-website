@@ -28,6 +28,11 @@ export type ShellBrand = { tagline: string; email: string; copyright: string }
 // CONFIRM: where the product app lives once revnator.com is the marketing site.
 const APP_URL = 'https://app.revnator.com'
 
+export const links = {
+  demo: '/contact?intent=demo',
+  start: `${APP_URL}/signup`,
+}
+
 export const actions: ShellActions = {
   login: { label: 'Log in', href: `${APP_URL}/login` },
   primary: { label: 'Book a demo', href: '/contact?intent=demo' },

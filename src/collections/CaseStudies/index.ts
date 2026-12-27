@@ -11,7 +11,7 @@ import { revalidateCaseStudy, revalidateCaseStudyDelete } from './hooks/revalida
 export const CaseStudies: CollectionConfig = {
   slug: 'case-studies',
   admin: {
-    group: 'Resources',
+    group: 'Legacy (v1)',
     useAsTitle: 'title',
     defaultColumns: ['title', 'company', 'industry', 'status', 'updatedAt'],
   },

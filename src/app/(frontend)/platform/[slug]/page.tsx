@@ -22,6 +22,12 @@ import {
   toCTAData,
 } from '@/lib/adapters/module'
 import { rethrowRenderError } from '@/utilities/rethrowRenderError'
+import { CapabilityPage } from '@/components/site/pages/CapabilityPage'
+import { getCapabilities, getCapabilityBySlug, getModulesForCapability } from '@/lib/v2/data'
+
+// /platform/<slug> serves both levels of the platform. Capability slugs
+// (data, operations, ...) and module slugs (contacts, pipeline, ...) never
+// overlap, so a capability is tried first and a module second.
 
 const getModuleBySlug = (slug: string) =>
   unstable_cache(
@@ -59,6 +65,18 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   try {
     const { slug } = await params
+    const capability = await getCapabilityBySlug(slug)
+    if (capability) {
+      return {
+        title: capability.meta?.title || capability.name,
+        description: capability.meta?.description || capability.lead,
+        openGraph: {
+          images: getOgImageUrl(capability.meta?.image)
+            ? [{ url: getOgImageUrl(capability.meta?.image)! }]
+            : undefined,
+        },
+      }
+    }
     const moduleDoc = await getModuleBySlug(slug)()
     if (!moduleDoc) return {}
 
@@ -87,6 +105,22 @@ export default async function ModulePage({
 }): Promise<React.ReactElement> {
   try {
     const { slug } = await params
+
+    const capability = await getCapabilityBySlug(slug)
+    if (capability) {
+      const [modules, all] = await Promise.all([
+        getModulesForCapability(capability.id),
+        getCapabilities(),
+      ])
+      return (
+        <CapabilityPage
+          capability={capability}
+          modules={modules}
+          others={all.filter((c) => c.slug !== capability.slug)}
+        />
+      )
+    }
+
     const moduleDoc = await getModuleBySlug(slug)()
 
     if (!moduleDoc) notFound()

@@ -246,6 +246,13 @@
     color: var(--rv-text-primary);
   }
 
+  /* v2 dark fields (hero, closing) set white text on the section. Headings
+     inside them must inherit it instead of taking the dark heading colour. */
+  .ws-field--cover :is(h1, h2, h3, h4, h5, h6),
+  .ws-field--section :is(h1, h2, h3, h4, h5, h6) {
+    color: inherit;
+  }
+
   code, pre {
     font-family: var(--font-dm-mono), monospace;
   }

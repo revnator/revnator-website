@@ -11,7 +11,7 @@ import { revalidateSuccessStory, revalidateSuccessStoryDelete } from './hooks/re
 export const SuccessStories: CollectionConfig = {
   slug: 'success-stories',
   admin: {
-    group: 'Resources',
+    group: 'Legacy (v1)',
     useAsTitle: 'title',
     defaultColumns: ['title', 'company', 'status', 'updatedAt'],
   },

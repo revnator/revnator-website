@@ -68,12 +68,15 @@ export interface Config {
   blocks: {};
   collections: {
     pages: Page;
+    capabilities: Capability;
+    modules: Module;
+    solutions: Solution;
+    'use-cases': UseCase;
+    resources: Resource;
     posts: Post;
     media: Media;
     categories: Category;
     users: User;
-    modules: Module;
-    'use-cases': UseCase;
     industries: Industry;
     'blog-categories': BlogCategory;
     'blog-posts': BlogPost;
@@ -100,18 +103,24 @@ export interface Config {
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {
+    capabilities: {
+      modules: 'modules';
+    };
     'payload-folders': {
       documentsAndFolders: 'payload-folders' | 'media';
     };
   };
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
+    capabilities: CapabilitiesSelect<false> | CapabilitiesSelect<true>;
+    modules: ModulesSelect<false> | ModulesSelect<true>;
+    solutions: SolutionsSelect<false> | SolutionsSelect<true>;
+    'use-cases': UseCasesSelect<false> | UseCasesSelect<true>;
+    resources: ResourcesSelect<false> | ResourcesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
-    modules: ModulesSelect<false> | ModulesSelect<true>;
-    'use-cases': UseCasesSelect<false> | UseCasesSelect<true>;
     industries: IndustriesSelect<false> | IndustriesSelect<true>;
     'blog-categories': BlogCategoriesSelect<false> | BlogCategoriesSelect<true>;
     'blog-posts': BlogPostsSelect<false> | BlogPostsSelect<true>;
@@ -206,6 +215,8 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * Marketing pages built from blocks. The page with the slug "home" is the home page.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */
@@ -258,7 +269,31 @@ export interface Page {
      */
     media?: (number | null) | Media;
   };
-  layout: (CallToActionBlock | ContentBlock | MediaBlock | ArchiveBlock | FormBlock)[];
+  layout: (
+    | PageHeroBlock
+    | StatementBlock
+    | CardsBlock
+    | PointRowsBlock
+    | HowItWorksBlock
+    | FlowBlock
+    | ArchitectureBlock
+    | CapabilityTilesBlock
+    | ModuleCardsBlock
+    | TeamCardsBlock
+    | ComparisonTableBlock
+    | RoadmapBlock
+    | PricingPlansBlock
+    | PricingCompareBlock
+    | ContactFormBlock
+    | CollectionListBlock
+    | FaqBlock
+    | ClosingBlock
+    | ContentBlock
+    | MediaBlock
+    | FormBlock
+    | CallToActionBlock
+    | ArchiveBlock
+  )[];
   meta?: {
     title?: string | null;
     /**
@@ -541,355 +576,728 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CallToActionBlock".
+ * via the `definition` "PageHeroBlock".
  */
-export interface CallToActionBlock {
-  richText?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  links?:
-    | {
-        link: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'posts';
-                value: number | Post;
-              } | null);
-          url?: string | null;
-          label: string;
-          /**
-           * Choose how the link should be rendered.
-           */
-          appearance?: ('default' | 'outline') | null;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'cta';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ContentBlock".
- */
-export interface ContentBlock {
-  columns?:
-    | {
-        size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
-        richText?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        enableLink?: boolean | null;
-        link?: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'posts';
-                value: number | Post;
-              } | null);
-          url?: string | null;
-          label: string;
-          /**
-           * Choose how the link should be rendered.
-           */
-          appearance?: ('default' | 'outline') | null;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'content';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "MediaBlock".
- */
-export interface MediaBlock {
-  /**
-   * Recommended: 1280×720px (PNG or JPG). Will be auto-resized.
-   */
-  media: number | Media;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'mediaBlock';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ArchiveBlock".
- */
-export interface ArchiveBlock {
-  introContent?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  populateBy?: ('collection' | 'selection') | null;
-  relationTo?: 'posts' | null;
-  categories?: (number | Category)[] | null;
-  limit?: number | null;
-  selectedDocs?:
-    | {
-        relationTo: 'posts';
-        value: number | Post;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'archive';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FormBlock".
- */
-export interface FormBlock {
-  form: number | Form;
-  enableIntro?: boolean | null;
-  introContent?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'formBlock';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "forms".
- */
-export interface Form {
-  id: number;
+export interface PageHeroBlock {
+  variant?: ('cover' | 'section') | null;
+  eyebrow?: string | null;
   title: string;
-  fields?:
-    | (
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            required?: boolean | null;
-            defaultValue?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'checkbox';
-          }
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'country';
-          }
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'email';
-          }
-        | {
-            message?: {
-              root: {
-                type: string;
-                children: {
-                  type: any;
-                  version: number;
-                  [k: string]: unknown;
-                }[];
-                direction: ('ltr' | 'rtl') | null;
-                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-                indent: number;
-                version: number;
-              };
-              [k: string]: unknown;
-            } | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'message';
-          }
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            defaultValue?: number | null;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'number';
-          }
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            defaultValue?: string | null;
-            placeholder?: string | null;
-            options?:
-              | {
-                  label: string;
-                  value: string;
-                  id?: string | null;
-                }[]
-              | null;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'select';
-          }
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'state';
-          }
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            defaultValue?: string | null;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'text';
-          }
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            defaultValue?: string | null;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'textarea';
-          }
-      )[]
-    | null;
-  submitButtonLabel?: string | null;
+  lead?: string | null;
   /**
-   * Choose whether to display an on-page message or redirect to a different page after they submit the form.
+   * Up to two buttons. The first is the main one.
    */
-  confirmationType?: ('message' | 'redirect') | null;
-  confirmationMessage?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
+  actions?:
+    | {
+        label: string;
+        /**
+         * A path such as /pricing, or a full URL.
+         */
+        href: string;
+        style?: ('primary' | 'outline') | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Small print under the buttons.
+   */
+  note?: string | null;
+  /**
+   * Show the stepped-columns pattern on inner pages.
+   */
+  showArt?: boolean | null;
+  settings?: {
+    /**
+     * Alternate backgrounds between sections.
+     */
+    background?: ('default' | 'sunken') | null;
+    /**
+     * Optional id for links such as /platform#flow. Lower case, no spaces.
+     */
+    anchor?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'pageHero';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatementBlock".
+ */
+export interface StatementBlock {
+  head?: {
+    /**
+     * Small label above the title.
+     */
+    eyebrow?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    /**
+     * Split puts the lead beside the title on wide screens.
+     */
+    layout?: ('stacked' | 'split') | null;
+    link?: {
+      label?: string | null;
+      /**
+       * A path such as /pricing, or a full URL.
+       */
+      href?: string | null;
     };
-    [k: string]: unknown;
-  } | null;
-  redirect?: {
-    url: string;
   };
   /**
-   * Send custom emails when the form submits. Use comma separated lists to send the same email to multiple recipients. To reference a value from this form, wrap that field's name with double curly brackets, i.e. {{firstName}}. You can use a wildcard {{*}} to output all data and {{*:table}} to format it as an HTML table in the email.
+   * The large sentence.
    */
-  emails?:
+  statement: string;
+  text?: string | null;
+  art?: ('twoIntelligences' | 'none') | null;
+  settings?: {
+    /**
+     * Alternate backgrounds between sections.
+     */
+    background?: ('default' | 'sunken') | null;
+    /**
+     * Optional id for links such as /platform#flow. Lower case, no spaces.
+     */
+    anchor?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'statement';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CardsBlock".
+ */
+export interface CardsBlock {
+  head?: {
+    /**
+     * Small label above the title.
+     */
+    eyebrow?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    /**
+     * Split puts the lead beside the title on wide screens.
+     */
+    layout?: ('stacked' | 'split') | null;
+    link?: {
+      label?: string | null;
+      /**
+       * A path such as /pricing, or a full URL.
+       */
+      href?: string | null;
+    };
+  };
+  style?: ('icon' | 'numbered' | 'timeline' | 'plain') | null;
+  columns?: ('2' | '3' | '4') | null;
+  items?:
     | {
-        emailTo?: string | null;
-        cc?: string | null;
-        bcc?: string | null;
-        replyTo?: string | null;
-        emailFrom?: string | null;
-        subject: string;
         /**
-         * Enter the message that should be sent in this email.
+         * Icon from the Revnator design system.
          */
-        message?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
+        icon?:
+          | (
+              | 'accelerate'
+              | 'accounts'
+              | 'agent'
+              | 'ai'
+              | 'ai-insight'
+              | 'api'
+              | 'arrow-right'
+              | 'arrow-up-right'
+              | 'automation'
+              | 'book-open'
+              | 'calendar'
+              | 'calendar-check'
+              | 'chart-columns'
+              | 'chart-funnel'
+              | 'chart-line'
+              | 'check'
+              | 'chevron-down'
+              | 'chevron-right'
+              | 'clock'
+              | 'close'
+              | 'component'
+              | 'contacts'
+              | 'database'
+              | 'deal'
+              | 'external'
+              | 'file-text'
+              | 'forecast'
+              | 'forms'
+              | 'globe'
+              | 'grid'
+              | 'kpi'
+              | 'layers'
+              | 'lead-score'
+              | 'leaderboard'
+              | 'lock'
+              | 'mail'
+              | 'map-pin'
+              | 'megaphone'
+              | 'menu'
+              | 'message'
+              | 'messages'
+              | 'minus'
+              | 'office'
+              | 'pause'
+              | 'phone'
+              | 'pipeline'
+              | 'play'
+              | 'plug'
+              | 'price-quote'
+              | 'puzzle'
+              | 'refresh'
+              | 'reports'
+              | 'rotate-ccw'
+              | 'search'
+              | 'sequences'
+              | 'shield-check'
+              | 'social'
+              | 'support'
+              | 'sync'
+              | 'target'
+              | 'tasks'
+              | 'team'
+              | 'trend-up'
+              | 'user'
+              | 'warning'
+              | 'webhook'
+              | 'workflow'
+              | 'workspace'
+            )
+          | null;
+        /**
+         * Date or label above the title, such as "Q1 2025".
+         */
+        kicker?: string | null;
+        title: string;
+        text?: string | null;
+        points?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Optional tag shown on the card.
+         */
+        tag?: string | null;
+        link?: {
+          label?: string | null;
+          /**
+           * A path such as /pricing, or a full URL.
+           */
+          href?: string | null;
+        };
+        /**
+         * Highlight this card, such as the current milestone.
+         */
+        current?: boolean | null;
         id?: string | null;
       }[]
     | null;
+  settings?: {
+    /**
+     * Alternate backgrounds between sections.
+     */
+    background?: ('default' | 'sunken') | null;
+    /**
+     * Optional id for links such as /platform#flow. Lower case, no spaces.
+     */
+    anchor?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'cards';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PointRowsBlock".
+ */
+export interface PointRowsBlock {
+  head?: {
+    /**
+     * Small label above the title.
+     */
+    eyebrow?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    /**
+     * Split puts the lead beside the title on wide screens.
+     */
+    layout?: ('stacked' | 'split') | null;
+    link?: {
+      label?: string | null;
+      /**
+       * A path such as /pricing, or a full URL.
+       */
+      href?: string | null;
+    };
+  };
+  rows?:
+    | {
+        /**
+         * Short label above the title.
+         */
+        eyebrow?: string | null;
+        title: string;
+        text?: string | null;
+        points?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Optional screenshot. Recommended 1200×800px.
+         */
+        image?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  settings?: {
+    /**
+     * Alternate backgrounds between sections.
+     */
+    background?: ('default' | 'sunken') | null;
+    /**
+     * Optional id for links such as /platform#flow. Lower case, no spaces.
+     */
+    anchor?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'pointRows';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HowItWorksBlock".
+ */
+export interface HowItWorksBlock {
+  head?: {
+    /**
+     * Small label above the title.
+     */
+    eyebrow?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    /**
+     * Split puts the lead beside the title on wide screens.
+     */
+    layout?: ('stacked' | 'split') | null;
+    link?: {
+      label?: string | null;
+      /**
+       * A path such as /pricing, or a full URL.
+       */
+      href?: string | null;
+    };
+  };
+  display?: ('animated' | 'numbered') | null;
+  steps?:
+    | {
+        title: string;
+        text: string;
+        /**
+         * Shown as tags linking to each capability.
+         */
+        capabilities?: (number | Capability)[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  settings?: {
+    /**
+     * Alternate backgrounds between sections.
+     */
+    background?: ('default' | 'sunken') | null;
+    /**
+     * Optional id for links such as /platform#flow. Lower case, no spaces.
+     */
+    anchor?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'howItWorks';
+}
+/**
+ * The six groups of the platform, such as Data and Operations. Each one contains modules.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "capabilities".
+ */
+export interface Capability {
+  id: number;
+  /**
+   * One or two words, such as "Operations".
+   */
+  name: string;
+  /**
+   * Icon from the Revnator design system.
+   */
+  icon:
+    | 'accelerate'
+    | 'accounts'
+    | 'agent'
+    | 'ai'
+    | 'ai-insight'
+    | 'api'
+    | 'arrow-right'
+    | 'arrow-up-right'
+    | 'automation'
+    | 'book-open'
+    | 'calendar'
+    | 'calendar-check'
+    | 'chart-columns'
+    | 'chart-funnel'
+    | 'chart-line'
+    | 'check'
+    | 'chevron-down'
+    | 'chevron-right'
+    | 'clock'
+    | 'close'
+    | 'component'
+    | 'contacts'
+    | 'database'
+    | 'deal'
+    | 'external'
+    | 'file-text'
+    | 'forecast'
+    | 'forms'
+    | 'globe'
+    | 'grid'
+    | 'kpi'
+    | 'layers'
+    | 'lead-score'
+    | 'leaderboard'
+    | 'lock'
+    | 'mail'
+    | 'map-pin'
+    | 'megaphone'
+    | 'menu'
+    | 'message'
+    | 'messages'
+    | 'minus'
+    | 'office'
+    | 'pause'
+    | 'phone'
+    | 'pipeline'
+    | 'play'
+    | 'plug'
+    | 'price-quote'
+    | 'puzzle'
+    | 'refresh'
+    | 'reports'
+    | 'rotate-ccw'
+    | 'search'
+    | 'sequences'
+    | 'shield-check'
+    | 'social'
+    | 'support'
+    | 'sync'
+    | 'target'
+    | 'tasks'
+    | 'team'
+    | 'trend-up'
+    | 'user'
+    | 'warning'
+    | 'webhook'
+    | 'workflow'
+    | 'workspace';
+  /**
+   * One line for cards and the Platform menu.
+   */
+  summary: string;
+  /**
+   * The paragraph under the title on the capability page.
+   */
+  lead: string;
+  status?: ('live' | 'beta') | null;
+  features?:
+    | {
+        name: string;
+        /**
+         * Icon from the Revnator design system.
+         */
+        icon?:
+          | (
+              | 'accelerate'
+              | 'accounts'
+              | 'agent'
+              | 'ai'
+              | 'ai-insight'
+              | 'api'
+              | 'arrow-right'
+              | 'arrow-up-right'
+              | 'automation'
+              | 'book-open'
+              | 'calendar'
+              | 'calendar-check'
+              | 'chart-columns'
+              | 'chart-funnel'
+              | 'chart-line'
+              | 'check'
+              | 'chevron-down'
+              | 'chevron-right'
+              | 'clock'
+              | 'close'
+              | 'component'
+              | 'contacts'
+              | 'database'
+              | 'deal'
+              | 'external'
+              | 'file-text'
+              | 'forecast'
+              | 'forms'
+              | 'globe'
+              | 'grid'
+              | 'kpi'
+              | 'layers'
+              | 'lead-score'
+              | 'leaderboard'
+              | 'lock'
+              | 'mail'
+              | 'map-pin'
+              | 'megaphone'
+              | 'menu'
+              | 'message'
+              | 'messages'
+              | 'minus'
+              | 'office'
+              | 'pause'
+              | 'phone'
+              | 'pipeline'
+              | 'play'
+              | 'plug'
+              | 'price-quote'
+              | 'puzzle'
+              | 'refresh'
+              | 'reports'
+              | 'rotate-ccw'
+              | 'search'
+              | 'sequences'
+              | 'shield-check'
+              | 'social'
+              | 'support'
+              | 'sync'
+              | 'target'
+              | 'tasks'
+              | 'team'
+              | 'trend-up'
+              | 'user'
+              | 'warning'
+              | 'webhook'
+              | 'workflow'
+              | 'workspace'
+            )
+          | null;
+        text: string;
+        /**
+         * Optional. Link the card to the module page that covers it.
+         */
+        module?: (number | null) | Module;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * What teams get, shown as a checklist.
+   */
+  outcomes?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The teams that use this capability ("Used by marketing and sales").
+   */
+  teams?: (number | Solution)[] | null;
+  /**
+   * Modules in this capability. To move a module, change its Capability field.
+   */
+  modules?: {
+    docs?: (number | Module)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+  };
+  /**
+   * Used in the URL. Generated from the name when left empty.
+   */
+  slug: string;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
+  /**
+   * Untick to hide this from the site without deleting it.
+   */
+  isPublished?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * The twelve modules, such as Contacts and Pipeline. Each belongs to one capability.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "modules".
  */
 export interface Module {
   id: number;
+  /**
+   * The capability this module belongs to. Sets the URL.
+   */
+  capability?: (number | null) | Capability;
+  /**
+   * Short name for menus and cards, such as "Contacts".
+   */
+  shortName?: string | null;
+  /**
+   * Icon from the Revnator design system.
+   */
+  designIcon?:
+    | (
+        | 'accelerate'
+        | 'accounts'
+        | 'agent'
+        | 'ai'
+        | 'ai-insight'
+        | 'api'
+        | 'arrow-right'
+        | 'arrow-up-right'
+        | 'automation'
+        | 'book-open'
+        | 'calendar'
+        | 'calendar-check'
+        | 'chart-columns'
+        | 'chart-funnel'
+        | 'chart-line'
+        | 'check'
+        | 'chevron-down'
+        | 'chevron-right'
+        | 'clock'
+        | 'close'
+        | 'component'
+        | 'contacts'
+        | 'database'
+        | 'deal'
+        | 'external'
+        | 'file-text'
+        | 'forecast'
+        | 'forms'
+        | 'globe'
+        | 'grid'
+        | 'kpi'
+        | 'layers'
+        | 'lead-score'
+        | 'leaderboard'
+        | 'lock'
+        | 'mail'
+        | 'map-pin'
+        | 'megaphone'
+        | 'menu'
+        | 'message'
+        | 'messages'
+        | 'minus'
+        | 'office'
+        | 'pause'
+        | 'phone'
+        | 'pipeline'
+        | 'play'
+        | 'plug'
+        | 'price-quote'
+        | 'puzzle'
+        | 'refresh'
+        | 'reports'
+        | 'rotate-ccw'
+        | 'search'
+        | 'sequences'
+        | 'shield-check'
+        | 'social'
+        | 'support'
+        | 'sync'
+        | 'target'
+        | 'tasks'
+        | 'team'
+        | 'trend-up'
+        | 'user'
+        | 'warning'
+        | 'webhook'
+        | 'workflow'
+        | 'workspace'
+      )
+    | null;
+  /**
+   * The page heading, such as "Every contact scored, ranked and ready to work".
+   */
+  pageTitle?: string | null;
+  /**
+   * The paragraph under the heading. Also used on cards.
+   */
+  lead?: string | null;
+  /**
+   * Short phrases shown in a strip under the hero. Five works best.
+   */
+  highlights?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Alternating rows: what the module does, one topic per row.
+   */
+  sections?:
+    | {
+        /**
+         * Short label above the title.
+         */
+        eyebrow?: string | null;
+        title: string;
+        text?: string | null;
+        points?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Optional screenshot. Recommended 1200×800px.
+         */
+        image?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * How this module compares with tools buyers know. Check every claim before publishing.
+   */
+  compare?:
+    | {
+        vs: string;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Short figures, such as "0–100" with "lead score on every contact". Only use numbers you can verify.
+   */
+  facts?:
+    | {
+        value: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Documentation sections linked under "Set it up".
+   */
+  docSections?: (number | DocSection)[] | null;
   /**
    * Module name (e.g., 'Contact Lifecycle Management')
    */
@@ -1121,10 +1529,1737 @@ export interface Module {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "doc-sections".
+ */
+export interface DocSection {
+  id: number;
+  title: string;
+  /**
+   * URL slug. Auto-generated from title.
+   */
+  slug: string;
+  /**
+   * Display order in the sidebar. Lower numbers appear first.
+   */
+  order?: number | null;
+  isPublished?: boolean | null;
+  /**
+   * Optional icon shown in the sidebar next to the section title
+   */
+  icon?:
+    | (
+        | 'Rocket'
+        | 'Users'
+        | 'Building2'
+        | 'Mail'
+        | 'GitBranch'
+        | 'LayoutDashboard'
+        | 'Calendar'
+        | 'MessageCircle'
+        | 'Sparkles'
+        | 'FileText'
+        | 'BarChart3'
+        | 'Plug'
+        | 'Code'
+        | 'Shield'
+        | 'BookOpen'
+      )
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * One page per team that uses Revnator.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "solutions".
+ */
+export interface Solution {
+  id: number;
+  /**
+   * The team, such as "Sales".
+   */
+  name: string;
+  /**
+   * Icon from the Revnator design system.
+   */
+  icon:
+    | 'accelerate'
+    | 'accounts'
+    | 'agent'
+    | 'ai'
+    | 'ai-insight'
+    | 'api'
+    | 'arrow-right'
+    | 'arrow-up-right'
+    | 'automation'
+    | 'book-open'
+    | 'calendar'
+    | 'calendar-check'
+    | 'chart-columns'
+    | 'chart-funnel'
+    | 'chart-line'
+    | 'check'
+    | 'chevron-down'
+    | 'chevron-right'
+    | 'clock'
+    | 'close'
+    | 'component'
+    | 'contacts'
+    | 'database'
+    | 'deal'
+    | 'external'
+    | 'file-text'
+    | 'forecast'
+    | 'forms'
+    | 'globe'
+    | 'grid'
+    | 'kpi'
+    | 'layers'
+    | 'lead-score'
+    | 'leaderboard'
+    | 'lock'
+    | 'mail'
+    | 'map-pin'
+    | 'megaphone'
+    | 'menu'
+    | 'message'
+    | 'messages'
+    | 'minus'
+    | 'office'
+    | 'pause'
+    | 'phone'
+    | 'pipeline'
+    | 'play'
+    | 'plug'
+    | 'price-quote'
+    | 'puzzle'
+    | 'refresh'
+    | 'reports'
+    | 'rotate-ccw'
+    | 'search'
+    | 'sequences'
+    | 'shield-check'
+    | 'social'
+    | 'support'
+    | 'sync'
+    | 'target'
+    | 'tasks'
+    | 'team'
+    | 'trend-up'
+    | 'user'
+    | 'warning'
+    | 'webhook'
+    | 'workflow'
+    | 'workspace';
+  /**
+   * What this team does for revenue, such as "Converts demand".
+   */
+  role: string;
+  /**
+   * One line: what the team gets back. Also the page title.
+   */
+  gets: string;
+  /**
+   * The paragraph under the title.
+   */
+  lead: string;
+  /**
+   * Two or three words each, such as "Form fills". Shown as tags.
+   */
+  brings?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  problems?:
+    | {
+        before: string;
+        after: string;
+        id?: string | null;
+      }[]
+    | null;
+  jobs?:
+    | {
+        name: string;
+        text: string;
+        /**
+         * The capability this job uses. Shown as a link.
+         */
+        capability?: (number | null) | Capability;
+        id?: string | null;
+      }[]
+    | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+  };
+  /**
+   * Used in the URL. Generated from the name when left empty.
+   */
+  slug: string;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
+  /**
+   * Untick to hide this from the site without deleting it.
+   */
+  isPublished?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FlowBlock".
+ */
+export interface FlowBlock {
+  head?: {
+    /**
+     * Small label above the title.
+     */
+    eyebrow?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    /**
+     * Split puts the lead beside the title on wide screens.
+     */
+    layout?: ('stacked' | 'split') | null;
+    link?: {
+      label?: string | null;
+      /**
+       * A path such as /pricing, or a full URL.
+       */
+      href?: string | null;
+    };
+  };
+  steps?:
+    | {
+        title: string;
+        /**
+         * Icon from the Revnator design system.
+         */
+        icon?:
+          | (
+              | 'accelerate'
+              | 'accounts'
+              | 'agent'
+              | 'ai'
+              | 'ai-insight'
+              | 'api'
+              | 'arrow-right'
+              | 'arrow-up-right'
+              | 'automation'
+              | 'book-open'
+              | 'calendar'
+              | 'calendar-check'
+              | 'chart-columns'
+              | 'chart-funnel'
+              | 'chart-line'
+              | 'check'
+              | 'chevron-down'
+              | 'chevron-right'
+              | 'clock'
+              | 'close'
+              | 'component'
+              | 'contacts'
+              | 'database'
+              | 'deal'
+              | 'external'
+              | 'file-text'
+              | 'forecast'
+              | 'forms'
+              | 'globe'
+              | 'grid'
+              | 'kpi'
+              | 'layers'
+              | 'lead-score'
+              | 'leaderboard'
+              | 'lock'
+              | 'mail'
+              | 'map-pin'
+              | 'megaphone'
+              | 'menu'
+              | 'message'
+              | 'messages'
+              | 'minus'
+              | 'office'
+              | 'pause'
+              | 'phone'
+              | 'pipeline'
+              | 'play'
+              | 'plug'
+              | 'price-quote'
+              | 'puzzle'
+              | 'refresh'
+              | 'reports'
+              | 'rotate-ccw'
+              | 'search'
+              | 'sequences'
+              | 'shield-check'
+              | 'social'
+              | 'support'
+              | 'sync'
+              | 'target'
+              | 'tasks'
+              | 'team'
+              | 'trend-up'
+              | 'user'
+              | 'warning'
+              | 'webhook'
+              | 'workflow'
+              | 'workspace'
+            )
+          | null;
+        who?: ('buyer' | 'automatic' | 'team') | null;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  settings?: {
+    /**
+     * Alternate backgrounds between sections.
+     */
+    background?: ('default' | 'sunken') | null;
+    /**
+     * Optional id for links such as /platform#flow. Lower case, no spaces.
+     */
+    anchor?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'flow';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ArchitectureBlock".
+ */
+export interface ArchitectureBlock {
+  head?: {
+    /**
+     * Small label above the title.
+     */
+    eyebrow?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    /**
+     * Split puts the lead beside the title on wide screens.
+     */
+    layout?: ('stacked' | 'split') | null;
+    link?: {
+      label?: string | null;
+      /**
+       * A path such as /pricing, or a full URL.
+       */
+      href?: string | null;
+    };
+  };
+  /**
+   * Where data comes from (left column).
+   */
+  sources?:
+    | {
+        /**
+         * Icon from the Revnator design system.
+         */
+        icon?:
+          | (
+              | 'accelerate'
+              | 'accounts'
+              | 'agent'
+              | 'ai'
+              | 'ai-insight'
+              | 'api'
+              | 'arrow-right'
+              | 'arrow-up-right'
+              | 'automation'
+              | 'book-open'
+              | 'calendar'
+              | 'calendar-check'
+              | 'chart-columns'
+              | 'chart-funnel'
+              | 'chart-line'
+              | 'check'
+              | 'chevron-down'
+              | 'chevron-right'
+              | 'clock'
+              | 'close'
+              | 'component'
+              | 'contacts'
+              | 'database'
+              | 'deal'
+              | 'external'
+              | 'file-text'
+              | 'forecast'
+              | 'forms'
+              | 'globe'
+              | 'grid'
+              | 'kpi'
+              | 'layers'
+              | 'lead-score'
+              | 'leaderboard'
+              | 'lock'
+              | 'mail'
+              | 'map-pin'
+              | 'megaphone'
+              | 'menu'
+              | 'message'
+              | 'messages'
+              | 'minus'
+              | 'office'
+              | 'pause'
+              | 'phone'
+              | 'pipeline'
+              | 'play'
+              | 'plug'
+              | 'price-quote'
+              | 'puzzle'
+              | 'refresh'
+              | 'reports'
+              | 'rotate-ccw'
+              | 'search'
+              | 'sequences'
+              | 'shield-check'
+              | 'social'
+              | 'support'
+              | 'sync'
+              | 'target'
+              | 'tasks'
+              | 'team'
+              | 'trend-up'
+              | 'user'
+              | 'warning'
+              | 'webhook'
+              | 'workflow'
+              | 'workspace'
+            )
+          | null;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The parts of the platform (middle).
+   */
+  layers?:
+    | {
+        name: string;
+        items?:
+          | {
+              /**
+               * Icon from the Revnator design system.
+               */
+              icon?:
+                | (
+                    | 'accelerate'
+                    | 'accounts'
+                    | 'agent'
+                    | 'ai'
+                    | 'ai-insight'
+                    | 'api'
+                    | 'arrow-right'
+                    | 'arrow-up-right'
+                    | 'automation'
+                    | 'book-open'
+                    | 'calendar'
+                    | 'calendar-check'
+                    | 'chart-columns'
+                    | 'chart-funnel'
+                    | 'chart-line'
+                    | 'check'
+                    | 'chevron-down'
+                    | 'chevron-right'
+                    | 'clock'
+                    | 'close'
+                    | 'component'
+                    | 'contacts'
+                    | 'database'
+                    | 'deal'
+                    | 'external'
+                    | 'file-text'
+                    | 'forecast'
+                    | 'forms'
+                    | 'globe'
+                    | 'grid'
+                    | 'kpi'
+                    | 'layers'
+                    | 'lead-score'
+                    | 'leaderboard'
+                    | 'lock'
+                    | 'mail'
+                    | 'map-pin'
+                    | 'megaphone'
+                    | 'menu'
+                    | 'message'
+                    | 'messages'
+                    | 'minus'
+                    | 'office'
+                    | 'pause'
+                    | 'phone'
+                    | 'pipeline'
+                    | 'play'
+                    | 'plug'
+                    | 'price-quote'
+                    | 'puzzle'
+                    | 'refresh'
+                    | 'reports'
+                    | 'rotate-ccw'
+                    | 'search'
+                    | 'sequences'
+                    | 'shield-check'
+                    | 'social'
+                    | 'support'
+                    | 'sync'
+                    | 'target'
+                    | 'tasks'
+                    | 'team'
+                    | 'trend-up'
+                    | 'user'
+                    | 'warning'
+                    | 'webhook'
+                    | 'workflow'
+                    | 'workspace'
+                  )
+                | null;
+              label: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Full-width bands under the layers.
+   */
+  bands?:
+    | {
+        /**
+         * Icon from the Revnator design system.
+         */
+        icon?:
+          | (
+              | 'accelerate'
+              | 'accounts'
+              | 'agent'
+              | 'ai'
+              | 'ai-insight'
+              | 'api'
+              | 'arrow-right'
+              | 'arrow-up-right'
+              | 'automation'
+              | 'book-open'
+              | 'calendar'
+              | 'calendar-check'
+              | 'chart-columns'
+              | 'chart-funnel'
+              | 'chart-line'
+              | 'check'
+              | 'chevron-down'
+              | 'chevron-right'
+              | 'clock'
+              | 'close'
+              | 'component'
+              | 'contacts'
+              | 'database'
+              | 'deal'
+              | 'external'
+              | 'file-text'
+              | 'forecast'
+              | 'forms'
+              | 'globe'
+              | 'grid'
+              | 'kpi'
+              | 'layers'
+              | 'lead-score'
+              | 'leaderboard'
+              | 'lock'
+              | 'mail'
+              | 'map-pin'
+              | 'megaphone'
+              | 'menu'
+              | 'message'
+              | 'messages'
+              | 'minus'
+              | 'office'
+              | 'pause'
+              | 'phone'
+              | 'pipeline'
+              | 'play'
+              | 'plug'
+              | 'price-quote'
+              | 'puzzle'
+              | 'refresh'
+              | 'reports'
+              | 'rotate-ccw'
+              | 'search'
+              | 'sequences'
+              | 'shield-check'
+              | 'social'
+              | 'support'
+              | 'sync'
+              | 'target'
+              | 'tasks'
+              | 'team'
+              | 'trend-up'
+              | 'user'
+              | 'warning'
+              | 'webhook'
+              | 'workflow'
+              | 'workspace'
+            )
+          | null;
+        text: string;
+        ai?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  outcomeLabel?: string | null;
+  /**
+   * The right-hand column.
+   */
+  outcome?: string | null;
+  settings?: {
+    /**
+     * Alternate backgrounds between sections.
+     */
+    background?: ('default' | 'sunken') | null;
+    /**
+     * Optional id for links such as /platform#flow. Lower case, no spaces.
+     */
+    anchor?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'architecture';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CapabilityTilesBlock".
+ */
+export interface CapabilityTilesBlock {
+  head?: {
+    /**
+     * Small label above the title.
+     */
+    eyebrow?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    /**
+     * Split puts the lead beside the title on wide screens.
+     */
+    layout?: ('stacked' | 'split') | null;
+    link?: {
+      label?: string | null;
+      /**
+       * A path such as /pricing, or a full URL.
+       */
+      href?: string | null;
+    };
+  };
+  /**
+   * Leave empty to show every published capability in order.
+   */
+  capabilities?: (number | Capability)[] | null;
+  settings?: {
+    /**
+     * Alternate backgrounds between sections.
+     */
+    background?: ('default' | 'sunken') | null;
+    /**
+     * Optional id for links such as /platform#flow. Lower case, no spaces.
+     */
+    anchor?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'capabilityTiles';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ModuleCardsBlock".
+ */
+export interface ModuleCardsBlock {
+  head?: {
+    /**
+     * Small label above the title.
+     */
+    eyebrow?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    /**
+     * Split puts the lead beside the title on wide screens.
+     */
+    layout?: ('stacked' | 'split') | null;
+    link?: {
+      label?: string | null;
+      /**
+       * A path such as /pricing, or a full URL.
+       */
+      href?: string | null;
+    };
+  };
+  /**
+   * Leave empty to show every published module.
+   */
+  modules?: (number | Module)[] | null;
+  settings?: {
+    /**
+     * Alternate backgrounds between sections.
+     */
+    background?: ('default' | 'sunken') | null;
+    /**
+     * Optional id for links such as /platform#flow. Lower case, no spaces.
+     */
+    anchor?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'moduleCards';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TeamCardsBlock".
+ */
+export interface TeamCardsBlock {
+  head?: {
+    /**
+     * Small label above the title.
+     */
+    eyebrow?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    /**
+     * Split puts the lead beside the title on wide screens.
+     */
+    layout?: ('stacked' | 'split') | null;
+    link?: {
+      label?: string | null;
+      /**
+       * A path such as /pricing, or a full URL.
+       */
+      href?: string | null;
+    };
+  };
+  /**
+   * Leave empty to show every published team.
+   */
+  solutions?: (number | Solution)[] | null;
+  settings?: {
+    /**
+     * Alternate backgrounds between sections.
+     */
+    background?: ('default' | 'sunken') | null;
+    /**
+     * Optional id for links such as /platform#flow. Lower case, no spaces.
+     */
+    anchor?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'teamCards';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ComparisonTableBlock".
+ */
+export interface ComparisonTableBlock {
+  head?: {
+    /**
+     * Small label above the title.
+     */
+    eyebrow?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    /**
+     * Split puts the lead beside the title on wide screens.
+     */
+    layout?: ('stacked' | 'split') | null;
+    link?: {
+      label?: string | null;
+      /**
+       * A path such as /pricing, or a full URL.
+       */
+      href?: string | null;
+    };
+  };
+  beforeLabel?: string | null;
+  afterLabel?: string | null;
+  rows?:
+    | {
+        /**
+         * Optional row heading, such as "Forecast".
+         */
+        area?: string | null;
+        before: string;
+        after: string;
+        /**
+         * Optional. Links the Revnator side, such as /platform/data/contacts.
+         */
+        href?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  settings?: {
+    /**
+     * Alternate backgrounds between sections.
+     */
+    background?: ('default' | 'sunken') | null;
+    /**
+     * Optional id for links such as /platform#flow. Lower case, no spaces.
+     */
+    anchor?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'comparisonTable';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RoadmapBlock".
+ */
+export interface RoadmapBlock {
+  head?: {
+    /**
+     * Small label above the title.
+     */
+    eyebrow?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    /**
+     * Split puts the lead beside the title on wide screens.
+     */
+    layout?: ('stacked' | 'split') | null;
+    link?: {
+      label?: string | null;
+      /**
+       * A path such as /pricing, or a full URL.
+       */
+      href?: string | null;
+    };
+  };
+  stages?:
+    | {
+        /**
+         * Such as "Stage 1".
+         */
+        stage: string;
+        status: 'live' | 'beta' | 'next' | 'planned';
+        title: string;
+        text?: string | null;
+        /**
+         * Where Revnator is today.
+         */
+        current?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  settings?: {
+    /**
+     * Alternate backgrounds between sections.
+     */
+    background?: ('default' | 'sunken') | null;
+    /**
+     * Optional id for links such as /platform#flow. Lower case, no spaces.
+     */
+    anchor?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'roadmap';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PricingPlansBlock".
+ */
+export interface PricingPlansBlock {
+  head?: {
+    /**
+     * Small label above the title.
+     */
+    eyebrow?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    /**
+     * Split puts the lead beside the title on wide screens.
+     */
+    layout?: ('stacked' | 'split') | null;
+    link?: {
+      label?: string | null;
+      /**
+       * A path such as /pricing, or a full URL.
+       */
+      href?: string | null;
+    };
+  };
+  /**
+   * Per cent off for annual billing. 0 hides the monthly/annual switch.
+   */
+  annualDiscount?: number | null;
+  plans?:
+    | {
+        name: string;
+        /**
+         * USD per user per month. Empty means free.
+         */
+        monthlyPrice?: number | null;
+        featured?: boolean | null;
+        blurb?: string | null;
+        /**
+         * Such as "Up to 5 users".
+         */
+        users?: string | null;
+        features?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        cta: {
+          label: string;
+          /**
+           * A path such as /pricing, or a full URL.
+           */
+          href: string;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Small print under the plans.
+   */
+  note?: string | null;
+  settings?: {
+    /**
+     * Alternate backgrounds between sections.
+     */
+    background?: ('default' | 'sunken') | null;
+    /**
+     * Optional id for links such as /platform#flow. Lower case, no spaces.
+     */
+    anchor?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'pricingPlans';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PricingCompareBlock".
+ */
+export interface PricingCompareBlock {
+  head?: {
+    /**
+     * Small label above the title.
+     */
+    eyebrow?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    /**
+     * Split puts the lead beside the title on wide screens.
+     */
+    layout?: ('stacked' | 'split') | null;
+    link?: {
+      label?: string | null;
+      /**
+       * A path such as /pricing, or a full URL.
+       */
+      href?: string | null;
+    };
+  };
+  /**
+   * Plan names, in the same order as the values below.
+   */
+  planNames?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  groups?:
+    | {
+        group: string;
+        rows?:
+          | {
+              name: string;
+              /**
+               * One per plan. Type "yes" or "no" for a tick or a dash.
+               */
+              values?:
+                | {
+                    value?: string | null;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  settings?: {
+    /**
+     * Alternate backgrounds between sections.
+     */
+    background?: ('default' | 'sunken') | null;
+    /**
+     * Optional id for links such as /platform#flow. Lower case, no spaces.
+     */
+    anchor?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'pricingCompare';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactFormBlock".
+ */
+export interface ContactFormBlock {
+  head?: {
+    /**
+     * Small label above the title.
+     */
+    eyebrow?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    /**
+     * Split puts the lead beside the title on wide screens.
+     */
+    layout?: ('stacked' | 'split') | null;
+    link?: {
+      label?: string | null;
+      /**
+       * A path such as /pricing, or a full URL.
+       */
+      href?: string | null;
+    };
+  };
+  /**
+   * What happens after they get in touch.
+   */
+  steps?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Shown beside the form, such as "Sales: sales@revnator.com".
+   */
+  channels?:
+    | {
+        /**
+         * Icon from the Revnator design system.
+         */
+        icon?:
+          | (
+              | 'accelerate'
+              | 'accounts'
+              | 'agent'
+              | 'ai'
+              | 'ai-insight'
+              | 'api'
+              | 'arrow-right'
+              | 'arrow-up-right'
+              | 'automation'
+              | 'book-open'
+              | 'calendar'
+              | 'calendar-check'
+              | 'chart-columns'
+              | 'chart-funnel'
+              | 'chart-line'
+              | 'check'
+              | 'chevron-down'
+              | 'chevron-right'
+              | 'clock'
+              | 'close'
+              | 'component'
+              | 'contacts'
+              | 'database'
+              | 'deal'
+              | 'external'
+              | 'file-text'
+              | 'forecast'
+              | 'forms'
+              | 'globe'
+              | 'grid'
+              | 'kpi'
+              | 'layers'
+              | 'lead-score'
+              | 'leaderboard'
+              | 'lock'
+              | 'mail'
+              | 'map-pin'
+              | 'megaphone'
+              | 'menu'
+              | 'message'
+              | 'messages'
+              | 'minus'
+              | 'office'
+              | 'pause'
+              | 'phone'
+              | 'pipeline'
+              | 'play'
+              | 'plug'
+              | 'price-quote'
+              | 'puzzle'
+              | 'refresh'
+              | 'reports'
+              | 'rotate-ccw'
+              | 'search'
+              | 'sequences'
+              | 'shield-check'
+              | 'social'
+              | 'support'
+              | 'sync'
+              | 'target'
+              | 'tasks'
+              | 'team'
+              | 'trend-up'
+              | 'user'
+              | 'warning'
+              | 'webhook'
+              | 'workflow'
+              | 'workspace'
+            )
+          | null;
+        label: string;
+        value: string;
+        /**
+         * Such as mailto:sales@revnator.com.
+         */
+        href?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Where visitors go after sending the form.
+   */
+  successPath?: string | null;
+  settings?: {
+    /**
+     * Alternate backgrounds between sections.
+     */
+    background?: ('default' | 'sunken') | null;
+    /**
+     * Optional id for links such as /platform#flow. Lower case, no spaces.
+     */
+    anchor?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'contactForm';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CollectionListBlock".
+ */
+export interface CollectionListBlock {
+  head?: {
+    /**
+     * Small label above the title.
+     */
+    eyebrow?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    /**
+     * Split puts the lead beside the title on wide screens.
+     */
+    layout?: ('stacked' | 'split') | null;
+    link?: {
+      label?: string | null;
+      /**
+       * A path such as /pricing, or a full URL.
+       */
+      href?: string | null;
+    };
+  };
+  source: 'resources' | 'blog' | 'docs' | 'useCases' | 'news';
+  limit?: number | null;
+  settings?: {
+    /**
+     * Alternate backgrounds between sections.
+     */
+    background?: ('default' | 'sunken') | null;
+    /**
+     * Optional id for links such as /platform#flow. Lower case, no spaces.
+     */
+    anchor?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'collectionList';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FaqBlock".
+ */
+export interface FaqBlock {
+  head?: {
+    /**
+     * Small label above the title.
+     */
+    eyebrow?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    /**
+     * Split puts the lead beside the title on wide screens.
+     */
+    layout?: ('stacked' | 'split') | null;
+    link?: {
+      label?: string | null;
+      /**
+       * A path such as /pricing, or a full URL.
+       */
+      href?: string | null;
+    };
+  };
+  items?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  settings?: {
+    /**
+     * Alternate backgrounds between sections.
+     */
+    background?: ('default' | 'sunken') | null;
+    /**
+     * Optional id for links such as /platform#flow. Lower case, no spaces.
+     */
+    anchor?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'faq';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ClosingBlock".
+ */
+export interface ClosingBlock {
+  eyebrow?: string | null;
+  title: string;
+  lead?: string | null;
+  /**
+   * Up to two buttons. The first is the main one.
+   */
+  actions?:
+    | {
+        label: string;
+        /**
+         * A path such as /pricing, or a full URL.
+         */
+        href: string;
+        style?: ('primary' | 'outline') | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Shown as a numbered list beside the buttons.
+   */
+  offer?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  settings?: {
+    /**
+     * Alternate backgrounds between sections.
+     */
+    background?: ('default' | 'sunken') | null;
+    /**
+     * Optional id for links such as /platform#flow. Lower case, no spaces.
+     */
+    anchor?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'closing';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContentBlock".
+ */
+export interface ContentBlock {
+  columns?:
+    | {
+        size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
+        richText?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        enableLink?: boolean | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose how the link should be rendered.
+           */
+          appearance?: ('default' | 'outline') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'content';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MediaBlock".
+ */
+export interface MediaBlock {
+  /**
+   * Recommended: 1280×720px (PNG or JPG). Will be auto-resized.
+   */
+  media: number | Media;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'mediaBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FormBlock".
+ */
+export interface FormBlock {
+  form: number | Form;
+  enableIntro?: boolean | null;
+  introContent?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'formBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "forms".
+ */
+export interface Form {
+  id: number;
+  title: string;
+  fields?:
+    | (
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            required?: boolean | null;
+            defaultValue?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'checkbox';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'country';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'email';
+          }
+        | {
+            message?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'message';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            defaultValue?: number | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'number';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            defaultValue?: string | null;
+            placeholder?: string | null;
+            options?:
+              | {
+                  label: string;
+                  value: string;
+                  id?: string | null;
+                }[]
+              | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'select';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'state';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            defaultValue?: string | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'text';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            defaultValue?: string | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'textarea';
+          }
+      )[]
+    | null;
+  submitButtonLabel?: string | null;
+  /**
+   * Choose whether to display an on-page message or redirect to a different page after they submit the form.
+   */
+  confirmationType?: ('message' | 'redirect') | null;
+  confirmationMessage?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  redirect?: {
+    url: string;
+  };
+  /**
+   * Send custom emails when the form submits. Use comma separated lists to send the same email to multiple recipients. To reference a value from this form, wrap that field's name with double curly brackets, i.e. {{firstName}}. You can use a wildcard {{*}} to output all data and {{*:table}} to format it as an HTML table in the email.
+   */
+  emails?:
+    | {
+        emailTo?: string | null;
+        cc?: string | null;
+        bcc?: string | null;
+        replyTo?: string | null;
+        emailFrom?: string | null;
+        subject: string;
+        /**
+         * Enter the message that should be sent in this email.
+         */
+        message?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CallToActionBlock".
+ */
+export interface CallToActionBlock {
+  richText?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  links?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose how the link should be rendered.
+           */
+          appearance?: ('default' | 'outline') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'cta';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ArchiveBlock".
+ */
+export interface ArchiveBlock {
+  introContent?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  populateBy?: ('collection' | 'selection') | null;
+  relationTo?: 'posts' | null;
+  categories?: (number | Category)[] | null;
+  limit?: number | null;
+  selectedDocs?:
+    | {
+        relationTo: 'posts';
+        value: number | Post;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'archive';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "use-cases".
  */
 export interface UseCase {
   id: number;
+  /**
+   * Icon from the Revnator design system.
+   */
+  designIcon?:
+    | (
+        | 'accelerate'
+        | 'accounts'
+        | 'agent'
+        | 'ai'
+        | 'ai-insight'
+        | 'api'
+        | 'arrow-right'
+        | 'arrow-up-right'
+        | 'automation'
+        | 'book-open'
+        | 'calendar'
+        | 'calendar-check'
+        | 'chart-columns'
+        | 'chart-funnel'
+        | 'chart-line'
+        | 'check'
+        | 'chevron-down'
+        | 'chevron-right'
+        | 'clock'
+        | 'close'
+        | 'component'
+        | 'contacts'
+        | 'database'
+        | 'deal'
+        | 'external'
+        | 'file-text'
+        | 'forecast'
+        | 'forms'
+        | 'globe'
+        | 'grid'
+        | 'kpi'
+        | 'layers'
+        | 'lead-score'
+        | 'leaderboard'
+        | 'lock'
+        | 'mail'
+        | 'map-pin'
+        | 'megaphone'
+        | 'menu'
+        | 'message'
+        | 'messages'
+        | 'minus'
+        | 'office'
+        | 'pause'
+        | 'phone'
+        | 'pipeline'
+        | 'play'
+        | 'plug'
+        | 'price-quote'
+        | 'puzzle'
+        | 'refresh'
+        | 'reports'
+        | 'rotate-ccw'
+        | 'search'
+        | 'sequences'
+        | 'shield-check'
+        | 'social'
+        | 'support'
+        | 'sync'
+        | 'target'
+        | 'tasks'
+        | 'team'
+        | 'trend-up'
+        | 'user'
+        | 'warning'
+        | 'webhook'
+        | 'workflow'
+        | 'workspace'
+      )
+    | null;
+  /**
+   * Name in menus, such as "Lead generation".
+   */
+  shortName?: string | null;
+  /**
+   * The page heading.
+   */
+  pageTitle?: string | null;
+  lead?: string | null;
+  /**
+   * Heading above the problem cards.
+   */
+  problemsTitle?: string | null;
+  problems?:
+    | {
+        title: string;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  sections?:
+    | {
+        /**
+         * Short label above the title.
+         */
+        eyebrow?: string | null;
+        title: string;
+        text?: string | null;
+        points?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Optional screenshot. Recommended 1200×800px.
+         */
+        image?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Modules shown under "Powered by".
+   */
+  modules?: (number | Module)[] | null;
+  /**
+   * Title of the closing call to action.
+   */
+  closingTitle?: string | null;
   /**
    * Use case name (e.g., 'Sales Operations', 'CRM')
    */
@@ -1272,6 +3407,144 @@ export interface UseCase {
    * URL slug. Auto-generated from name. Edit if needed.
    */
   slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Ebooks, reports, templates, webinars and customer stories.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resources".
+ */
+export interface Resource {
+  id: number;
+  title: string;
+  /**
+   * Sets the URL and the layout of the page.
+   */
+  type: 'ebooks' | 'whitepapers' | 'templates' | 'webinars' | 'case-studies';
+  /**
+   * Shown in the Resources menu and at the top of /resources. Tick one only.
+   */
+  featured?: boolean | null;
+  /**
+   * One or two sentences for cards and search results.
+   */
+  summary: string;
+  /**
+   * The opening paragraph on the resource page.
+   */
+  intro?: string | null;
+  /**
+   * Optional cover image. Recommended 1200×800px.
+   */
+  cover?: (number | null) | Media;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+  };
+  /**
+   * Shown as a checklist.
+   */
+  inside?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Headline figures from the report. Every figure must come from the research itself.
+   */
+  findings?:
+    | {
+        value: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  contents?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Who the template is for.
+   */
+  bestFor?: string | null;
+  /**
+   * A short excerpt of the template, shown as plain text.
+   */
+  preview?: string | null;
+  hosts?:
+    | {
+        name: string;
+        role?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  customer?: {
+    name?: string | null;
+    industry?: string | null;
+    /**
+     * Such as "15 people".
+     */
+    size?: string | null;
+    logo?: (number | null) | Media;
+  };
+  /**
+   * Results figures. The customer must approve every number.
+   */
+  stats?:
+    | {
+        value: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  storySections?:
+    | {
+        /**
+         * Short label above the title.
+         */
+        eyebrow?: string | null;
+        title: string;
+        text?: string | null;
+        points?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Optional screenshot. Recommended 1200×800px.
+         */
+        image?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  quote?: {
+    text?: string | null;
+    name?: string | null;
+    role?: string | null;
+  };
+  /**
+   * Link to the file or recording, sent after the form. Leave empty to collect requests only.
+   */
+  downloadUrl?: string | null;
+  /**
+   * Used in the URL. Generated from the title when left empty.
+   */
+  slug: string;
+  publishedAt?: string | null;
+  /**
+   * Untick to hide this from the site without deleting it.
+   */
+  isPublished?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1923,47 +4196,6 @@ export interface SuccessStory {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "doc-sections".
- */
-export interface DocSection {
-  id: number;
-  title: string;
-  /**
-   * URL slug. Auto-generated from title.
-   */
-  slug: string;
-  /**
-   * Display order in the sidebar. Lower numbers appear first.
-   */
-  order?: number | null;
-  isPublished?: boolean | null;
-  /**
-   * Optional icon shown in the sidebar next to the section title
-   */
-  icon?:
-    | (
-        | 'Rocket'
-        | 'Users'
-        | 'Building2'
-        | 'Mail'
-        | 'GitBranch'
-        | 'LayoutDashboard'
-        | 'Calendar'
-        | 'MessageCircle'
-        | 'Sparkles'
-        | 'FileText'
-        | 'BarChart3'
-        | 'Plug'
-        | 'Code'
-        | 'Shield'
-        | 'BookOpen'
-      )
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "doc-pages".
  */
 export interface DocPage {
@@ -2249,6 +4481,26 @@ export interface PayloadLockedDocument {
         value: number | Page;
       } | null)
     | ({
+        relationTo: 'capabilities';
+        value: number | Capability;
+      } | null)
+    | ({
+        relationTo: 'modules';
+        value: number | Module;
+      } | null)
+    | ({
+        relationTo: 'solutions';
+        value: number | Solution;
+      } | null)
+    | ({
+        relationTo: 'use-cases';
+        value: number | UseCase;
+      } | null)
+    | ({
+        relationTo: 'resources';
+        value: number | Resource;
+      } | null)
+    | ({
         relationTo: 'posts';
         value: number | Post;
       } | null)
@@ -2263,14 +4515,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
-      } | null)
-    | ({
-        relationTo: 'modules';
-        value: number | Module;
-      } | null)
-    | ({
-        relationTo: 'use-cases';
-        value: number | UseCase;
       } | null)
     | ({
         relationTo: 'industries';
@@ -2421,11 +4665,29 @@ export interface PagesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
-        cta?: T | CallToActionBlockSelect<T>;
+        pageHero?: T | PageHeroBlockSelect<T>;
+        statement?: T | StatementBlockSelect<T>;
+        cards?: T | CardsBlockSelect<T>;
+        pointRows?: T | PointRowsBlockSelect<T>;
+        howItWorks?: T | HowItWorksBlockSelect<T>;
+        flow?: T | FlowBlockSelect<T>;
+        architecture?: T | ArchitectureBlockSelect<T>;
+        capabilityTiles?: T | CapabilityTilesBlockSelect<T>;
+        moduleCards?: T | ModuleCardsBlockSelect<T>;
+        teamCards?: T | TeamCardsBlockSelect<T>;
+        comparisonTable?: T | ComparisonTableBlockSelect<T>;
+        roadmap?: T | RoadmapBlockSelect<T>;
+        pricingPlans?: T | PricingPlansBlockSelect<T>;
+        pricingCompare?: T | PricingCompareBlockSelect<T>;
+        contactForm?: T | ContactFormBlockSelect<T>;
+        collectionList?: T | CollectionListBlockSelect<T>;
+        faq?: T | FaqBlockSelect<T>;
+        closing?: T | ClosingBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
-        archive?: T | ArchiveBlockSelect<T>;
         formBlock?: T | FormBlockSelect<T>;
+        cta?: T | CallToActionBlockSelect<T>;
+        archive?: T | ArchiveBlockSelect<T>;
       };
   meta?:
     | T
@@ -2443,24 +4705,695 @@ export interface PagesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CallToActionBlock_select".
+ * via the `definition` "PageHeroBlock_select".
  */
-export interface CallToActionBlockSelect<T extends boolean = true> {
-  richText?: T;
-  links?:
+export interface PageHeroBlockSelect<T extends boolean = true> {
+  variant?: T;
+  eyebrow?: T;
+  title?: T;
+  lead?: T;
+  actions?:
     | T
     | {
+        label?: T;
+        href?: T;
+        style?: T;
+        id?: T;
+      };
+  note?: T;
+  showArt?: T;
+  settings?:
+    | T
+    | {
+        background?: T;
+        anchor?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatementBlock_select".
+ */
+export interface StatementBlockSelect<T extends boolean = true> {
+  head?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        lead?: T;
+        layout?: T;
         link?:
           | T
           | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
               label?: T;
-              appearance?: T;
+              href?: T;
+            };
+      };
+  statement?: T;
+  text?: T;
+  art?: T;
+  settings?:
+    | T
+    | {
+        background?: T;
+        anchor?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CardsBlock_select".
+ */
+export interface CardsBlockSelect<T extends boolean = true> {
+  head?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        lead?: T;
+        layout?: T;
+        link?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  style?: T;
+  columns?: T;
+  items?:
+    | T
+    | {
+        icon?: T;
+        kicker?: T;
+        title?: T;
+        text?: T;
+        points?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        tag?: T;
+        link?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+        current?: T;
+        id?: T;
+      };
+  settings?:
+    | T
+    | {
+        background?: T;
+        anchor?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PointRowsBlock_select".
+ */
+export interface PointRowsBlockSelect<T extends boolean = true> {
+  head?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        lead?: T;
+        layout?: T;
+        link?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  rows?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        text?: T;
+        points?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        image?: T;
+        id?: T;
+      };
+  settings?:
+    | T
+    | {
+        background?: T;
+        anchor?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HowItWorksBlock_select".
+ */
+export interface HowItWorksBlockSelect<T extends boolean = true> {
+  head?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        lead?: T;
+        layout?: T;
+        link?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  display?: T;
+  steps?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        capabilities?: T;
+        id?: T;
+      };
+  settings?:
+    | T
+    | {
+        background?: T;
+        anchor?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FlowBlock_select".
+ */
+export interface FlowBlockSelect<T extends boolean = true> {
+  head?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        lead?: T;
+        layout?: T;
+        link?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  steps?:
+    | T
+    | {
+        title?: T;
+        icon?: T;
+        who?: T;
+        text?: T;
+        id?: T;
+      };
+  settings?:
+    | T
+    | {
+        background?: T;
+        anchor?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ArchitectureBlock_select".
+ */
+export interface ArchitectureBlockSelect<T extends boolean = true> {
+  head?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        lead?: T;
+        layout?: T;
+        link?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  sources?:
+    | T
+    | {
+        icon?: T;
+        label?: T;
+        id?: T;
+      };
+  layers?:
+    | T
+    | {
+        name?: T;
+        items?:
+          | T
+          | {
+              icon?: T;
+              label?: T;
+              id?: T;
             };
         id?: T;
+      };
+  bands?:
+    | T
+    | {
+        icon?: T;
+        text?: T;
+        ai?: T;
+        id?: T;
+      };
+  outcomeLabel?: T;
+  outcome?: T;
+  settings?:
+    | T
+    | {
+        background?: T;
+        anchor?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CapabilityTilesBlock_select".
+ */
+export interface CapabilityTilesBlockSelect<T extends boolean = true> {
+  head?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        lead?: T;
+        layout?: T;
+        link?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  capabilities?: T;
+  settings?:
+    | T
+    | {
+        background?: T;
+        anchor?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ModuleCardsBlock_select".
+ */
+export interface ModuleCardsBlockSelect<T extends boolean = true> {
+  head?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        lead?: T;
+        layout?: T;
+        link?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  modules?: T;
+  settings?:
+    | T
+    | {
+        background?: T;
+        anchor?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TeamCardsBlock_select".
+ */
+export interface TeamCardsBlockSelect<T extends boolean = true> {
+  head?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        lead?: T;
+        layout?: T;
+        link?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  solutions?: T;
+  settings?:
+    | T
+    | {
+        background?: T;
+        anchor?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ComparisonTableBlock_select".
+ */
+export interface ComparisonTableBlockSelect<T extends boolean = true> {
+  head?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        lead?: T;
+        layout?: T;
+        link?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  beforeLabel?: T;
+  afterLabel?: T;
+  rows?:
+    | T
+    | {
+        area?: T;
+        before?: T;
+        after?: T;
+        href?: T;
+        id?: T;
+      };
+  settings?:
+    | T
+    | {
+        background?: T;
+        anchor?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RoadmapBlock_select".
+ */
+export interface RoadmapBlockSelect<T extends boolean = true> {
+  head?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        lead?: T;
+        layout?: T;
+        link?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  stages?:
+    | T
+    | {
+        stage?: T;
+        status?: T;
+        title?: T;
+        text?: T;
+        current?: T;
+        id?: T;
+      };
+  settings?:
+    | T
+    | {
+        background?: T;
+        anchor?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PricingPlansBlock_select".
+ */
+export interface PricingPlansBlockSelect<T extends boolean = true> {
+  head?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        lead?: T;
+        layout?: T;
+        link?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  annualDiscount?: T;
+  plans?:
+    | T
+    | {
+        name?: T;
+        monthlyPrice?: T;
+        featured?: T;
+        blurb?: T;
+        users?: T;
+        features?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        cta?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+        id?: T;
+      };
+  note?: T;
+  settings?:
+    | T
+    | {
+        background?: T;
+        anchor?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PricingCompareBlock_select".
+ */
+export interface PricingCompareBlockSelect<T extends boolean = true> {
+  head?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        lead?: T;
+        layout?: T;
+        link?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  planNames?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  groups?:
+    | T
+    | {
+        group?: T;
+        rows?:
+          | T
+          | {
+              name?: T;
+              values?:
+                | T
+                | {
+                    value?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+        id?: T;
+      };
+  settings?:
+    | T
+    | {
+        background?: T;
+        anchor?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactFormBlock_select".
+ */
+export interface ContactFormBlockSelect<T extends boolean = true> {
+  head?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        lead?: T;
+        layout?: T;
+        link?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  steps?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  channels?:
+    | T
+    | {
+        icon?: T;
+        label?: T;
+        value?: T;
+        href?: T;
+        id?: T;
+      };
+  successPath?: T;
+  settings?:
+    | T
+    | {
+        background?: T;
+        anchor?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CollectionListBlock_select".
+ */
+export interface CollectionListBlockSelect<T extends boolean = true> {
+  head?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        lead?: T;
+        layout?: T;
+        link?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  source?: T;
+  limit?: T;
+  settings?:
+    | T
+    | {
+        background?: T;
+        anchor?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FaqBlock_select".
+ */
+export interface FaqBlockSelect<T extends boolean = true> {
+  head?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        lead?: T;
+        layout?: T;
+        link?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  items?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  settings?:
+    | T
+    | {
+        background?: T;
+        anchor?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ClosingBlock_select".
+ */
+export interface ClosingBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  title?: T;
+  lead?: T;
+  actions?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        style?: T;
+        id?: T;
+      };
+  offer?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  settings?:
+    | T
+    | {
+        background?: T;
+        anchor?: T;
       };
   id?: T;
   blockName?: T;
@@ -2502,6 +5435,41 @@ export interface MediaBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FormBlock_select".
+ */
+export interface FormBlockSelect<T extends boolean = true> {
+  form?: T;
+  enableIntro?: T;
+  introContent?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CallToActionBlock_select".
+ */
+export interface CallToActionBlockSelect<T extends boolean = true> {
+  richText?: T;
+  links?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              appearance?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ArchiveBlock_select".
  */
 export interface ArchiveBlockSelect<T extends boolean = true> {
@@ -2516,14 +5484,400 @@ export interface ArchiveBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FormBlock_select".
+ * via the `definition` "capabilities_select".
  */
-export interface FormBlockSelect<T extends boolean = true> {
-  form?: T;
-  enableIntro?: T;
-  introContent?: T;
-  id?: T;
-  blockName?: T;
+export interface CapabilitiesSelect<T extends boolean = true> {
+  name?: T;
+  icon?: T;
+  summary?: T;
+  lead?: T;
+  status?: T;
+  features?:
+    | T
+    | {
+        name?: T;
+        icon?: T;
+        text?: T;
+        module?: T;
+        id?: T;
+      };
+  outcomes?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  teams?: T;
+  modules?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  slug?: T;
+  order?: T;
+  isPublished?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "modules_select".
+ */
+export interface ModulesSelect<T extends boolean = true> {
+  capability?: T;
+  shortName?: T;
+  designIcon?: T;
+  pageTitle?: T;
+  lead?: T;
+  highlights?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  sections?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        text?: T;
+        points?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        image?: T;
+        id?: T;
+      };
+  compare?:
+    | T
+    | {
+        vs?: T;
+        text?: T;
+        id?: T;
+      };
+  facts?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
+  docSections?: T;
+  name?: T;
+  badge?: T;
+  icon?: T;
+  shortDescription?: T;
+  cardFeatures?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  order?: T;
+  isPublished?: T;
+  heroHeading?: T;
+  heroDescription?: T;
+  heroPrimaryCtaText?: T;
+  heroPrimaryCtaHref?: T;
+  heroSecondaryCtaText?: T;
+  heroSecondaryCtaHref?: T;
+  heroImage?: T;
+  capabilities?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        id?: T;
+      };
+  featureBlocks?:
+    | T
+    | {
+        label?: T;
+        heading?: T;
+        description?: T;
+        features?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        ctaText?: T;
+        ctaHref?: T;
+        image?: T;
+        id?: T;
+      };
+  comparisonLabel?: T;
+  comparisonHeading?: T;
+  comparisonCards?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        id?: T;
+      };
+  comparisonStats?:
+    | T
+    | {
+        number?: T;
+        label?: T;
+        id?: T;
+      };
+  relatedModules?:
+    | T
+    | {
+        module?: T;
+        id?: T;
+      };
+  ctaHeading?: T;
+  ctaSubheading?: T;
+  ctaPrimaryText?: T;
+  ctaPrimaryHref?: T;
+  ctaSecondaryText?: T;
+  ctaSecondaryHref?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "solutions_select".
+ */
+export interface SolutionsSelect<T extends boolean = true> {
+  name?: T;
+  icon?: T;
+  role?: T;
+  gets?: T;
+  lead?: T;
+  brings?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  problems?:
+    | T
+    | {
+        before?: T;
+        after?: T;
+        id?: T;
+      };
+  jobs?:
+    | T
+    | {
+        name?: T;
+        text?: T;
+        capability?: T;
+        id?: T;
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  slug?: T;
+  order?: T;
+  isPublished?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "use-cases_select".
+ */
+export interface UseCasesSelect<T extends boolean = true> {
+  designIcon?: T;
+  shortName?: T;
+  pageTitle?: T;
+  lead?: T;
+  problemsTitle?: T;
+  problems?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  sections?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        text?: T;
+        points?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        image?: T;
+        id?: T;
+      };
+  modules?: T;
+  closingTitle?: T;
+  name?: T;
+  order?: T;
+  isPublished?: T;
+  badge?: T;
+  heroHeading?: T;
+  heroDescription?: T;
+  primaryCtaText?: T;
+  primaryCtaHref?: T;
+  secondaryCtaText?: T;
+  secondaryCtaHref?: T;
+  heroImage?: T;
+  painSectionLabel?: T;
+  painHeading?: T;
+  painCards?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        description?: T;
+        id?: T;
+      };
+  solutions?:
+    | T
+    | {
+        label?: T;
+        heading?: T;
+        description?: T;
+        features?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        image?: T;
+        id?: T;
+      };
+  relatedModulesLabel?: T;
+  relatedModulesHeading?: T;
+  relatedModules?:
+    | T
+    | {
+        module?: T;
+        id?: T;
+      };
+  ctaHeading?: T;
+  ctaSubheading?: T;
+  ctaPrimaryText?: T;
+  ctaPrimaryHref?: T;
+  ctaSecondaryText?: T;
+  ctaSecondaryHref?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resources_select".
+ */
+export interface ResourcesSelect<T extends boolean = true> {
+  title?: T;
+  type?: T;
+  featured?: T;
+  summary?: T;
+  intro?: T;
+  cover?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  inside?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  findings?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
+  contents?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  bestFor?: T;
+  preview?: T;
+  hosts?:
+    | T
+    | {
+        name?: T;
+        role?: T;
+        id?: T;
+      };
+  customer?:
+    | T
+    | {
+        name?: T;
+        industry?: T;
+        size?: T;
+        logo?: T;
+      };
+  stats?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
+  storySections?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        text?: T;
+        points?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        image?: T;
+        id?: T;
+      };
+  quote?:
+    | T
+    | {
+        text?: T;
+        name?: T;
+        role?: T;
+      };
+  downloadUrl?: T;
+  slug?: T;
+  publishedAt?: T;
+  isPublished?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2742,159 +6096,6 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "modules_select".
- */
-export interface ModulesSelect<T extends boolean = true> {
-  name?: T;
-  badge?: T;
-  icon?: T;
-  shortDescription?: T;
-  cardFeatures?:
-    | T
-    | {
-        text?: T;
-        id?: T;
-      };
-  order?: T;
-  isPublished?: T;
-  heroHeading?: T;
-  heroDescription?: T;
-  heroPrimaryCtaText?: T;
-  heroPrimaryCtaHref?: T;
-  heroSecondaryCtaText?: T;
-  heroSecondaryCtaHref?: T;
-  heroImage?: T;
-  capabilities?:
-    | T
-    | {
-        icon?: T;
-        title?: T;
-        id?: T;
-      };
-  featureBlocks?:
-    | T
-    | {
-        label?: T;
-        heading?: T;
-        description?: T;
-        features?:
-          | T
-          | {
-              text?: T;
-              id?: T;
-            };
-        ctaText?: T;
-        ctaHref?: T;
-        image?: T;
-        id?: T;
-      };
-  comparisonLabel?: T;
-  comparisonHeading?: T;
-  comparisonCards?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        id?: T;
-      };
-  comparisonStats?:
-    | T
-    | {
-        number?: T;
-        label?: T;
-        id?: T;
-      };
-  relatedModules?:
-    | T
-    | {
-        module?: T;
-        id?: T;
-      };
-  ctaHeading?: T;
-  ctaSubheading?: T;
-  ctaPrimaryText?: T;
-  ctaPrimaryHref?: T;
-  ctaSecondaryText?: T;
-  ctaSecondaryHref?: T;
-  meta?:
-    | T
-    | {
-        title?: T;
-        image?: T;
-        description?: T;
-      };
-  slug?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "use-cases_select".
- */
-export interface UseCasesSelect<T extends boolean = true> {
-  name?: T;
-  order?: T;
-  isPublished?: T;
-  badge?: T;
-  heroHeading?: T;
-  heroDescription?: T;
-  primaryCtaText?: T;
-  primaryCtaHref?: T;
-  secondaryCtaText?: T;
-  secondaryCtaHref?: T;
-  heroImage?: T;
-  painSectionLabel?: T;
-  painHeading?: T;
-  painCards?:
-    | T
-    | {
-        icon?: T;
-        title?: T;
-        description?: T;
-        id?: T;
-      };
-  solutions?:
-    | T
-    | {
-        label?: T;
-        heading?: T;
-        description?: T;
-        features?:
-          | T
-          | {
-              text?: T;
-              id?: T;
-            };
-        image?: T;
-        id?: T;
-      };
-  relatedModulesLabel?: T;
-  relatedModulesHeading?: T;
-  relatedModules?:
-    | T
-    | {
-        module?: T;
-        id?: T;
-      };
-  ctaHeading?: T;
-  ctaSubheading?: T;
-  ctaPrimaryText?: T;
-  ctaPrimaryHref?: T;
-  ctaSecondaryText?: T;
-  ctaSecondaryHref?: T;
-  meta?:
-    | T
-    | {
-        title?: T;
-        image?: T;
-        description?: T;
-      };
-  slug?: T;
-  updatedAt?: T;
-  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3631,11 +6832,144 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * The site navigation and its buttons.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header".
  */
 export interface Header {
   id: number;
+  navItems?:
+    | {
+        label: string;
+        /**
+         * Only for plain links. Leave empty when the item has groups.
+         */
+        href?: string | null;
+        /**
+         * Columns in the menu panel.
+         */
+        groups?:
+          | {
+              title: string;
+              source?: ('manual' | 'capabilities' | 'solutions' | 'useCases' | 'resourceTypes') | null;
+              /**
+               * With an automatic source, these links are added after the automatic ones.
+               */
+              links?:
+                | {
+                    label: string;
+                    /**
+                     * A path or full URL.
+                     */
+                    href: string;
+                    /**
+                     *
+                     */
+                    icon?:
+                      | (
+                          | 'accelerate'
+                          | 'accounts'
+                          | 'agent'
+                          | 'ai'
+                          | 'ai-insight'
+                          | 'api'
+                          | 'arrow-right'
+                          | 'arrow-up-right'
+                          | 'automation'
+                          | 'book-open'
+                          | 'calendar'
+                          | 'calendar-check'
+                          | 'chart-columns'
+                          | 'chart-funnel'
+                          | 'chart-line'
+                          | 'check'
+                          | 'chevron-down'
+                          | 'chevron-right'
+                          | 'clock'
+                          | 'close'
+                          | 'component'
+                          | 'contacts'
+                          | 'database'
+                          | 'deal'
+                          | 'external'
+                          | 'file-text'
+                          | 'forecast'
+                          | 'forms'
+                          | 'globe'
+                          | 'grid'
+                          | 'kpi'
+                          | 'layers'
+                          | 'lead-score'
+                          | 'leaderboard'
+                          | 'lock'
+                          | 'mail'
+                          | 'map-pin'
+                          | 'megaphone'
+                          | 'menu'
+                          | 'message'
+                          | 'messages'
+                          | 'minus'
+                          | 'office'
+                          | 'pause'
+                          | 'phone'
+                          | 'pipeline'
+                          | 'play'
+                          | 'plug'
+                          | 'price-quote'
+                          | 'puzzle'
+                          | 'refresh'
+                          | 'reports'
+                          | 'rotate-ccw'
+                          | 'search'
+                          | 'sequences'
+                          | 'shield-check'
+                          | 'social'
+                          | 'support'
+                          | 'sync'
+                          | 'target'
+                          | 'tasks'
+                          | 'team'
+                          | 'trend-up'
+                          | 'user'
+                          | 'warning'
+                          | 'webhook'
+                          | 'workflow'
+                          | 'workspace'
+                        )
+                      | null;
+                    /**
+                     * Optional one-line description under the label.
+                     */
+                    text?: string | null;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Optional card on the right of the menu panel.
+         */
+        feature?: {
+          eyebrow?: string | null;
+          title?: string | null;
+          href?: string | null;
+        };
+        overview?: {
+          label?: string | null;
+          /**
+           * A path such as /pricing, or a full URL.
+           */
+          href?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  loginText?: string | null;
+  loginHref?: string | null;
+  primaryCtaText?: string | null;
+  primaryCtaHref?: string | null;
   /**
    * Use the logo from Site Settings, or override here.
    */
@@ -3651,7 +6985,7 @@ export interface Header {
   showLogoText?: boolean | null;
   mainNav?:
     | {
-        label: string;
+        label?: string | null;
         hasDropdown?: boolean | null;
         /**
          * URL this nav item links to. Used only when there's no dropdown.
@@ -3677,23 +7011,23 @@ export interface Header {
   useCasesLabel?: string | null;
   useCasesItems?:
     | {
-        name: string;
-        href: string;
+        name?: string | null;
+        href?: string | null;
         id?: string | null;
       }[]
     | null;
   industriesLabel?: string | null;
   industriesItems?:
     | {
-        name: string;
-        href: string;
+        name?: string | null;
+        href?: string | null;
         id?: string | null;
       }[]
     | null;
-  featuredCaseStudy: {
+  featuredCaseStudy?: {
     typeLabel?: string | null;
-    title: string;
-    href: string;
+    title?: string | null;
+    href?: string | null;
     icon?: ('Trophy' | 'Award' | 'Star' | 'TrendingUp') | null;
   };
   footerLink?: {
@@ -3703,24 +7037,24 @@ export interface Header {
   learnLabel?: string | null;
   learnItems?:
     | {
-        name: string;
-        href: string;
+        name?: string | null;
+        href?: string | null;
         id?: string | null;
       }[]
     | null;
   downloadLabel?: string | null;
   downloadItems?:
     | {
-        name: string;
-        href: string;
+        name?: string | null;
+        href?: string | null;
         id?: string | null;
       }[]
     | null;
-  featuredResource: {
+  featuredResource?: {
     typeLabel?: string | null;
-    title: string;
+    title?: string | null;
     linkText?: string | null;
-    href: string;
+    href?: string | null;
     thumbnailIcon?: ('BookOpen' | 'FileText' | 'Video' | 'BarChart3' | 'Trophy' | 'FileCode') | null;
   };
   viewAllLink?: {
@@ -3729,26 +7063,64 @@ export interface Header {
   };
   companyItems?:
     | {
-        name: string;
-        description: string;
+        name?: string | null;
+        description?: string | null;
         icon?: ('Info' | 'Mail' | 'Newspaper' | 'Shield' | 'Briefcase' | 'Building2' | 'Users') | null;
-        href: string;
+        href?: string | null;
         id?: string | null;
       }[]
     | null;
-  loginText?: string | null;
-  loginHref?: string | null;
-  primaryCtaText?: string | null;
-  primaryCtaHref?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
+ * Footer columns, tagline and legal links.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "footer".
  */
 export interface Footer {
   id: number;
+  columns?:
+    | {
+        title: string;
+        source?: ('manual' | 'capabilities' | 'solutions' | 'useCases' | 'resourceTypes') | null;
+        /**
+         * With an automatic source, these links are added after the automatic ones.
+         */
+        links?:
+          | {
+              label: string;
+              href: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  description?: string | null;
+  contactEmail?: string | null;
+  /**
+   * The year is added in front automatically.
+   */
+  copyrightText?: string | null;
+  /**
+   * Small links in the bottom bar, such as Privacy and Terms.
+   */
+  bottomLinks?:
+    | {
+        label: string;
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  socialLinks?:
+    | {
+        platform: 'linkedin' | 'twitter' | 'github' | 'youtube' | 'facebook' | 'instagram';
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Use the logo from Site Settings, or override here.
    */
@@ -3761,35 +7133,6 @@ export interface Footer {
    * Show the brand text next to the logo. Disable if your logo already includes the wordmark.
    */
   showLogoText?: boolean | null;
-  description?: string | null;
-  copyrightText?: string | null;
-  columns?:
-    | {
-        title: string;
-        links?:
-          | {
-              label: string;
-              href: string;
-              id?: string | null;
-            }[]
-          | null;
-        id?: string | null;
-      }[]
-    | null;
-  socialLinks?:
-    | {
-        platform: 'linkedin' | 'twitter' | 'github' | 'youtube' | 'facebook' | 'instagram';
-        href: string;
-        id?: string | null;
-      }[]
-    | null;
-  bottomLinks?:
-    | {
-        label: string;
-        href: string;
-        id?: string | null;
-      }[]
-    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -4955,6 +8298,46 @@ export interface ResourcesPage {
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
+  navItems?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        groups?:
+          | T
+          | {
+              title?: T;
+              source?: T;
+              links?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                    icon?: T;
+                    text?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+        feature?:
+          | T
+          | {
+              eyebrow?: T;
+              title?: T;
+              href?: T;
+            };
+        overview?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+        id?: T;
+      };
+  loginText?: T;
+  loginHref?: T;
+  primaryCtaText?: T;
+  primaryCtaHref?: T;
   useLogoFromSiteSettings?: T;
   logoOverride?: T;
   logoText?: T;
@@ -5047,10 +8430,6 @@ export interface HeaderSelect<T extends boolean = true> {
         href?: T;
         id?: T;
       };
-  loginText?: T;
-  loginHref?: T;
-  primaryCtaText?: T;
-  primaryCtaHref?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -5060,15 +8439,11 @@ export interface HeaderSelect<T extends boolean = true> {
  * via the `definition` "footer_select".
  */
 export interface FooterSelect<T extends boolean = true> {
-  useLogoFromSiteSettings?: T;
-  logoOverride?: T;
-  showLogoText?: T;
-  description?: T;
-  copyrightText?: T;
   columns?:
     | T
     | {
         title?: T;
+        source?: T;
         links?:
           | T
           | {
@@ -5078,13 +8453,9 @@ export interface FooterSelect<T extends boolean = true> {
             };
         id?: T;
       };
-  socialLinks?:
-    | T
-    | {
-        platform?: T;
-        href?: T;
-        id?: T;
-      };
+  description?: T;
+  contactEmail?: T;
+  copyrightText?: T;
   bottomLinks?:
     | T
     | {
@@ -5092,6 +8463,16 @@ export interface FooterSelect<T extends boolean = true> {
         href?: T;
         id?: T;
       };
+  socialLinks?:
+    | T
+    | {
+        platform?: T;
+        href?: T;
+        id?: T;
+      };
+  useLogoFromSiteSettings?: T;
+  logoOverride?: T;
+  showLogoText?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

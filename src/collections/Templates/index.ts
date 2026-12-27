@@ -11,7 +11,7 @@ import { revalidateTemplate, revalidateTemplateDelete } from './hooks/revalidate
 export const Templates: CollectionConfig = {
   slug: 'templates',
   admin: {
-    group: 'Resources',
+    group: 'Legacy (v1)',
     useAsTitle: 'title',
     defaultColumns: ['title', 'status', 'useCase', 'updatedAt'],
   },
