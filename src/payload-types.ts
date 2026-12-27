@@ -2693,6 +2693,100 @@ export interface CollectionListBlock {
   };
   source: 'resources' | 'blog' | 'docs' | 'useCases' | 'news';
   limit?: number | null;
+  /**
+   * Hand-made cards added after the list, such as a link to the agencies page. Not used for documentation sections.
+   */
+  extraCards?:
+    | {
+        /**
+         * Icon from the Revnator design system.
+         */
+        icon?:
+          | (
+              | 'accelerate'
+              | 'accounts'
+              | 'agent'
+              | 'ai'
+              | 'ai-insight'
+              | 'api'
+              | 'arrow-right'
+              | 'arrow-up-right'
+              | 'automation'
+              | 'book-open'
+              | 'calendar'
+              | 'calendar-check'
+              | 'chart-columns'
+              | 'chart-funnel'
+              | 'chart-line'
+              | 'check'
+              | 'chevron-down'
+              | 'chevron-right'
+              | 'clock'
+              | 'close'
+              | 'component'
+              | 'contacts'
+              | 'database'
+              | 'deal'
+              | 'external'
+              | 'file-text'
+              | 'forecast'
+              | 'forms'
+              | 'globe'
+              | 'grid'
+              | 'kpi'
+              | 'layers'
+              | 'lead-score'
+              | 'leaderboard'
+              | 'lock'
+              | 'mail'
+              | 'map-pin'
+              | 'megaphone'
+              | 'menu'
+              | 'message'
+              | 'messages'
+              | 'minus'
+              | 'office'
+              | 'pause'
+              | 'phone'
+              | 'pipeline'
+              | 'play'
+              | 'plug'
+              | 'price-quote'
+              | 'puzzle'
+              | 'refresh'
+              | 'reports'
+              | 'rotate-ccw'
+              | 'search'
+              | 'sequences'
+              | 'shield-check'
+              | 'social'
+              | 'support'
+              | 'sync'
+              | 'target'
+              | 'tasks'
+              | 'team'
+              | 'trend-up'
+              | 'user'
+              | 'warning'
+              | 'webhook'
+              | 'workflow'
+              | 'workspace'
+            )
+          | null;
+        /**
+         * Small label, such as "By business".
+         */
+        label?: string | null;
+        title: string;
+        text?: string | null;
+        /**
+         * Such as /for/agencies.
+         */
+        href: string;
+        linkLabel?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   settings?: {
     /**
      * Alternate backgrounds between sections.
@@ -5341,6 +5435,17 @@ export interface CollectionListBlockSelect<T extends boolean = true> {
       };
   source?: T;
   limit?: T;
+  extraCards?:
+    | T
+    | {
+        icon?: T;
+        label?: T;
+        title?: T;
+        text?: T;
+        href?: T;
+        linkLabel?: T;
+        id?: T;
+      };
   settings?:
     | T
     | {

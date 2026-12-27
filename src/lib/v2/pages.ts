@@ -170,3 +170,38 @@ export const getDocTopics = unstable_cache(
   ['v2-doc-topics'],
   { tags: ['doc-sections', 'doc-pages'] },
 )
+
+export type DocGuide = { href: string; section: string; title: string }
+
+/** Published doc pages in the given sections, in section then page order. */
+export const getDocGuides = (sectionIds: number[]) =>
+  unstable_cache(
+    async (): Promise<DocGuide[]> => {
+      if (!sectionIds.length) return []
+      const payload = await getPayload({ config })
+      const [{ docs: sections }, { docs: pages }] = await Promise.all([
+        payload.find({
+          collection: 'doc-sections',
+          where: { and: [published, { id: { in: sectionIds } }] },
+          sort: 'order',
+          limit: 100,
+          depth: 0,
+        }),
+        payload.find({
+          collection: 'doc-pages',
+          where: { and: [published, { section: { in: sectionIds } }] },
+          sort: 'order',
+          limit: 200,
+          depth: 0,
+          select: { slug: true, title: true, section: true },
+        }),
+      ])
+      return sections.flatMap((s) =>
+        pages
+          .filter((p) => (typeof p.section === 'object' ? p.section?.id : p.section) === s.id)
+          .map((p) => ({ href: `/docs/${s.slug}/${p.slug}`, section: s.title, title: p.title })),
+      )
+    },
+    [`v2-doc-guides-${[...sectionIds].sort((a, b) => a - b).join('-')}`],
+    { tags: ['doc-sections', 'doc-pages'] },
+  )()

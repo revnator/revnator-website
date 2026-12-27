@@ -99,7 +99,15 @@ export async function TeamCardsSection({ block: b, ctx }: P<TeamCardsBlock>) {
 
 // ── Latest items ────────────────────────────────────────────────────────
 
-type Item = { key: string; href: string; icon: keyof typeof icons; label: string; title: string; text?: string | null }
+type Item = {
+  key: string
+  href: string
+  icon: keyof typeof icons
+  label: string
+  title: string
+  text?: string | null
+  more?: string
+}
 
 const RESOURCE_LABEL: Record<string, string> = {
   ebooks: 'E-book',
@@ -189,22 +197,32 @@ export async function CollectionListSection({ block: b, ctx }: P<CollectionListB
   }
 
   const items = await listItems(b.source, limit)
-  if (!items.length) return null
+  const extras: Item[] = (b.extraCards ?? []).map((c, i) => ({
+    key: `extra-${c.id ?? i}`,
+    href: c.href,
+    icon: safeIcon(c.icon, 'arrow-right'),
+    label: c.label ?? '',
+    title: c.title,
+    text: c.text,
+    more: c.linkLabel || 'Read more',
+  }))
+  const all = [...items, ...extras]
+  if (!all.length) return null
   return (
     <Section settings={b.settings} labelledBy={labelId(b.head, ctx)}>
       <Head head={b.head} ctx={ctx} />
       <ul className="ws-cells ws-cells--open ws-cols-3 ws-others">
-        {items.map((it) => (
+        {all.map((it) => (
           <li key={it.key}>
             <SmartLink href={it.href} className="ws-team">
               <span className="ws-team__icon">
                 <Icon name={it.icon} size={24} />
               </span>
-              <span className="ws-team__role">{it.label}</span>
+              {it.label && <span className="ws-team__role">{it.label}</span>}
               <h3 className="ws-h3">{it.title}</h3>
               {it.text && <p className="ws-small">{it.text}</p>}
               <span className="ws-more">
-                Read more <Icon name="arrow-right" size={16} />
+                {it.more ?? 'Read more'} <Icon name="arrow-right" size={16} />
               </span>
             </SmartLink>
           </li>

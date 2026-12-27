@@ -7,8 +7,9 @@ import { Logo } from '../Logo';
 
 // The home hero story. The Revnator platform sits in the middle as the stack
 // from the deck's architecture slide: intelligence and autonomy on top, the
-// four capabilities (data, operations, orchestration, analytics), the shared
-// data model and workflow engine, and integrations at the base. The four
+// four core capabilities (data, operations, whiteboard, analytics), the shared
+// data model and workflow engine, and integration at the base. With
+// intelligence on top, all six capabilities appear. The four
 // teams that make revenue sit around it.
 //
 // Chapter by chapter, one team's work travels into the platform and lights
@@ -44,8 +45,8 @@ const TEAMS: Team[] = [
 type Capability = { name: string; icon: IconName; by: number; event: string };
 const CAPS: Capability[] = [
   { name: 'Data', icon: 'database', by: 0, event: 'Lead scored 82' },
-  { name: 'Orchestration', icon: 'workflow', by: 1, event: 'Meeting booked' },
-  { name: 'Operations', icon: 'tasks', by: 2, event: 'Quote approved' },
+  { name: 'Operations', icon: 'workflow', by: 1, event: 'Meeting booked' },
+  { name: 'Whiteboard', icon: 'component', by: 2, event: 'Approval rule ran' },
   { name: 'Analytics', icon: 'chart-columns', by: 3, event: 'Forecast +$48k' },
 ];
 
@@ -60,8 +61,8 @@ const SOURCES: [IconName, string, number][] = [
 
 const CHAPTERS = [
   { name: 'Marketing', caption: 'Marketing brings in the lead. It lands in the data layer as one shared record, already scored.' },
-  { name: 'Sales', caption: 'Sales works the same record. Orchestration runs the email and WhatsApp steps and books the meeting.' },
-  { name: 'Operations', caption: 'Operations prices it by rule. The workflow engine applies the discount and records the approval.' },
+  { name: 'Sales', caption: 'Sales works the same record. Operations runs the email and WhatsApp steps and books the meeting.' },
+  { name: 'Operations', caption: 'Operations prices it by rule. An approval rule built in Whiteboard applies the discount and records the sign-off.' },
   { name: 'Leadership', caption: 'Analytics reads the platform live, so the forecast moves the moment the deal does.' },
   { name: 'Intelligence', caption: 'Intelligence reads every layer and names the next step. Approved actions run on their own, and people review them.' },
 ];
@@ -202,7 +203,7 @@ export function PlatformStory() {
           </div>
 
           <div className="ws-story__layer">
-            <p className="ws-story__layer-label">Capabilities</p>
+            <p className="ws-story__layer-label">Core capabilities</p>
             <ul className="ws-story__caps">
               {CAPS.map((c) => (
                 <li key={c.name} className="ws-story__cap" data-on={lit(c.by)} data-active={now(c.by)}>
@@ -237,7 +238,7 @@ export function PlatformStory() {
           </div>
 
           <div className="ws-story__layer">
-            <p className="ws-story__layer-label">Integrations</p>
+            <p className="ws-story__layer-label">Integration</p>
             <ul className="ws-story__sources">
               {SOURCES.map(([icon, name, by]) => (
                 <li key={name} data-on={lit(by)}>
@@ -276,8 +277,8 @@ export function PlatformStory() {
       </p>
 
       <figcaption id="story-caption-full" className="rv-visually-hidden">
-        How the Revnator platform works. It has four layers: integrations bring data in; a shared data model and workflow engine hold one record
-        for every customer; data, operations, orchestration and analytics run the work; intelligence reads across all of it and acts within your
+        How the Revnator platform works. It has four layers: integration brings data in; a shared data model and workflow engine hold one record
+        for every customer; data, operations, whiteboard and analytics run the work; intelligence reads across all of it and acts within your
         rules. {CHAPTERS.map((x) => x.caption).join(' ')} {DONE_CAPTION}
       </figcaption>
     </figure>

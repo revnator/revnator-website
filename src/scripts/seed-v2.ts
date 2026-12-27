@@ -512,7 +512,7 @@ function pages(
       slug: 'home',
       title: 'Home',
       description:
-        'Revnator puts marketing, sales, operations and leadership on one revenue platform: shared data, orchestration and analytics, with intelligence that works alongside your people.',
+        'Revnator puts marketing, sales, operations and leadership on one revenue platform: shared data, operations and analytics, with intelligence that works alongside your people.',
       layout: [
         {
           blockType: 'pageHero',
@@ -642,7 +642,7 @@ function pages(
           ],
           bands: [
             { icon: 'plug', text: 'Integration and extensibility', ai: false },
-            { icon: 'ai', text: 'Intelligence: data, orchestration, patterns and context', ai: true },
+            { icon: 'ai', text: 'Intelligence: data, workflows, patterns and context', ai: true },
           ],
           outcomeLabel: 'Outcome',
           outcome: 'Autonomous, accelerated, amplified revenue',
@@ -733,7 +733,7 @@ function pages(
           blockType: 'statement',
           head: head({ eyebrow: 'Vision', title: 'Revenue software for lean teams' }),
           statement:
-            'Revnator helps lean teams grow revenue by putting data, operations, orchestration and analytics in one platform, with intelligence that works alongside people.',
+            'Revnator helps lean teams grow revenue by putting data, operations and analytics in one platform, with intelligence that works alongside people.',
           text: 'Revenue is sales volume multiplied by price. Volume comes from marketing, sales, partnerships and customer success. It rises with operational efficiency, which shortens the sales cycle, and with better support, which brings retention, upsell and referrals. Revnator gives each of those teams the same record to work from, so the effort of one adds to the others.',
           art: 'revenueEquation',
           settings: set(),
@@ -873,9 +873,19 @@ function pages(
         },
         {
           blockType: 'collectionList',
-          head: head({ eyebrow: 'By use case', title: 'The jobs Revnator does', link: { label: 'Revnator for agencies', href: '/for/agencies' } }),
+          head: head({ eyebrow: 'By use case', title: 'The jobs Revnator does' }),
           source: 'useCases',
           limit: 6,
+          extraCards: [
+            {
+              icon: 'office',
+              label: 'By business',
+              title: 'Agencies',
+              text: `${agencies.lead.split('. ')[0].replace(/\.$/, '')}.`,
+              href: '/for/agencies',
+              linkLabel: 'For agencies',
+            },
+          ],
           settings: set('sunken', 'use-cases'),
         },
         closing(),

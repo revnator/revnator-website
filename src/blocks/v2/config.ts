@@ -512,6 +512,36 @@ export const CollectionListBlock = block({
         { name: 'limit', type: 'number', defaultValue: 3, min: 1, max: 24, admin: { width: '50%' } },
       ],
     },
+    {
+      name: 'extraCards',
+      label: 'Extra cards',
+      type: 'array',
+      maxRows: 3,
+      labels: { singular: 'Extra card', plural: 'Extra cards' },
+      admin: {
+        initCollapsed: true,
+        description:
+          'Hand-made cards added after the list, such as a link to the agencies page. Not used for documentation sections.',
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            designIcon({ width: '50%' }),
+            { name: 'label', type: 'text', admin: { width: '50%', description: 'Small label, such as "By business".' } },
+          ],
+        },
+        { name: 'title', type: 'text', required: true },
+        { name: 'text', type: 'textarea', admin: { rows: 2 } },
+        {
+          type: 'row',
+          fields: [
+            { name: 'href', type: 'text', required: true, admin: { width: '50%', description: 'Such as /for/agencies.' } },
+            { name: 'linkLabel', type: 'text', defaultValue: 'Read more', admin: { width: '50%' } },
+          ],
+        },
+      ],
+    },
   ],
 })
 
