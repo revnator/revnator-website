@@ -1,0 +1,47 @@
+import { ARROW, FRAME, LETTERS, VIEWBOX } from '@/design-system/logo'
+
+// The intro: the logo builds itself, then the cover lifts away.
+//   1. The R frame wipes up from its base.          0 to 320ms
+//   2. The arrow climbs out of the bottom-right      160 to 640ms
+//      corner along its own diagonal into place.
+//   3. The letters lift in, 35ms apart.              480 to 965ms
+//   4. The cover wipes upward to reveal the page.    1150 to 1470ms
+//
+// It runs once per browser session and never under reduced motion. The page
+// renders underneath and the sequence is CSS only, so it clears itself even
+// if scripts fail. INTRO_SCRIPT runs in <head> and decides before first paint.
+export const INTRO_SCRIPT = `document.documentElement.classList.add('js');try{var d=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem('rv-intro')){d.classList.add('ws-intro');d.setAttribute('data-intro',String(Date.now()));sessionStorage.setItem('rv-intro','1');setTimeout(function(){d.classList.remove('ws-intro')},1700)}}catch(e){}`
+
+export function Intro() {
+  const [w, h] = VIEWBOX.logo
+  const s = VIEWBOX.symbol[0]
+  return (
+    <div className="ws-loader ws-field ws-field--cover" aria-hidden="true">
+      <svg className="ws-loader__logo" viewBox={`0 0 ${w} ${h}`} focusable="false">
+        <defs>
+          <clipPath id="ws-intro-box">
+            <rect width={s} height={s} />
+          </clipPath>
+        </defs>
+        <path className="ws-loader__frame" d={FRAME} fill="#FFFFFF" fillRule="evenodd" />
+        <g clipPath="url(#ws-intro-box)">
+          <path
+            className="ws-loader__arrow"
+            d={ARROW}
+            fill="var(--rv-brand-transformation)"
+            fillRule="evenodd"
+          />
+        </g>
+        {LETTERS.map((d, i) => (
+          <path
+            key={i}
+            className="ws-loader__letter"
+            d={d}
+            fill="#FFFFFF"
+            style={{ ['--i' as string]: i }}
+          />
+        ))}
+      </svg>
+    </div>
+  )
+}

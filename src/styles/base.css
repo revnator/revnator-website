@@ -1,0 +1,99 @@
+/* Revnator website: base layout. Classes are prefixed ws- (website); rv-
+   classes come from the Accelerator component library unchanged.
+   Grid, from the master deck scaled to the web: 12 columns, 24px gutters,
+   48px margins (24px on small screens), content up to 1280px. */
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html[data-drawer-open] { overflow: hidden; }
+body { min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }
+main:focus { outline: none; }
+img, svg { max-width: 100%; }
+a { color: var(--rv-text-link); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--rv-text-link-hover); }
+h1, h2, h3, h4, p { margin: 0; }
+ul, ol { margin: 0; padding: 0; }
+::selection { background: var(--rv-lagoon-100); color: var(--rv-lagoon-950); }
+
+.ws-wrap { width: 100%; max-width: calc(1280px + 2 * 48px); margin-inline: auto; padding-inline: 48px; }
+@media (max-width: 63.99rem) { .ws-wrap { padding-inline: 32px; } }
+@media (max-width: 37.49rem) { .ws-wrap { padding-inline: 20px; } }
+
+.ws-hide-s { }
+@media (max-width: 63.99rem) { .ws-hide-s { display: none !important; } }
+
+.ws-skip {
+  position: fixed; inset-block-start: 8px; inset-inline-start: 8px; z-index: 1000;
+  padding: 8px 16px; background: var(--rv-action-primary); color: #fff; font: var(--rv-type-label-m);
+  transform: translateY(-200%);
+}
+.ws-skip:focus { transform: none; color: #fff; }
+
+/* ---------- Type ---------- */
+.ws-eyebrow { font: var(--rv-type-label-s); letter-spacing: 0.08em; text-transform: uppercase; color: var(--rv-text-brand); }
+.ws-eyebrow--on-dark { color: var(--rv-lagoon-200); }
+.ws-display { font: var(--rv-type-display-l); letter-spacing: var(--rv-type-display-l-tracking); text-wrap: balance; }
+.ws-h1 { font: var(--rv-type-display-m); letter-spacing: var(--rv-type-display-m-tracking); text-wrap: balance; }
+.ws-h2 { font: var(--rv-type-heading-xl); letter-spacing: var(--rv-type-heading-xl-tracking); text-wrap: balance; }
+.ws-h3 { font: var(--rv-type-heading-m); letter-spacing: var(--rv-type-heading-m-tracking); }
+.ws-h4 { font: var(--rv-type-heading-s); }
+.ws-lead { font: var(--rv-type-body-l); color: var(--rv-text-secondary); max-width: 38em; text-wrap: pretty; }
+.ws-body { font: var(--rv-type-body-m); color: var(--rv-text-secondary); text-wrap: pretty; }
+.ws-small { font: var(--rv-type-body-s); color: var(--rv-text-secondary); }
+@media (max-width: 37.49rem) {
+  .ws-display { font: 500 2.5rem/2.875rem var(--rv-font-display); letter-spacing: -0.015em; }
+  .ws-h1 { font: 500 2.125rem/2.5rem var(--rv-font-display); letter-spacing: -0.01em; }
+  .ws-h2 { font: 500 1.75rem/2.25rem var(--rv-font-display); }
+}
+
+/* ---------- Sections ---------- */
+.ws-section { padding-block: var(--rv-space-section-l); }
+.ws-section--s { padding-block: var(--rv-space-section-m); }
+.ws-section--sunken { background: var(--rv-bg-surface-sunken); }
+.ws-section + .ws-section:not(.ws-section--sunken):not(.ws-field) { border-top: 1px solid var(--rv-border-subtle); }
+@media (max-width: 63.99rem) { .ws-section { padding-block: var(--rv-space-section-m); } }
+
+.ws-head { display: grid; gap: var(--rv-space-400); margin-bottom: var(--rv-space-1200); max-width: 46rem; }
+.ws-head--center { margin-inline: auto; text-align: center; justify-items: center; }
+.ws-head--split { max-width: none; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: var(--rv-space-600); }
+.ws-head--split > .ws-lead { justify-self: end; }
+.ws-head--split > .ws-head { margin-bottom: 0; }
+@media (max-width: 63.99rem) { .ws-head--split { grid-template-columns: 1fr; } .ws-head--split > .ws-lead { justify-self: start; } }
+
+.ws-actions { display: flex; flex-wrap: wrap; gap: var(--rv-space-300); align-items: center; }
+
+/* Hairline grid: cells separated by 1px Stone 200 lines, as in the deck. */
+.ws-cells { display: grid; gap: 1px; background: var(--rv-border-default); border: 1px solid var(--rv-border-default); }
+.ws-cells > * { background: var(--rv-bg-surface); }
+.ws-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ws-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ws-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 63.99rem) { .ws-cols-3, .ws-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 37.49rem) { .ws-cols-2, .ws-cols-3, .ws-cols-4 { grid-template-columns: 1fr; } }
+
+/* The current mark: a square in the top-left corner of the current item.
+   One per view. */
+.ws-current { position: relative; }
+.ws-current::before {
+  content: ''; position: absolute; inset-block-start: -1px; inset-inline-start: -1px;
+  width: var(--rv-size-mark-current); height: var(--rv-size-mark-current); background: var(--rv-mark-current);
+}
+
+/* ---------- Article prose (blog) ---------- */
+.ws-prose { font: var(--rv-type-body-l); color: var(--rv-text-primary); max-width: 42rem; }
+.ws-prose > * + * { margin-top: 1.25em; }
+.ws-prose h2 { font: var(--rv-type-heading-l); letter-spacing: var(--rv-type-heading-l-tracking); margin-top: 2em; scroll-margin-top: 96px; }
+.ws-prose h3 { font: var(--rv-type-heading-s); margin-top: 1.75em; }
+.ws-prose h4 { font: var(--rv-type-heading-xs); margin-top: 1.5em; }
+.ws-prose ul, .ws-prose ol { padding-inline-start: 1.25em; }
+.ws-prose li + li { margin-top: 0.5em; }
+.ws-prose ul li::marker { content: '■  '; color: var(--rv-lagoon-500); font-size: 0.6em; }
+.ws-prose blockquote { margin-inline: 0; padding: var(--rv-space-200) 0 var(--rv-space-200) var(--rv-space-600); border-inline-start: 2px solid var(--rv-border-brand); color: var(--rv-text-secondary); }
+.ws-prose table { width: 100%; border-collapse: collapse; font: var(--rv-type-body-s); display: block; overflow-x: auto; }
+.ws-prose th, .ws-prose td { text-align: start; padding: 10px 12px; border-bottom: 1px solid var(--rv-border-default); vertical-align: top; }
+.ws-prose th { font: var(--rv-type-label-m); background: var(--rv-bg-surface-sunken); }
+.ws-prose code { font: var(--rv-type-code); background: var(--rv-bg-surface-sunken); padding: 1px 4px; }
+.ws-prose pre { font: var(--rv-type-code); background: var(--rv-bg-surface-sunken); padding: var(--rv-space-400); overflow-x: auto; }
+.ws-prose hr { border: 0; border-top: 1px solid var(--rv-border-default); }
+.ws-prose strong { color: var(--rv-text-primary); }

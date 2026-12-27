@@ -1,5 +1,18 @@
+/* Layer order. The v2 design system (rv- and ws- classes) sits above
+   Tailwind's preflight and old base rules, and below Tailwind utilities, so
+   pages not yet rebuilt keep their utility styling. Remove Tailwind once the
+   last old page has moved to the v2 design. */
+@layer theme, base, v2, components, utilities;
+
 @import 'tailwindcss';
 @import 'tw-animate-css';
+
+@import '../../design-system/tokens.css' layer(v2);
+@import '../../design-system/accelerator.css' layer(v2);
+@import '../../styles/base.css' layer(v2);
+@import '../../styles/components.css' layer(v2);
+@import '../../styles/sections.css' layer(v2);
+@import '../../styles/pages.css' layer(v2);
 
 @config '../../../tailwind.config.mjs';
 
@@ -230,7 +243,7 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-jakarta), system-ui, sans-serif;
-    color: var(--color-dark);
+    color: var(--rv-text-primary);
   }
 
   code, pre {
@@ -238,13 +251,21 @@
   }
 }
 
-html {
-  opacity: 0;
+/* Pages not yet rebuilt use the old font utilities (font-heading, font-body,
+   font-mono). Point them at the v2 typefaces so the whole site uses one type
+   system while pages move across. */
+:root {
+  --font-jakarta: var(--rv-font-display);
+  --font-inter: var(--rv-font-text);
+  --font-dm-mono: var(--rv-font-mono);
 }
 
-html[data-theme='dark'],
-html[data-theme='light'] {
-  opacity: initial;
+/* The layout's content wrapper (a div until every page drops its own <main>). */
+.ws-main {
+  flex: 1;
+}
+.ws-main:focus {
+  outline: none;
 }
 
 /* ── Blog prose — styles for Lexical rich text output ── */
