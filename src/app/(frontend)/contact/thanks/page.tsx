@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: 'Message sent', robots: { index: fals
 // Where the contact form sends visitors after a successful submission.
 export default function ContactThanksPage() {
   return (
-    <main className="ws-section">
+    <div className="ws-section">
       <div className="ws-wrap">
         <div className="ws-sent" role="status">
           <span className="ws-sent__icon">
@@ -21,6 +21,6 @@ export default function ContactThanksPage() {
           </Link>
         </div>
       </div>
-    </main>
+    </div>
   )
 }

@@ -37,9 +37,9 @@ export async function BlockPage({ slug }: { slug: string }) {
   }
   if (!page) notFound()
   return (
-    <main>
+    <>
       <RenderV2Blocks blocks={page.layout} />
-    </main>
+    </>
   )
 }
 

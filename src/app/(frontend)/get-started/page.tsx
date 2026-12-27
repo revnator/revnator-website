@@ -1,175 +1,167 @@
 'use client'
 
-import { useState } from 'react'
+import { type FormEvent, useState } from 'react'
 import Link from 'next/link'
 
-export default function BetaSignupPage() {
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isSuccess, setIsSuccess] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-  })
+import { Icon } from '@/components/site/Icon'
 
-  const handleSubmit = async (e: React.FormEvent) => {
+// Early-access sign-up. Submissions go to /api/submit-form (formType
+// "beta-signup"), which stores them in Lead submissions.
+export default function GetStartedPage() {
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [email, setEmail] = useState('')
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    setIsSubmitting(true)
-    setError(null)
-
+    const form = e.currentTarget
+    const data = new FormData(form)
+    const value = (k: string) => String(data.get(k) ?? '').trim()
+    const next: Record<string, string> = {}
+    if (!value('firstName')) next.firstName = 'Enter your first name.'
+    if (!value('email')) next.email = 'Enter your work email.'
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value('email')))
+      next.email = 'Enter an email address like name@company.com.'
+    setErrors(next)
+    if (Object.keys(next).length) {
+      form.querySelector<HTMLElement>(`[name="${Object.keys(next)[0]}"]`)?.focus()
+      return
+    }
+    setState('sending')
     try {
-      const response = await fetch('/api/submit-form', {
+      const r = await fetch('/api/submit-form', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           formType: 'beta-signup',
           source: 'get-started-page',
-          firstName: formData.firstName,
-          lastName: formData.lastName,
-          email: formData.email,
+          firstName: value('firstName'),
+          lastName: value('lastName'),
+          email: value('email'),
+          website: value('website'),
         }),
       })
-
-      if (!response.ok) {
-        const data = await response.json()
-        throw new Error(data.error || 'Something went wrong')
-      }
-
-      setIsSuccess(true)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
-    } finally {
-      setIsSubmitting(false)
+      if (!r.ok) throw new Error(String(r.status))
+      setEmail(value('email'))
+      setState('sent')
+    } catch {
+      setState('error')
     }
   }
 
-  if (isSuccess) {
-    return (
-      <main className="min-h-[80vh] flex items-center justify-center px-6 py-16">
-        <div className="w-full max-w-md text-center">
-          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-accent/10">
-            <svg className="h-8 w-8 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-          </div>
-          <h1 className="font-heading text-3xl font-bold text-dark">
-            Thanks for your interest!
-          </h1>
-          <p className="mt-4 font-body text-lg text-muted leading-relaxed">
-            We&apos;ll send you an email with a link to access Revnator shortly.
-          </p>
-          <p className="mt-2 font-body text-sm text-muted">
-            Check your inbox at <span className="font-semibold text-dark">{formData.email}</span>
-          </p>
-          <div className="mt-8 rounded-xl border border-light bg-white p-6">
-            <p className="font-heading text-sm font-semibold text-primary uppercase tracking-wider">
-              EARLY ACCESS BETA
-            </p>
-            <p className="mt-2 font-body text-sm text-muted">
-              You&apos;re joining our early access program. We&apos;re onboarding new teams every week and will reach out with your login details soon.
-            </p>
-          </div>
-          <Link
-            href="/"
-            className="mt-8 inline-block font-body text-sm font-semibold text-primary hover:underline"
-          >
-            ← Back to homepage
-          </Link>
-        </div>
-      </main>
-    )
-  }
-
   return (
-    <main className="min-h-[80vh] flex items-center justify-center px-6 py-16">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <p className="font-heading text-sm font-semibold text-primary uppercase tracking-wider">
-            EARLY ACCESS
+    <div className="ws-section">
+      <div className="ws-wrap ws-split">
+        <div className="ws-head">
+          <p className="ws-eyebrow">Early access</p>
+          <h1 className="ws-h1">Try Revnator free</h1>
+          <p className="ws-lead">
+            Join the early access programme. We onboard new teams every week and email your login details when your
+            workspace is ready.
           </p>
-          <h1 className="mt-3 font-heading text-3xl font-bold text-dark">
-            Try Revnator free
-          </h1>
-          <p className="mt-3 font-body text-base text-muted">
-            Join the beta. Get early access to the all-in-one sales workspace built for closers.
-          </p>
+          <p className="ws-small">No credit card. Nothing to install.</p>
         </div>
-
-        <div className="rounded-2xl border border-light bg-white p-8 shadow-sm">
-          <div className="space-y-5">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="firstName" className="block font-body text-sm font-medium text-dark mb-1.5">
-                  First name
-                </label>
-                <input
-                  id="firstName"
-                  type="text"
-                  required
-                  value={formData.firstName}
-                  onChange={(e) => setFormData(prev => ({ ...prev, firstName: e.target.value }))}
-                  className="w-full rounded-lg border border-light bg-bg px-4 py-3 font-body text-sm text-dark placeholder:text-muted focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                  placeholder="Jane"
-                />
-              </div>
-              <div>
-                <label htmlFor="lastName" className="block font-body text-sm font-medium text-dark mb-1.5">
-                  Last name
-                </label>
-                <input
-                  id="lastName"
-                  type="text"
-                  required
-                  value={formData.lastName}
-                  onChange={(e) => setFormData(prev => ({ ...prev, lastName: e.target.value }))}
-                  className="w-full rounded-lg border border-light bg-bg px-4 py-3 font-body text-sm text-dark placeholder:text-muted focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                  placeholder="Smith"
-                />
-              </div>
+        <div className="ws-contact__form">
+          {state === 'sent' ? (
+            <div className="ws-sent" role="status">
+              <span className="ws-sent__icon">
+                <Icon name="check" size={24} />
+              </span>
+              <h2 className="ws-h3">Thanks. You&rsquo;re on the list.</h2>
+              <p className="ws-body">We&rsquo;ll email {email} with a link to your workspace.</p>
+              <Link className="ws-more" href="/platform">
+                While you wait, see the platform <Icon name="arrow-right" size={16} />
+              </Link>
             </div>
-            <div>
-              <label htmlFor="email" className="block font-body text-sm font-medium text-dark mb-1.5">
-                Work email
-              </label>
-              <input
-                id="email"
+          ) : (
+            <form className="ws-form" onSubmit={onSubmit} noValidate aria-labelledby="gs-title">
+              <h2 id="gs-title" className="ws-h3">
+                Request early access
+              </h2>
+              <p className="rv-visually-hidden" aria-hidden="true">
+                <label>
+                  Leave this empty <input name="website" tabIndex={-1} autoComplete="off" />
+                </label>
+              </p>
+              <Field name="firstName" label="First name" autoComplete="given-name" error={errors.firstName} required />
+              <Field name="lastName" label="Last name" autoComplete="family-name" />
+              <Field
+                name="email"
+                label="Work email"
                 type="email"
+                autoComplete="email"
+                error={errors.email}
                 required
-                value={formData.email}
-                onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-                className="w-full rounded-lg border border-light bg-bg px-4 py-3 font-body text-sm text-dark placeholder:text-muted focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                placeholder="jane@company.com"
               />
-            </div>
-          </div>
-
-          {error && (
-            <p className="mt-4 font-body text-sm text-error">{error}</p>
+              {state === 'error' && (
+                <p className="rv-error" role="alert">
+                  <Icon name="warning" size={16} />
+                  The request did not send. Try again in a minute.
+                </p>
+              )}
+              <button
+                type="submit"
+                className="rv-btn rv-btn--l ws-form__submit"
+                aria-busy={state === 'sending' || undefined}
+              >
+                {state === 'sending' ? 'Sending' : 'Request access'}
+              </button>
+              <p className="ws-small">
+                We use your details to set up your workspace. See the{' '}
+                <Link href="/legal/privacy-policy">privacy policy</Link>.
+              </p>
+            </form>
           )}
-
-          <input type="text" name="website" style={{ display: 'none' }} tabIndex={-1} autoComplete="off" />
-
-          <button
-            type="button"
-            disabled={isSubmitting}
-            onClick={handleSubmit}
-            className="mt-6 w-full rounded-lg bg-primary px-6 py-3.5 font-body text-sm font-semibold text-white transition-colors hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isSubmitting ? 'Joining...' : 'Join the Beta — It\'s Free'}
-          </button>
-
-          <p className="mt-4 text-center font-body text-xs text-muted">
-            No credit card required · No account creation · We&apos;ll invite you when ready
-          </p>
-        </div>
-
-        <div className="mt-6 text-center">
-          <p className="font-body text-xs text-muted">
-            Trusted by 200+ sales teams in early access
-          </p>
         </div>
       </div>
-    </main>
+    </div>
+  )
+}
+
+function Field({
+  name,
+  label,
+  type = 'text',
+  autoComplete,
+  error,
+  required,
+}: {
+  name: string
+  label: string
+  type?: string
+  autoComplete?: string
+  error?: string
+  required?: boolean
+}) {
+  const id = `gs-${name}`
+  return (
+    <div className="rv-field">
+      <label className="rv-label" htmlFor={id}>
+        {label}
+        {required ? (
+          <span className="rv-required" aria-hidden="true">
+            *
+          </span>
+        ) : (
+          <span className="rv-optional">Optional</span>
+        )}
+      </label>
+      <input
+        className="rv-input rv-input--l"
+        id={id}
+        name={name}
+        type={type}
+        autoComplete={autoComplete}
+        required={required}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-err` : undefined}
+      />
+      {error && (
+        <p className="rv-error" id={`${id}-err`}>
+          <Icon name="warning" size={16} />
+          {error}
+        </p>
+      )}
+    </div>
   )
 }

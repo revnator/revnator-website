@@ -30,7 +30,7 @@ export function CapabilityPage({ capability: c, modules, others }: Props) {
   const outcomes = c.outcomes ?? []
 
   return (
-    <main>
+    <>
       <Crumbs items={[{ label: 'Platform', href: '/platform' }, { label: c.name }]} />
       <PageHero eyebrow={c.status === 'beta' ? 'Capability · Beta' : 'Capability'} title={c.name} lead={c.lead}>
         <HeroActions />
@@ -142,6 +142,6 @@ export function CapabilityPage({ capability: c, modules, others }: Props) {
       )}
 
       <Closing />
-    </main>
+    </>
   )
 }

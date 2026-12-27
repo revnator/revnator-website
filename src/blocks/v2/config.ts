@@ -507,10 +507,20 @@ export const CollectionListBlock = block({
             { label: 'Documentation sections', value: 'docs' },
             { label: 'Use cases', value: 'useCases' },
             { label: 'News', value: 'news' },
+            { label: 'Legal documents', value: 'legal' },
           ],
         },
         { name: 'limit', type: 'number', defaultValue: 3, min: 1, max: 24, admin: { width: '50%' } },
       ],
+    },
+    {
+      name: 'emptyText',
+      label: 'Text when the list is empty',
+      type: 'textarea',
+      admin: {
+        rows: 2,
+        description: 'Shown under the heading when there is nothing to list. Leave blank to hide the whole section.',
+      },
     },
     {
       name: 'extraCards',

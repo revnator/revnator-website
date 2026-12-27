@@ -1011,6 +1011,73 @@ function pages(
         },
       ],
     },
+    {
+      slug: 'legal',
+      title: 'Legal',
+      description: 'How Revnator operates, protects your data and respects your privacy.',
+      layout: [
+        {
+          blockType: 'collectionList',
+          head: head({
+            eyebrow: 'Legal',
+            title: 'Legal documents',
+            lead: 'How Revnator operates, protects your data and respects your privacy.',
+          }),
+          source: 'legal',
+          limit: 24,
+          settings: set(),
+        },
+      ],
+    },
+    {
+      slug: 'news',
+      title: 'Newsroom',
+      description: 'Announcements, press contacts and brand assets from Revnator.',
+      layout: [
+        {
+          blockType: 'pageHero',
+          variant: 'section',
+          eyebrow: 'Newsroom',
+          title: 'News and announcements',
+          lead: 'Product launches, company milestones and press resources from the Revnator team.',
+          actions: [],
+          showArt: true,
+          settings: set(),
+        },
+        {
+          blockType: 'collectionList',
+          head: head({ eyebrow: 'Latest', title: 'Announcements', layout: 'split' }),
+          source: 'news',
+          limit: 12,
+          emptyText:
+            'Announcements will appear here as they are published. For what is new in the product, read the blog.',
+          settings: set(),
+        },
+        {
+          blockType: 'cards',
+          head: head({
+            eyebrow: 'For journalists',
+            title: 'Press contact and brand assets',
+            lead: `Media enquiries go to ${EMAIL.press}. We usually reply within 12 hours.`,
+            link: { label: `Email ${EMAIL.press}`, href: `mailto:${EMAIL.press}` },
+          }),
+          style: 'icon',
+          columns: '4',
+          items: [
+            ['Logo, full colour', '/brand/revnator-logo-dual.svg'],
+            ['Logo, reversed', '/brand/revnator-logo-reversed.svg'],
+            ['Symbol, full colour', '/brand/revnator-symbol-dual.svg'],
+            ['Symbol, reversed', '/brand/revnator-symbol-reversed.svg'],
+          ].map(([title, href]) => ({
+            icon: 'file-text',
+            title,
+            text: 'SVG',
+            link: { label: 'Download', href },
+          })),
+          settings: set('sunken'),
+        },
+      ],
+    },
   ]
 }
 
@@ -1029,9 +1096,93 @@ async function seedPages(payload: Payload, capIds: Map<string, number>, moduleId
   console.log(`pages: ${all.length}`)
 }
 
+// ── Documentation ───────────────────────────────────────────────────────
+
+/** Summary and icon for each docs section, from v2's docs.json. */
+const DOC_SECTIONS: Record<string, [IconName, string]> = {
+  'getting-started': ['accelerate', 'Set up a workspace, connect email and send a first sequence.'],
+  workspace: ['workspace', 'The daily dashboard, briefing and suggestions queue.'],
+  contacts: ['contacts', 'Import, organise and qualify the people you sell to.'],
+  accounts: ['accounts', 'Company records, roll-ups and account health.'],
+  enrichment: ['database', 'Fill in missing data with your own provider keys.'],
+  email: ['sequences', 'Inbox, sequences, personalisation and reply tracking.'],
+  pipeline: ['pipeline', 'Deals, stages and forecasting.'],
+  calendar: ['calendar-check', 'Events, sync and public booking pages.'],
+  tasks: ['tasks', 'Tasks, priorities and mission templates.'],
+  'social-media': ['social', 'Compose, schedule and measure social posts.'],
+  forms: ['forms', 'Build lead capture forms and embed them.'],
+  reports: ['reports', 'Built-in reports and custom reports.'],
+  'ai-features': ['ai', 'Where AI runs, credits and your own providers.'],
+  integrations: ['plug', 'Connect inboxes, calendars and other tools.'],
+  settings: ['shield-check', 'Profile, workspace, team permissions and billing.'],
+  api: ['api', 'Authentication, endpoints, rate limits and webhooks.'],
+  'mcp-server': ['agent', 'Let AI assistants work with your Revnator data.'],
+}
+
+/** v2's "Start here" cards on the docs home: [section, page, summary]. */
+const DOC_START: [string, string, string][] = [
+  ['getting-started', 'quick-start', 'Set up a workspace and send your first sequence in five minutes.'],
+  ['contacts', 'importing-contacts', 'Bring your existing contacts in from a spreadsheet.'],
+  ['api', 'authentication', 'Authenticate, call endpoints and handle rate limits.'],
+]
+
+async function seedDocs(payload: Payload) {
+  const sections = await payload.find({ collection: 'doc-sections', limit: 200, depth: 0, pagination: false })
+  let n = 0
+  for (const s of sections.docs) {
+    const v = DOC_SECTIONS[s.slug]
+    if (!v) continue
+    await payload.update({
+      collection: 'doc-sections',
+      id: s.id,
+      data: { glyph: v[0], summary: v[1] },
+      context: ctx,
+      depth: 0,
+    })
+    n++
+  }
+  let started = 0
+  for (const [section, page, summary] of DOC_START) {
+    const sec = sections.docs.find((s) => s.slug === section)
+    if (!sec) continue
+    const found = await payload.find({
+      collection: 'doc-pages',
+      where: { and: [{ slug: { equals: page } }, { section: { equals: sec.id } }] },
+      limit: 1,
+      depth: 0,
+    })
+    if (!found.docs[0]) continue
+    await payload.update({
+      collection: 'doc-pages',
+      id: found.docs[0].id,
+      data: { startHere: true, summary },
+      context: ctx,
+      depth: 0,
+    })
+    started++
+  }
+  console.log(`doc sections: ${n}, start-here pages: ${started}`)
+
+  // Legal hub order, as on v2.
+  const LEGAL_ORDER = ['privacy-policy', 'terms-of-service', 'cookie-policy', 'security', 'acceptable-use', 'dpa']
+  const legal = await payload.find({ collection: 'legal-documents', limit: 100, depth: 0, pagination: false })
+  for (const d of legal.docs) {
+    const i = LEGAL_ORDER.indexOf(d.slug)
+    await payload.update({
+      collection: 'legal-documents',
+      id: d.id,
+      data: { order: i === -1 ? 99 : i + 1 },
+      context: ctx,
+      depth: 0,
+    })
+  }
+  console.log(`legal documents ordered: ${legal.docs.length}`)
+}
+
 const payload = await getPayload({ config })
 const { capIds, moduleIds } = await seedCollections(payload)
 await seedGlobals(payload)
 await seedPages(payload, capIds, moduleIds)
+await seedDocs(payload)
 console.log('seed:v2 done')
 process.exit(0)

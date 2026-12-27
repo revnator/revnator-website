@@ -17,6 +17,9 @@ import { Icon } from '@/components/site/Icon'
 import { Plans } from '@/components/site/pricing/Plans'
 import { CapabilityTiles, ModuleTiles } from '@/components/site/sections'
 import { getCapabilities, getSolutions } from '@/lib/v2/data'
+import { sectionIcon } from '@/lib/v2/docs'
+import { getLegalDocs, legalIcon } from '@/lib/v2/legal'
+import { formatDate } from '@/components/site/blog/PostCard'
 import {
   getDocTopics,
   getLatestBlogPosts,
@@ -26,7 +29,7 @@ import {
   getUseCases,
 } from '@/lib/v2/pages'
 
-import { type BlockContext, Head, icon, labelId, Section, SmartLink, Title } from './shared'
+import { type BlockContext, hasHead, Head, icon, labelId, Section, SmartLink, Split, Title } from './shared'
 
 type P<T> = { block: T; ctx: BlockContext }
 
@@ -106,6 +109,7 @@ type Item = {
   label: string
   title: string
   text?: string | null
+  note?: string
   more?: string
 }
 
@@ -165,6 +169,17 @@ async function listItems(source: CollectionListBlock['source'], limit: number): 
         title: n.title,
         text: n.excerpt,
       }))
+    case 'legal':
+      return (await getLegalDocs()).slice(0, limit).map((d) => ({
+        key: d.slug,
+        href: `/legal/${d.slug}`,
+        icon: legalIcon(d),
+        label: '',
+        title: d.title,
+        text: d.description,
+        note: d.lastUpdated ? `Last updated ${formatDate(d.lastUpdated)}` : undefined,
+        more: 'Read',
+      }))
     default:
       return []
   }
@@ -183,7 +198,7 @@ export async function CollectionListSection({ block: b, ctx }: P<CollectionListB
           {topics.map((t) => (
             <li key={t.section.slug}>
               <SmartLink href={t.href}>
-                <Icon name={safeIcon(t.section.icon, 'book-open')} size={20} />
+                <Icon name={sectionIcon(t.section)} size={20} />
                 <span>{t.section.title}</span>
                 <span className="ws-topiclinks__n">
                   {t.count} {t.count === 1 ? 'guide' : 'guides'}
@@ -207,7 +222,18 @@ export async function CollectionListSection({ block: b, ctx }: P<CollectionListB
     more: c.linkLabel || 'Read more',
   }))
   const all = [...items, ...extras]
-  if (!all.length) return null
+  if (!all.length) {
+    if (!b.emptyText || !hasHead(b.head)) return null
+    return (
+      <Section settings={b.settings} labelledBy={labelId(b.head, ctx)}>
+        <Split head={b.head} ctx={ctx}>
+          <p className="ws-lead">{b.emptyText}</p>
+        </Split>
+      </Section>
+    )
+  }
+  // When the list opens the page its heading is the h1, so cards are h2.
+  const H = ctx.first ? 'h2' : 'h3'
   return (
     <Section settings={b.settings} labelledBy={labelId(b.head, ctx)}>
       <Head head={b.head} ctx={ctx} />
@@ -219,8 +245,9 @@ export async function CollectionListSection({ block: b, ctx }: P<CollectionListB
                 <Icon name={it.icon} size={24} />
               </span>
               {it.label && <span className="ws-team__role">{it.label}</span>}
-              <h3 className="ws-h3">{it.title}</h3>
+              <H className={ctx.first ? 'ws-h4' : 'ws-h3'}>{it.title}</H>
               {it.text && <p className="ws-small">{it.text}</p>}
+              {it.note && <p className="ws-small ws-muted">{it.note}</p>}
               <span className="ws-more">
                 {it.more ?? 'Read more'} <Icon name="arrow-right" size={16} />
               </span>

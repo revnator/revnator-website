@@ -17,7 +17,7 @@ export function UseCasePage({ useCase: u }: { useCase: UseCase }) {
   )
 
   return (
-    <main>
+    <>
       <Crumbs
         items={[
           { label: 'Solutions', href: '/solutions' },
@@ -84,6 +84,6 @@ export function UseCasePage({ useCase: u }: { useCase: UseCase }) {
       )}
 
       <Closing title={u.closingTitle || undefined} />
-    </main>
+    </>
   )
 }

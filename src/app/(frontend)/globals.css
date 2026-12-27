@@ -267,7 +267,7 @@
   --font-dm-mono: var(--rv-font-mono);
 }
 
-/* The layout's content wrapper (a div until every page drops its own <main>). */
+/* The layout's <main> content wrapper. */
 .ws-main {
   flex: 1;
 }

@@ -14,7 +14,7 @@ export function ResourcePage({ resource: r, more }: { resource: Resource; more: 
   const t = RESOURCE_TYPES[r.type]
   const gated = isGated(r)
   return (
-    <main>
+    <>
       <article>
         <header className="ws-article__head">
           <div className="ws-wrap">
@@ -54,7 +54,7 @@ export function ResourcePage({ resource: r, more }: { resource: Resource; more: 
         </section>
       )}
       {!gated && <Closing title="Run your revenue process on one platform" />}
-    </main>
+    </>
   )
 }
 

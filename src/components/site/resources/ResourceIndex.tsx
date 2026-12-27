@@ -75,7 +75,7 @@ export function ResourceIndex({ resources, type, heading, lead, posts = [] }: Pr
   const t = type ? RESOURCE_TYPES[type] : null
 
   return (
-    <main>
+    <>
       <section className="ws-section ws-blog ws-resources">
         <div className="ws-wrap">
           <div className="ws-head">
@@ -155,6 +155,6 @@ export function ResourceIndex({ resources, type, heading, lead, posts = [] }: Pr
           </div>
         </section>
       )}
-    </main>
+    </>
   )
 }

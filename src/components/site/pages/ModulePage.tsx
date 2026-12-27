@@ -31,7 +31,7 @@ export function ModulePage({ module: m, siblings, otherCapabilities, guides }: P
   const eyebrow = cap ? `${cap.name}${cap.status === 'beta' ? ' · Beta' : ''}` : 'Module'
 
   return (
-    <main>
+    <>
       <Crumbs items={crumbs} />
       <PageHero eyebrow={eyebrow} title={m.pageTitle || m.heroHeading || m.name} lead={m.lead || m.heroDescription}>
         <HeroActions />
@@ -136,6 +136,6 @@ export function ModulePage({ module: m, siblings, otherCapabilities, guides }: P
       )}
 
       <Closing />
-    </main>
+    </>
   )
 }

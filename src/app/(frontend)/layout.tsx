@@ -88,11 +88,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             Skip to content
           </a>
           <SiteHeader nav={nav} actions={actions} />
-          {/* A div, not <main>: pages not yet rebuilt render their own <main>.
-              Switch to <main> once every page uses the v2 design. */}
-          <div id="main" tabIndex={-1} className="ws-main">
+          {/* The page's main landmark. Pages render sections, not their own <main>. */}
+          <main id="main" tabIndex={-1} className="ws-main">
             {children}
-          </div>
+          </main>
           <SiteFooter columns={footer} brand={brand} actions={actions} />
           <ArtObserver />
         </Providers>

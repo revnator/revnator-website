@@ -15,28 +15,25 @@ export default function Error({
   }, [error])
 
   return (
-    <main className="flex min-h-[60vh] items-center justify-center px-6">
-      <div className="max-w-md text-center">
-        <p className="font-heading text-6xl font-extrabold text-error">500</p>
-        <h1 className="mt-4 font-heading text-2xl font-bold text-dark">Something went wrong</h1>
-        <p className="mt-4 font-body text-base leading-relaxed text-muted">
-          We hit an unexpected error. Please try again or contact support if the problem persists.
-        </p>
-        <div className="mt-8 flex items-center justify-center gap-4">
-          <button
-            onClick={reset}
-            className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-3 font-body text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
-          >
-            Try again
-          </button>
-          <Link
-            href="/"
-            className="inline-flex items-center justify-center rounded-lg border-[1.5px] border-primary px-6 py-3 font-body text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-white"
-          >
-            Go home
-          </Link>
+    <div className="ws-section">
+      <div className="ws-wrap">
+        <div className="ws-head">
+          <p className="ws-eyebrow">Error</p>
+          <h1 className="ws-h1">Something went wrong</h1>
+          <p className="ws-lead">
+            The page hit an unexpected error. Try again, or email{' '}
+            <a href="mailto:support@revnator.com">support@revnator.com</a> if it keeps happening.
+          </p>
+          <div className="ws-actions">
+            <button type="button" onClick={reset} className="rv-btn rv-btn--l ws-cta ws-cta--primary">
+              Try again
+            </button>
+            <Link href="/" className="rv-btn rv-btn--l ws-cta ws-cta--secondary">
+              Go to the home page
+            </Link>
+          </div>
         </div>
       </div>
-    </main>
+    </div>
   )
 }

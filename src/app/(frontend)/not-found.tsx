@@ -1,30 +1,30 @@
 import Link from 'next/link'
 
-export default function NotFound(): React.ReactElement {
+import { Cta } from '@/components/site/Cta'
+import { Steps } from '@/components/site/Steps'
+
+export default function NotFound() {
   return (
-    <main className="flex min-h-[60vh] items-center justify-center px-6">
-      <div className="max-w-md text-center">
-        <p className="font-heading text-6xl font-extrabold text-primary">404</p>
-        <h1 className="mt-4 font-heading text-2xl font-bold text-dark">Page not found</h1>
-        <p className="mt-4 font-body text-base leading-relaxed text-muted">
-          The page you&apos;re looking for doesn&apos;t exist or has been moved. Let&apos;s get you
-          back on track.
-        </p>
-        <div className="mt-8 flex items-center justify-center gap-4">
-          <Link
-            href="/"
-            className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-3 font-body text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
-          >
-            Go home
-          </Link>
-          <Link
-            href="/support"
-            className="inline-flex items-center justify-center rounded-lg border-[1.5px] border-primary px-6 py-3 font-body text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-white"
-          >
-            Get help
-          </Link>
+    <div className="ws-notfound ws-field ws-field--section">
+      <div className="ws-wrap ws-notfound__inner">
+        <p className="ws-eyebrow ws-eyebrow--on-dark">404</p>
+        <h1 className="ws-h1">This page has moved or never existed</h1>
+        <p className="ws-lead">The site was rebuilt in December 2026, so some old addresses have changed.</p>
+        <div className="ws-actions">
+          <Cta href="/" kind="light">
+            Go to the home page
+          </Cta>
+          <Cta href="/blog" kind="outline-light">
+            Browse the blog
+          </Cta>
         </div>
+        <p className="ws-body">
+          Looking for a module? Start at <Link href="/platform">the platform overview</Link>.
+        </p>
       </div>
-    </main>
+      <div className="ws-pagehero__art">
+        <Steps />
+      </div>
+    </div>
   )
 }

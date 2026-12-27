@@ -1556,7 +1556,86 @@ export interface DocSection {
   order?: number | null;
   isPublished?: boolean | null;
   /**
-   * Optional icon shown in the sidebar next to the section title
+   * One sentence shown under the section title on the documentation home.
+   */
+  summary?: string | null;
+  /**
+   * Shown on the documentation home.
+   */
+  glyph?:
+    | (
+        | 'accelerate'
+        | 'accounts'
+        | 'agent'
+        | 'ai'
+        | 'ai-insight'
+        | 'api'
+        | 'arrow-right'
+        | 'arrow-up-right'
+        | 'automation'
+        | 'book-open'
+        | 'calendar'
+        | 'calendar-check'
+        | 'chart-columns'
+        | 'chart-funnel'
+        | 'chart-line'
+        | 'check'
+        | 'chevron-down'
+        | 'chevron-right'
+        | 'clock'
+        | 'close'
+        | 'component'
+        | 'contacts'
+        | 'database'
+        | 'deal'
+        | 'external'
+        | 'file-text'
+        | 'forecast'
+        | 'forms'
+        | 'globe'
+        | 'grid'
+        | 'kpi'
+        | 'layers'
+        | 'lead-score'
+        | 'leaderboard'
+        | 'lock'
+        | 'mail'
+        | 'map-pin'
+        | 'megaphone'
+        | 'menu'
+        | 'message'
+        | 'messages'
+        | 'minus'
+        | 'office'
+        | 'pause'
+        | 'phone'
+        | 'pipeline'
+        | 'play'
+        | 'plug'
+        | 'price-quote'
+        | 'puzzle'
+        | 'refresh'
+        | 'reports'
+        | 'rotate-ccw'
+        | 'search'
+        | 'sequences'
+        | 'shield-check'
+        | 'social'
+        | 'support'
+        | 'sync'
+        | 'target'
+        | 'tasks'
+        | 'team'
+        | 'trend-up'
+        | 'user'
+        | 'warning'
+        | 'webhook'
+        | 'workflow'
+        | 'workspace'
+      )
+    | null;
+  /**
+   * Used by the old docs layout only. The site uses "Icon" above.
    */
   icon?:
     | (
@@ -2691,8 +2770,12 @@ export interface CollectionListBlock {
       href?: string | null;
     };
   };
-  source: 'resources' | 'blog' | 'docs' | 'useCases' | 'news';
+  source: 'resources' | 'blog' | 'docs' | 'useCases' | 'news' | 'legal';
   limit?: number | null;
+  /**
+   * Shown under the heading when there is nothing to list. Leave blank to hide the whole section.
+   */
+  emptyText?: string | null;
   /**
    * Hand-made cards added after the list, such as a link to the agencies page. Not used for documentation sections.
    */
@@ -3980,6 +4063,10 @@ export interface LegalDocument {
     description?: string | null;
   };
   /**
+   * Order on the legal hub and in the sidebar. Lower numbers appear first.
+   */
+  order?: number | null;
+  /**
    * URL slug. Auto-generated from title.
    */
   slug: string;
@@ -4356,6 +4443,14 @@ export interface DocPage {
    * Link shown as 'Next' at the bottom of the page
    */
   nextPage?: (number | null) | DocPage;
+  /**
+   * Up to three pages are shown, in section then page order.
+   */
+  startHere?: boolean | null;
+  /**
+   * One sentence shown on the "Start here" card.
+   */
+  summary?: string | null;
   meta?: {
     title?: string | null;
     /**
@@ -5444,6 +5539,7 @@ export interface CollectionListBlockSelect<T extends boolean = true> {
       };
   source?: T;
   limit?: T;
+  emptyText?: T;
   extraCards?:
     | T
     | {
@@ -6407,6 +6503,7 @@ export interface LegalDocumentsSelect<T extends boolean = true> {
         image?: T;
         description?: T;
       };
+  order?: T;
   slug?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -6648,6 +6745,8 @@ export interface DocSectionsSelect<T extends boolean = true> {
   slug?: T;
   order?: T;
   isPublished?: T;
+  summary?: T;
+  glyph?: T;
   icon?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -6666,6 +6765,8 @@ export interface DocPagesSelect<T extends boolean = true> {
   body?: T;
   previousPage?: T;
   nextPage?: T;
+  startHere?: T;
+  summary?: T;
   meta?:
     | T
     | {
