@@ -30,7 +30,7 @@
 .ws-layer--ai, .ws-layer--auto { background: var(--rv-bg-surface); }
 
 .ws-arch { display: grid; grid-template-columns: minmax(0, 2fr) 40px minmax(0, 7fr) 40px minmax(0, 2fr); align-items: center; gap: var(--rv-space-200); }
-.ws-arch__label { font: var(--rv-type-label-s); letter-spacing: 0.08em; text-transform: uppercase; color: var(--rv-text-secondary); margin-bottom: var(--rv-space-300); }
+.ws-arch__label { font: var(--rv-type-label-m); color: var(--rv-text-secondary); margin-bottom: var(--rv-space-300); }
 .ws-arch__col ul { list-style: none; display: grid; gap: var(--rv-space-200); }
 .ws-arch__chip { display: flex; align-items: center; gap: var(--rv-space-200); min-height: 40px; padding: 0 var(--rv-space-300); background: var(--rv-bg-surface); border: 1px solid var(--rv-border-default); font: var(--rv-type-label-m); }
 .ws-arch__chip .rv-icon { color: var(--rv-text-brand); }
@@ -129,7 +129,7 @@
 .ws-article__body { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--rv-space-1600); padding-block: var(--rv-space-1200) var(--rv-space-2000); }
 .ws-article__body > div { min-width: 0; }
 .ws-article__body > div:only-child { grid-column: 2; }
-.ws-toc { position: sticky; top: calc(64px + var(--rv-space-600)); align-self: start; max-height: calc(100vh - 120px); overflow-y: auto; }
+.ws-toc { position: sticky; top: calc(var(--ws-header-h) + var(--rv-space-600)); align-self: start; max-height: calc(100vh - 120px); overflow-y: auto; }
 .ws-toc .ws-eyebrow { margin-bottom: var(--rv-space-300); }
 .ws-toc ol { list-style: none; display: grid; gap: var(--rv-space-050); border-inline-start: 1px solid var(--rv-border-default); }
 .ws-toc a { display: block; padding: var(--rv-space-100) var(--rv-space-300); font: var(--rv-type-body-s); color: var(--rv-text-secondary); text-decoration: none; }
@@ -220,7 +220,7 @@
 .ws-resdetail { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: var(--rv-space-1600); align-items: start; padding-block: var(--rv-space-1200) var(--rv-space-2000); }
 .ws-resdetail__main { display: grid; gap: var(--rv-space-1000); min-width: 0; }
 .ws-resdetail__main > section { display: grid; gap: var(--rv-space-400); }
-.ws-resdetail__form { position: sticky; top: calc(64px + var(--rv-space-600)); padding: var(--rv-space-800); background: var(--rv-bg-surface); border: 1px solid var(--rv-border-default); }
+.ws-resdetail__form { position: sticky; top: calc(var(--ws-header-h) + var(--rv-space-600)); padding: var(--rv-space-800); background: var(--rv-bg-surface); border: 1px solid var(--rv-border-default); }
 .ws-resdetail__form .ws-form { gap: var(--rv-space-400); }
 .ws-form__submit { width: 100%; }
 @media (max-width: 63.99rem) {
@@ -356,10 +356,10 @@
 .ws-docs__head { display: grid; gap: var(--rv-space-400); }
 .ws-docs__date { color: var(--rv-text-secondary); }
 .ws-docs__help { padding-top: var(--rv-space-600); border-top: 1px solid var(--rv-border-default); color: var(--rv-text-secondary); }
-.ws-docs__toc { top: calc(64px + var(--rv-space-1000)); }
+.ws-docs__toc { top: calc(var(--ws-header-h) + var(--rv-space-1000)); }
 .ws-docs .ws-crumbs ol { margin: 0; }
 
-.ws-docnav { position: sticky; top: calc(64px + var(--rv-space-600)); align-self: start; max-height: calc(100vh - 96px); overflow-y: auto; overscroll-behavior: contain; }
+.ws-docnav { position: sticky; top: calc(var(--ws-header-h) + var(--rv-space-600)); align-self: start; max-height: calc(100vh - 96px); overflow-y: auto; overscroll-behavior: contain; }
 .ws-docnav__fold { display: none; }
 .ws-docnav__sections, .ws-docnav__sections ul { list-style: none; display: grid; }
 .ws-docnav__sections { gap: var(--rv-space-500); padding-bottom: var(--rv-space-600); }
@@ -414,4 +414,9 @@
   .ws-doctopics > li, .ws-doctopics > li:nth-child(even) { padding-inline: 0; border-inline-start: 0; }
   .ws-pager { grid-template-columns: minmax(0, 1fr); }
   .ws-pager__link--next { grid-column: auto; }
+}
+
+/* Touch targets: 44px on touch screens. */
+@media (pointer: coarse) {
+  .ws-docnav__link, .ws-legal__nav a { min-height: 44px; }
 }

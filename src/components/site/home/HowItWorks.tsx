@@ -43,7 +43,8 @@ export function HowItWorks({ steps }: { steps: HowStep[] }) {
 
   useEffect(() => {
     const el = root.current;
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     const cols = [...el.querySelectorAll<HTMLElement>('.ws-how__col')];
     const light = (p: number) => {
       el.style.setProperty('--p', p.toFixed(3));
@@ -59,6 +60,19 @@ export function HowItWorks({ steps }: { steps: HowStep[] }) {
     let cleanup = () => {};
     const setup = () => {
       cleanup();
+      cleanup = () => {};
+      if (reduce.matches) {
+        // Reduced motion (also when switched on mid-visit): the static, complete state.
+        el.removeAttribute('data-anim');
+        el.removeAttribute('data-pin');
+        el.style.removeProperty('--p');
+        cols.forEach((c) => {
+          c.setAttribute('data-on', '');
+          c.removeAttribute('data-now');
+          c.classList.remove('ws-current');
+        });
+        return;
+      }
       el.setAttribute('data-anim', '');
       if (mq.matches) {
         // Pinned: progress follows the scroll position through the track.
@@ -109,8 +123,10 @@ export function HowItWorks({ steps }: { steps: HowStep[] }) {
     };
     setup();
     mq.addEventListener('change', setup);
+    reduce.addEventListener('change', setup);
     return () => {
       mq.removeEventListener('change', setup);
+      reduce.removeEventListener('change', setup);
       cleanup();
     };
   }, []);

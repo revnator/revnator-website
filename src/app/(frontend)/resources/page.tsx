@@ -4,6 +4,7 @@ import type { ResourcesPage as ResourcesPageGlobal } from '@/payload-types'
 import { ResourceIndex } from '@/components/site/resources/ResourceIndex'
 import { Unavailable } from '@/components/site/pages/BlockPage'
 import { getOgImageUrl } from '@/lib/getOgImageUrl'
+import { pageMetadata } from '@/lib/v2/seo'
 import { getLatestBlogPosts, getResources } from '@/lib/v2/pages'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { rethrowRenderError } from '@/utilities/rethrowRenderError'
@@ -21,14 +22,14 @@ export async function generateMetadata(): Promise<Metadata> {
   try {
     const page = await getHubCopy()
     const og = getOgImageUrl(page.meta?.image)
-    return {
+    return pageMetadata({
       title: page.meta?.title || 'Resources',
       description: page.meta?.description || LEAD,
-      alternates: { canonical: '/resources' },
-      openGraph: { images: og ? [{ url: og }] : undefined },
-    }
+      path: '/resources',
+      image: og,
+    })
   } catch {
-    return { title: 'Resources', description: LEAD }
+    return pageMetadata({ title: 'Resources', description: LEAD, path: '/resources' })
   }
 }
 

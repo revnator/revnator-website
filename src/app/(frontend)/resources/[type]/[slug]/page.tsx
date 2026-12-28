@@ -5,6 +5,7 @@ import type { Resource } from '@/payload-types'
 import { ResourcePage } from '@/components/site/pages/ResourcePage'
 import { Unavailable } from '@/components/site/pages/BlockPage'
 import { getOgImageUrl } from '@/lib/getOgImageUrl'
+import { NOT_FOUND_METADATA, pageMetadata } from '@/lib/v2/seo'
 import { getResources } from '@/lib/v2/pages'
 import { getResourceBySlug, isResourceType, moreLike, resourceHref } from '@/lib/v2/resources'
 import { rethrowRenderError } from '@/utilities/rethrowRenderError'
@@ -22,18 +23,13 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   try {
     const { type, slug } = await params
-    if (!isResourceType(type)) return {}
+    if (!isResourceType(type)) return NOT_FOUND_METADATA
     const r = await getResourceBySlug(type, slug)
-    if (!r) return {}
+    if (!r) return NOT_FOUND_METADATA
     const title = r.meta?.title || r.title
     const description = r.meta?.description || r.summary
     const og = getOgImageUrl(r.meta?.image) || getOgImageUrl(r.cover)
-    return {
-      title,
-      description,
-      alternates: { canonical: resourceHref(r) },
-      openGraph: { title, description, images: og ? [{ url: og }] : undefined },
-    }
+    return pageMetadata({ title, description, path: resourceHref(r), image: og })
   } catch {
     return {}
   }

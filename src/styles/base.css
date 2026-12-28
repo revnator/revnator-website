@@ -1,7 +1,17 @@
+/* The site loads Instrument Sans through next/font (layout.tsx). Its family
+   and metric-matched fallback come first; the token stack follows. */
+:root {
+  --rv-font-display: var(--font-instrument), 'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  --rv-font-text: var(--font-instrument), 'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
 /* Revnator website: base layout. Classes are prefixed ws- (website); rv-
    classes come from the Accelerator component library unchanged.
    Grid, from the master deck scaled to the web: 12 columns, 24px gutters,
    48px margins (24px on small screens), content up to 1280px. */
+
+/* The sticky header's height; sticky elements and the drawer sit below it. */
+:root { --ws-header-h: 64px; }
 
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -41,11 +51,7 @@ ul, ol { margin: 0; padding: 0; }
 .ws-lead { font: var(--rv-type-body-l); color: var(--rv-text-secondary); max-width: 38em; text-wrap: pretty; }
 .ws-body { font: var(--rv-type-body-m); color: var(--rv-text-secondary); text-wrap: pretty; }
 .ws-small { font: var(--rv-type-body-s); color: var(--rv-text-secondary); }
-@media (max-width: 37.49rem) {
-  .ws-display { font: 500 2.5rem/2.875rem var(--rv-font-display); letter-spacing: -0.015em; }
-  .ws-h1 { font: 500 2.125rem/2.5rem var(--rv-font-display); letter-spacing: -0.01em; }
-  .ws-h2 { font: 500 1.75rem/2.25rem var(--rv-font-display); }
-}
+/* Below 600px the type tokens step down themselves (tokens.css), so the headings need no override. */
 
 /* ---------- Sections ---------- */
 .ws-section { padding-block: var(--rv-space-section-l); }

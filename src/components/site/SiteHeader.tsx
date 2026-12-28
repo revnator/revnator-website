@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { type CSSProperties, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, type FocusEvent, useEffect, useRef, useState } from 'react'
 
 import { Cta } from './Cta'
 import { Icon } from './Icon'
@@ -51,9 +51,46 @@ export function SiteHeader({ nav, actions }: Props) {
     }
   }, [open, drawer])
 
+  // The open drawer covers the page, so everything outside the header goes inert
+  // (out of the tab order and the accessibility tree) and focus moves into it.
   useEffect(() => {
     document.documentElement.toggleAttribute('data-drawer-open', drawer)
+    if (!drawer) return
+    const header = bar.current
+    const outside = Array.from(document.body.children).filter(
+      (el): el is HTMLElement => el instanceof HTMLElement && !el.contains(header) && !el.inert,
+    )
+    // The header may sit inside a wrapper: make its siblings inert too.
+    let node: HTMLElement | null = header
+    while (node && node.parentElement && node.parentElement !== document.body) {
+      for (const sib of Array.from(node.parentElement.children)) {
+        if (sib !== node && sib instanceof HTMLElement && !sib.inert) outside.push(sib)
+      }
+      node = node.parentElement
+    }
+    outside.forEach((el) => (el.inert = true))
+    header?.querySelector<HTMLElement>('#drawer a, #drawer summary')?.focus()
+    return () => outside.forEach((el) => (el.inert = false))
   }, [drawer])
+
+  // The drawer only exists below 64rem: close it when the viewport grows past that,
+  // or the scroll lock and inert page would stay behind.
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 64rem)')
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setDrawer(false)
+    }
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  // A mega menu closes when keyboard focus leaves its item.
+  const onMenuBlur = (e: FocusEvent<HTMLLIElement>) => {
+    const next = e.relatedTarget
+    if (next instanceof Node && e.currentTarget.contains(next)) return
+    if (next === null) return // focus went to the page body, e.g. a click on empty space
+    setOpen(null)
+  }
 
   // The one current mark in the bar: the section you are in.
   const currentIndex = nav.findIndex((item) =>
@@ -85,7 +122,11 @@ export function SiteHeader({ nav, actions }: Props) {
         <nav className="ws-nav" aria-label="Main">
           <ul>
             {nav.map((item, i) => (
-              <li key={item.label} className="ws-nav__item">
+              <li
+                key={item.label}
+                className="ws-nav__item"
+                onBlur={'href' in item ? undefined : onMenuBlur}
+              >
                 {'href' in item ? (
                   <Link
                     href={item.href}
@@ -190,7 +231,7 @@ export function SiteHeader({ nav, actions }: Props) {
       </div>
 
       <div className="ws-drawer" id="drawer" hidden={!drawer}>
-        <nav aria-label="Main" className="ws-wrap">
+        <nav aria-label="Menu" className="ws-wrap">
           {nav.map((item) =>
             'href' in item ? (
               <Link

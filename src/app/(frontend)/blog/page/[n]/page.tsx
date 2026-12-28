@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+
+import { pageMetadata } from '@/lib/v2/seo'
 import { notFound } from 'next/navigation'
 
 import { BlogIndex, pageCount } from '@/components/site/blog/BlogIndex'
@@ -20,7 +22,7 @@ const pageNumber = (raw: string) => (/^[1-9]\d*$/.test(raw) ? Number(raw) : NaN)
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { n } = await params
-  return { title: `Blog, page ${n}`, alternates: { canonical: `/blog/page/${n}` } }
+  return pageMetadata({ title: `Blog, page ${n}`, path: `/blog/page/${n}` })
 }
 
 export default async function BlogListPage({ params }: Params) {

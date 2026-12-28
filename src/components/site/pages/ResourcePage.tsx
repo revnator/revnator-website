@@ -180,7 +180,6 @@ function GatedBody({ r }: { r: Resource }) {
             title={r.title}
             heading={t.formTitle}
             submit={t.submit}
-            file={r.downloadUrl}
           />
         </aside>
       )}

@@ -18,7 +18,16 @@ export type Plan = {
 // Plan cards with a monthly / annual switch, ported from v2. The plans come
 // from the Pricing plans block in Payload. Without JavaScript the monthly
 // prices show and the switch does nothing harmful.
-export function Plans({ plans, annualDiscount }: { plans: Plan[]; annualDiscount: number }) {
+export function Plans({
+  plans,
+  annualDiscount,
+  heading: H = 'h3',
+}: {
+  plans: Plan[]
+  annualDiscount: number
+  /** The plan name's heading level, one below the section title. */
+  heading?: 'h2' | 'h3'
+}) {
   const [annual, setAnnual] = useState(false)
   const rate = Math.max(0, Math.min(90, annualDiscount)) / 100
   const price = (m: number) => (annual ? Math.round(m * (1 - rate)) : m)
@@ -51,7 +60,7 @@ export function Plans({ plans, annualDiscount }: { plans: Plan[]; annualDiscount
         {plans.map((p) => (
           <li key={p.name} className={`ws-plan${p.featured ? ' ws-plan--featured' : ''}`}>
             <div className="ws-plan__head">
-              <h2 className="ws-h3">{p.name}</h2>
+              <H className="ws-h3">{p.name}</H>
             </div>
             {p.blurb && <p className="ws-small">{p.blurb}</p>}
             <p className="ws-plan__price" aria-live="polite">

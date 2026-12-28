@@ -9,6 +9,7 @@ import { formatDate } from '@/components/site/blog/PostCard'
 import { Unavailable } from '@/components/site/pages/BlockPage'
 import { Prose } from '@/components/site/Prose'
 import { getOgImageUrl } from '@/lib/getOgImageUrl'
+import { NOT_FOUND_METADATA, pageMetadata } from '@/lib/v2/seo'
 import type { NewsArticle } from '@/payload-types'
 import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 
@@ -39,14 +40,16 @@ type Params = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   try {
     const a = await getArticle((await params).slug)
-    if (!a) return {}
+    if (!a) return NOT_FOUND_METADATA
     const og = getOgImageUrl(a.meta?.image) || getOgImageUrl(a.featuredImage)
-    return {
+    return pageMetadata({
       title: a.meta?.title || a.title,
       description: a.meta?.description || a.excerpt,
-      alternates: { canonical: `/news/${a.slug}` },
-      openGraph: { type: 'article', publishedTime: a.publishedDate, images: og ? [{ url: og }] : undefined },
-    }
+      path: `/news/${a.slug}`,
+      image: og,
+      type: 'article',
+      publishedTime: a.publishedDate,
+    })
   } catch {
     return {}
   }

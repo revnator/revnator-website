@@ -10,6 +10,7 @@ import { Prose, tocOf } from '@/components/site/Prose'
 import { links } from '@/components/site/shell'
 import { getImageUrl } from '@/lib/getImageUrl'
 import { getOgImageUrl } from '@/lib/getOgImageUrl'
+import { NOT_FOUND_METADATA, pageMetadata } from '@/lib/v2/seo'
 import { getBlogPost, getPostList, relatedPosts } from '@/lib/v2/blog'
 import type { BlogPost } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -28,22 +29,18 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   try {
     const { slug } = await params
     const p = await getBlogPost(slug)
-    if (!p) return {}
+    if (!p) return NOT_FOUND_METADATA
     const title = p.meta?.title || p.title
     const description = p.meta?.description || p.excerpt
     const og = getOgImageUrl(p.meta?.image) || getOgImageUrl(p.featuredImage)
-    return {
+    return pageMetadata({
       title,
       description,
-      alternates: { canonical: `/blog/${p.slug}` },
-      openGraph: {
-        type: 'article',
-        title,
-        description,
-        publishedTime: p.publishedDate,
-        images: og ? [{ url: og }] : undefined,
-      },
-    }
+      path: `/blog/${p.slug}`,
+      image: og,
+      type: 'article',
+      publishedTime: p.publishedDate,
+    })
   } catch {
     return {}
   }

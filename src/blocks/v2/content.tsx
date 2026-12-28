@@ -16,6 +16,7 @@ import { HowItWorks, type HowStep } from '@/components/site/home/HowItWorks'
 import { PlatformStory } from '@/components/site/home/PlatformStory'
 import { TwoIntelligences } from '@/components/site/home/TwoIntelligences'
 import { Icon } from '@/components/site/Icon'
+import { JsonLd, faqPageLd } from '@/components/site/JsonLd'
 import { Steps } from '@/components/site/Steps'
 
 import {
@@ -25,6 +26,7 @@ import {
   Head,
   hasHead,
   icon,
+  itemHeading,
   labelId,
   MoreLink,
   Section,
@@ -292,7 +294,7 @@ export function Cards({ block: b, ctx }: P<CardsBlock>) {
 
   const cols = colsClass(b.columns)
   const wide = Number(b.columns) >= 4
-  const H = hasHead(b.head) ? 'h3' : 'h2'
+  const H = itemHeading(b.head, ctx)
 
   if (style === 'icon') {
     return (
@@ -367,7 +369,7 @@ export function Cards({ block: b, ctx }: P<CardsBlock>) {
 
 export function PointRows({ block: b, ctx }: P<PointRowsBlock>) {
   const rows = b.rows ?? []
-  const H = hasHead(b.head) ? 'h3' : 'h2'
+  const H = itemHeading(b.head, ctx)
   return (
     <Section settings={b.settings} labelledBy={labelId(b.head, ctx)}>
       <Head head={b.head} ctx={ctx} />
@@ -413,6 +415,7 @@ export function Faq({ block: b, ctx }: P<FaqBlock>) {
   )
   return (
     <Section settings={b.settings} labelledBy={labelId(b.head, ctx)}>
+      {items.length > 0 && <JsonLd data={faqPageLd(items)} />}
       {b.head?.layout === 'split' ? (
         <Split head={b.head} ctx={ctx}>
           {list}
@@ -535,16 +538,16 @@ export function Flow({ block: b, ctx }: P<FlowBlock>) {
     <Section settings={b.settings} labelledBy={labelId(b.head, ctx)}>
       <Head head={b.head} ctx={ctx} />
       {/* A wire runs through the steps and wipes in once; the text never moves. */}
-      <ol className="ws-flow" data-art="">
-        <span className="ws-flow__wire" aria-hidden="true" />
+      <ol className="ws-process" data-art="">
+        <span className="ws-process__wire" aria-hidden="true" />
         {steps.map((s, i) => {
           const who = WHO[s.who ?? 'automatic']
           return (
-            <li key={s.id ?? s.title} className="ws-flow__step" style={{ ['--i' as string]: i }}>
-              <span className="ws-flow__marker" aria-hidden="true">
+            <li key={s.id ?? s.title} className="ws-process__step" style={{ ['--i' as string]: i }}>
+              <span className="ws-process__marker" aria-hidden="true">
                 <Icon name={icon(s.icon, 'check')} size={20} />
               </span>
-              <p className="ws-flow__n">Step {i + 1}</p>
+              <p className="ws-process__n">Step {i + 1}</p>
               <h3 className="ws-h4">{s.title}</h3>
               <p className="ws-small">{s.text}</p>
               <span className={`rv-tag rv-tag--s${who.brand ? ' rv-tag--brand' : ''}`}>

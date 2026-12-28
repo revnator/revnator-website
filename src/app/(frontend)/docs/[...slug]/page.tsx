@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+
+import { NOT_FOUND_METADATA, pageMetadata } from '@/lib/v2/seo'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 
@@ -24,15 +26,15 @@ type Params = { params: Promise<{ slug: string[] }> }
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   try {
     const { slug } = await params
-    if (slug.length !== 2) return {}
+    if (slug.length !== 2) return NOT_FOUND_METADATA
     const page = await getDocPage(slug[0], slug[1])
-    if (!page) return {}
+    if (!page) return NOT_FOUND_METADATA
     const section = typeof page.section === 'object' ? page.section : null
-    return {
+    return pageMetadata({
       title: page.meta?.title || (section ? `${page.title} · ${section.title}` : page.title),
       description: page.meta?.description || `How to use ${page.title.toLowerCase()} in Revnator.`,
-      alternates: { canonical: `/docs/${slug[0]}/${slug[1]}` },
-    }
+      path: `/docs/${slug[0]}/${slug[1]}`,
+    })
   } catch {
     return {}
   }

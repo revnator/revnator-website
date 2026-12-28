@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+
+import { pageMetadata } from '@/lib/v2/seo'
 import Link from 'next/link'
 
 import { DocsNav } from '@/components/site/docs/DocsNav'
@@ -11,12 +13,11 @@ import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 // Static + ISR. Editing a doc page or section clears its tags.
 export const revalidate = 3600
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Documentation',
-  description:
-    'Set up your workspace, manage contacts, send sequences, close deals and build on the Revnator API.',
-  alternates: { canonical: '/docs' },
-}
+  description: 'Set up your workspace, manage contacts, send sequences, close deals and build on the Revnator API.',
+  path: '/docs',
+})
 
 export default async function DocsHome() {
   let tree: Awaited<ReturnType<typeof getDocsTree>>

@@ -8,6 +8,7 @@ import type { UseCase } from '@/payload-types'
 import { UseCasePage } from '@/components/site/pages/UseCasePage'
 import { Unavailable } from '@/components/site/pages/BlockPage'
 import { getOgImageUrl } from '@/lib/getOgImageUrl'
+import { NOT_FOUND_METADATA, pageMetadata } from '@/lib/v2/seo'
 import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 
 type Params = { params: Promise<{ slug: string }> }
@@ -39,13 +40,14 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   try {
     const u = await getUseCaseBySlug((await params).slug)
-    if (!u) return {}
+    if (!u) return NOT_FOUND_METADATA
     const og = getOgImageUrl(u.meta?.image)
-    return {
+    return pageMetadata({
       title: u.meta?.title || `${u.shortName || u.name} with Revnator`,
       description: u.meta?.description || u.lead || u.heroDescription,
-      openGraph: { images: og ? [{ url: og }] : undefined },
-    }
+      path: `/use-cases/${u.slug}`,
+      image: og,
+    })
   } catch {
     return {}
   }

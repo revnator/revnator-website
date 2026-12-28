@@ -108,6 +108,16 @@ export function Section({
 
 export const hasHead = (head?: HeadData | null) => Boolean(head?.eyebrow || head?.title || head?.lead)
 
+/**
+ * The heading level for items inside a section: one below the section title
+ * that actually rendered (h1 on the first block, h2 after it), or h2 when the
+ * section has no title.
+ */
+export function itemHeading(head: HeadData | null | undefined, ctx: BlockContext): 'h2' | 'h3' {
+  if (!head?.title) return 'h2'
+  return ctx.first ? 'h2' : 'h3'
+}
+
 /** The section title. The first block on a page gets the h1. */
 export function Title({ id, first, children }: { id: string; first: boolean; children: ReactNode }) {
   return first ? (

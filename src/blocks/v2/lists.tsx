@@ -29,7 +29,7 @@ import {
   getUseCases,
 } from '@/lib/v2/pages'
 
-import { type BlockContext, hasHead, Head, icon, labelId, Section, SmartLink, Split, Title } from './shared'
+import { type BlockContext, hasHead, Head, icon, labelId, Section, SmartLink, Split, Title, itemHeading } from './shared'
 
 type P<T> = { block: T; ctx: BlockContext }
 
@@ -274,7 +274,7 @@ export function PricingPlansSection({ block: b, ctx }: P<PricingPlansBlock>) {
   return (
     <Section settings={b.settings} className="ws-pricing-head" labelledBy={labelId(b.head, ctx)}>
       <Head head={b.head} ctx={ctx} center />
-      <Plans plans={plans} annualDiscount={b.annualDiscount ?? 0} />
+      <Plans plans={plans} annualDiscount={b.annualDiscount ?? 0} heading={itemHeading(b.head, ctx)} />
       {b.note && <p className="ws-small ws-plans__note">{b.note}</p>}
     </Section>
   )

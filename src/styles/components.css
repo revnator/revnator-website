@@ -5,7 +5,7 @@
 
 /* ---------- Header ---------- */
 .ws-header { position: sticky; top: 0; z-index: var(--rv-z-nav); background: var(--rv-bg-canvas); border-bottom: 1px solid var(--rv-border-default); }
-.ws-header__bar { display: flex; align-items: center; gap: var(--rv-space-800); height: 64px; }
+.ws-header__bar { display: flex; align-items: center; gap: var(--rv-space-800); height: var(--ws-header-h); }
 .ws-header__brand { display: inline-flex; align-items: center; height: 44px; flex: none; }
 .ws-header__brand svg { display: block; }
 .ws-header__actions { display: flex; align-items: center; gap: var(--rv-space-200); margin-inline-start: auto; }
@@ -14,6 +14,13 @@
 /* The beta button stays in the bar down to 24rem; below that it would push the page sideways, so it lives in the drawer only. */
 @media (max-width: 63.99rem) { .ws-header__bar { gap: var(--rv-space-400); } .ws-header__cta { min-height: 44px; } }
 @media (max-width: 23.99rem) { .ws-header__cta { display: none; } }
+/* From 64rem to 72rem the full nav, Book a demo and the beta button do not fit
+   in one row. Book a demo drops out; the contact page, which opens on the demo request,
+   stays one click away in the nav and footer. */
+@media (min-width: 64rem) and (max-width: 71.99rem) {
+  .ws-header__bar { gap: var(--rv-space-400); }
+  .ws-header__actions .ws-hide-s { display: none; }
+}
 
 .ws-nav > ul { display: flex; gap: var(--rv-space-100); list-style: none; }
 .ws-nav__link {
@@ -56,7 +63,7 @@
 .ws-mega__feature-go { display: inline-flex; align-items: center; gap: var(--rv-space-100); font: var(--rv-type-label-m); color: var(--rv-lagoon-200); }
 
 /* Mobile drawer */
-.ws-drawer { position: fixed; inset: 64px 0 0; z-index: var(--rv-z-overlay); overflow-y: auto; background: var(--rv-bg-canvas); padding-block: var(--rv-space-400) var(--rv-space-1200); }
+.ws-drawer { position: fixed; inset: var(--ws-header-h) 0 0; z-index: var(--rv-z-overlay); overflow-y: auto; background: var(--rv-bg-canvas); padding-block: var(--rv-space-400) var(--rv-space-1200); }
 .ws-drawer:not([hidden]) { animation: rv-lift var(--rv-duration-moderate) var(--rv-ease-enter) both; }
 .ws-drawer__link {
   position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 var(--rv-space-100);
@@ -120,18 +127,6 @@ a.rv-tile:is(:hover, :active, :focus-visible) .rv-tile__go .rv-icon[data-icon='a
   opacity: 0.09; mix-blend-mode: soft-light;
 }
 .ws-field--cover, .ws-field--section { color: #FFFFFF; background-color: var(--rv-lagoon-900); }
-.ws-field--cover {
-  background-image:
-    radial-gradient(42% 62% at 104% 60%, rgb(18 215 174 / 0.62), rgb(18 215 174 / 0) 72%),
-    radial-gradient(70% 90% at 102% 56%, rgb(3 158 126 / 0.55), rgb(3 158 126 / 0) 74%),
-    radial-gradient(115% 140% at 96% 50%, rgb(2 100 79 / 0.95), rgb(2 100 79 / 0) 82%);
-}
-.ws-field--section {
-  background-image:
-    radial-gradient(34% 52% at 104% 106%, rgb(18 215 174 / 0.58), rgb(18 215 174 / 0) 72%),
-    radial-gradient(62% 86% at 102% 104%, rgb(3 158 126 / 0.5), rgb(3 158 126 / 0) 74%),
-    radial-gradient(120% 130% at 88% 92%, rgb(2 100 79 / 0.92), rgb(2 100 79 / 0) 84%);
-}
 .ws-field--cover .ws-lead, .ws-field--section .ws-lead, .ws-field--cover .ws-body, .ws-field--section .ws-body { color: var(--rv-lagoon-100); }
 .ws-field--cover a:not(.rv-btn), .ws-field--section a:not(.rv-btn) { color: #FFFFFF; }
 .ws-field--cover :focus-visible, .ws-field--section :focus-visible { outline-color: #FFFFFF; }
@@ -176,3 +171,10 @@ html.ws-intro .ws-loader__letter { animation: ws-l-letter 240ms cubic-bezier(0.0
 .ws-footer__base p { font: var(--rv-type-caption); color: var(--rv-text-secondary); }
 .ws-footer__base a { font: var(--rv-type-caption); min-height: 24px; }
 @media (max-width: 63.99rem) { .ws-footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ws-footer__brand { grid-column: 1 / -1; } }
+
+/* Touch targets: on touch screens every text link and control is at least
+   44px tall (CLAUDE.md section 9). Mouse layouts keep their tighter rhythm. */
+@media (pointer: coarse) {
+  .ws-more, .ws-footer a, .ws-footer__base a { min-height: 44px; }
+  .ws-footer__col ul { gap: 0; }
+}

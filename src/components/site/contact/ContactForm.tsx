@@ -4,7 +4,10 @@ import { type FormEvent, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
+import { postLead } from '@/lib/v2/lead'
+
 import { Icon } from '../Icon'
+import { Sent } from '../forms/Sent'
 
 // Contact and demo form, ported from v2. Submissions go to /api/submit-form,
 // which validates, rate-limits and stores them in the Lead submissions
@@ -21,9 +24,11 @@ export function ContactForm({ successPath, salesEmail }: { successPath?: string 
   }, [])
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [serverMessage, setServerMessage] = useState<string | null>(null)
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (state === 'sending') return
     const form = e.currentTarget
     const data = new FormData(form)
     const next: Record<string, string> = {}
@@ -37,42 +42,34 @@ export function ContactForm({ successPath, salesEmail }: { successPath?: string 
       return
     }
     setState('sending')
-    try {
-      const team = String(data.get('team') ?? '')
-      const r = await fetch('/api/submit-form', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          formType: 'contact',
-          source: 'contact-page',
-          firstName: String(data.get('name') ?? '').trim(),
-          email,
-          company: String(data.get('company') ?? '').trim(),
-          subject: `${intent === 'demo' ? 'Book a demo' : 'Question'}${team ? ` · ${team}` : ''}`,
-          message: String(data.get('message') ?? '').trim(),
-          website: String(data.get('website') ?? ''),
-        }),
-      })
-      if (!r.ok) throw new Error(String(r.status))
-      if (successPath) {
-        router.push(successPath)
-        return
-      }
-      setState('sent')
-    } catch {
+    const team = String(data.get('team') ?? '')
+    const r = await postLead({
+      formType: 'contact',
+      source: 'contact-page',
+      firstName: String(data.get('name') ?? '').trim(),
+      email,
+      company: String(data.get('company') ?? '').trim(),
+      subject: `${intent === 'demo' ? 'Book a demo' : 'Question'}${team ? ` · ${team}` : ''}`,
+      message: String(data.get('message') ?? '').trim(),
+      website: String(data.get('website') ?? ''),
+    })
+    if (!r.ok) {
+      setServerMessage(r.message)
       setState('error')
+      return
     }
+    if (successPath) {
+      router.push(successPath)
+      return
+    }
+    setState('sent')
   }
 
   if (state === 'sent') {
     return (
-      <div className="ws-sent" role="status">
-        <span className="ws-sent__icon">
-          <Icon name="check" size={24} />
-        </span>
-        <h2 className="ws-h3">Thanks. We have your message.</h2>
+      <Sent title="Thanks. We have your message.">
         <p className="ws-body">Someone from the team will reply within one working day.</p>
-      </div>
+      </Sent>
     )
   }
 
@@ -131,11 +128,16 @@ export function ContactForm({ successPath, salesEmail }: { successPath?: string 
       {state === 'error' && (
         <p className="rv-error" role="alert">
           <Icon name="warning" size={16} />
-          The message did not send. Try again, or email {salesEmail}.
+          {serverMessage ?? `The message did not send. Try again, or email ${salesEmail}.`}
         </p>
       )}
       <div className="ws-actions">
-        <button type="submit" className="rv-btn rv-btn--l" aria-busy={state === 'sending' || undefined}>
+        <button
+          type="submit"
+          className="rv-btn rv-btn--l"
+          aria-busy={state === 'sending' || undefined}
+          aria-disabled={state === 'sending' || undefined}
+        >
           {state === 'sending' ? 'Sending' : 'Send'}
         </button>
         <p className="ws-small">

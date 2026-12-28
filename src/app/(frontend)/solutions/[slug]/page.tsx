@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { SolutionPage } from '@/components/site/pages/SolutionPage'
 import { Unavailable } from '@/components/site/pages/BlockPage'
 import { getOgImageUrl } from '@/lib/getOgImageUrl'
+import { NOT_FOUND_METADATA, pageMetadata } from '@/lib/v2/seo'
 import { getSolutionBySlug, getSolutions } from '@/lib/v2/data'
 import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 
@@ -20,13 +21,14 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   try {
     const t = await getSolutionBySlug((await params).slug)
-    if (!t) return {}
+    if (!t) return NOT_FOUND_METADATA
     const og = getOgImageUrl(t.meta?.image)
-    return {
+    return pageMetadata({
       title: t.meta?.title || `Revnator for ${t.name.toLowerCase()}`,
       description: t.meta?.description || t.lead,
-      openGraph: { images: og ? [{ url: og }] : undefined },
-    }
+      path: `/solutions/${t.slug}`,
+      image: og,
+    })
   } catch {
     return {}
   }

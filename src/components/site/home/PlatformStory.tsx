@@ -105,6 +105,9 @@ export function PlatformStory() {
   // Bumped on every jump so one-shot keyframes (dot, sweep) restart.
   const [run, setRun] = useState(0);
   const reduced = useRef(false);
+  // The clock only runs while the figure is on screen and the tab is visible.
+  const root = useRef<HTMLElement>(null);
+  const [inView, setInView] = useState(true);
 
   // Before first paint, rewind so the finished state never flashes.
   useLayoutEffect(() => {
@@ -121,6 +124,37 @@ export function PlatformStory() {
     return () => window.clearTimeout(id);
   }, []);
 
+  // Turning on reduced motion mid-story jumps to the finished state.
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => {
+      reduced.current = mq.matches;
+      if (mq.matches) {
+        setPlaying(false);
+        setT(END);
+      }
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    let onScreen = true;
+    const update = () => setInView(onScreen && document.visibilityState === 'visible');
+    const io = new IntersectionObserver(([e]) => {
+      onScreen = e.isIntersecting;
+      update();
+    });
+    io.observe(el);
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      io.disconnect();
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, []);
+
   // `t` follows the clock in 100ms steps, measured from when play started, so
   // late or throttled ticks never stretch the story.
   const tRef = useRef(t);
@@ -128,7 +162,7 @@ export function PlatformStory() {
     tRef.current = t;
   }, [t]);
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !inView) return;
     const from = tRef.current;
     const start = performance.now();
     const id = window.setInterval(() => {
@@ -141,7 +175,7 @@ export function PlatformStory() {
       }
     }, TICK);
     return () => window.clearInterval(id);
-  }, [playing, run]);
+  }, [playing, run, inView]);
 
   const done = t >= END;
   const step = done ? INTEL : Math.floor(t / STEP);
@@ -163,6 +197,7 @@ export function PlatformStory() {
 
   return (
     <figure
+      ref={root}
       className="ws-pstory"
       data-step={done ? 'done' : step}
       data-done={on(done)}

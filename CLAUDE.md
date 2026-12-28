@@ -263,7 +263,7 @@ Only `main` uses the production Neon branch.
 - The product app URL is not confirmed, so the site has no "Log in" link to the app yet.
 - No application screenshots exist yet. Module pages have a screenshot slot (Modules → Screenshots) that stays hidden in production until images are uploaded.
 - The header and footer still come from `components/site/shell.ts`; moving them to the Header and Footer globals is planned.
-- Old blog posts and news articles from the v1 seeds still mention "AI SDR", trials and "Sales OS". They need an editorial pass in the admin.
+- Old blog posts and news articles from the v1 seeds still mention "AI SDR", trials and "Sales OS". They need an editorial pass in the admin. The doc pages from the v1 seeds (`seed-docs*.ts`) need the same pass: they use em dashes ("Step 1 — Welcome") and the v1 voice.
 
 ## 15. When in doubt
 

@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+
+import { NOT_FOUND_METADATA, pageMetadata } from '@/lib/v2/seo'
 import { notFound } from 'next/navigation'
 
 import { BlogIndex } from '@/components/site/blog/BlogIndex'
@@ -19,12 +21,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     const { cat } = await params
     const c = (await getBlogCategories()).find((x) => x.slug === cat)
     return c
-      ? {
+      ? pageMetadata({
           title: `${c.name} articles`,
           description: `Revnator articles on ${c.name.toLowerCase()}.`,
-          alternates: { canonical: `/blog/category/${c.slug}` },
-        }
-      : {}
+          path: `/blog/category/${c.slug}`,
+        })
+      : NOT_FOUND_METADATA
   } catch {
     return {}
   }

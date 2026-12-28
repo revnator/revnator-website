@@ -7,10 +7,11 @@ import { ARROW, FRAME, LETTERS, VIEWBOX } from '@/design-system/logo'
 //   3. The letters lift in, 35ms apart.              480 to 965ms
 //   4. The cover wipes upward to reveal the page.    1150 to 1470ms
 //
-// It runs once per browser session and never under reduced motion. The page
+// It runs once per browser session, only when the visit starts on the home
+// page (other entry pages paint straight away), and never under reduced motion. The page
 // renders underneath and the sequence is CSS only, so it clears itself even
 // if scripts fail. INTRO_SCRIPT runs in <head> and decides before first paint.
-export const INTRO_SCRIPT = `document.documentElement.classList.add('js');try{var d=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem('rv-intro')){d.classList.add('ws-intro');d.setAttribute('data-intro',String(Date.now()));sessionStorage.setItem('rv-intro','1');setTimeout(function(){d.classList.remove('ws-intro')},1700)}}catch(e){}`
+export const INTRO_SCRIPT = `document.documentElement.classList.add('js');try{var d=document.documentElement;if(location.pathname==='/'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem('rv-intro')){d.classList.add('ws-intro');d.setAttribute('data-intro',String(Date.now()));sessionStorage.setItem('rv-intro','1');setTimeout(function(){d.classList.remove('ws-intro')},1700)}}catch(e){}`
 
 export function Intro() {
   const [w, h] = VIEWBOX.logo

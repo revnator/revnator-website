@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+
+import { NOT_FOUND_METADATA, pageMetadata } from '@/lib/v2/seo'
 import { notFound } from 'next/navigation'
 
 import type { Resource } from '@/payload-types'
@@ -18,13 +20,9 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { type } = await params
-  if (!isResourceType(type)) return {}
+  if (!isResourceType(type)) return NOT_FOUND_METADATA
   const t = RESOURCE_TYPES[type]
-  return {
-    title: `${t.label} | Resources`,
-    description: t.lead,
-    alternates: { canonical: `/resources/${type}` },
-  }
+  return pageMetadata({ title: `${t.label} | Resources`, description: t.lead, path: `/resources/${type}` })
 }
 
 export default async function Page({ params }: Params) {

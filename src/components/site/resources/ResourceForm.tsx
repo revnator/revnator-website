@@ -3,7 +3,10 @@
 import { type FormEvent, useState } from 'react'
 import Link from 'next/link'
 
+import { postLead } from '@/lib/v2/lead'
+
 import { Icon } from '../Icon'
+import { Sent } from '../forms/Sent'
 
 // Request form for a gated resource, ported from v2. Submissions go to
 // /api/submit-form, which validates, rate-limits and stores them in Lead
@@ -18,15 +21,18 @@ type Props = {
   title: string
   heading: string
   submit: string
-  file?: string | null
 }
 
-export function ResourceForm({ resource, formType, title, heading, submit, file }: Props) {
+export function ResourceForm({ resource, formType, title, heading, submit }: Props) {
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [serverMessage, setServerMessage] = useState<string | null>(null)
+  // The download link comes back from the API, so it is never in the page HTML.
+  const [file, setFile] = useState<string | null>(null)
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (state === 'sending') return
     const form = e.currentTarget
     const data = new FormData(form)
     const next: Record<string, string> = {}
@@ -40,35 +46,28 @@ export function ResourceForm({ resource, formType, title, heading, submit, file 
       return
     }
     setState('sending')
-    try {
-      const r = await fetch('/api/submit-form', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          formType,
-          source: `resource:${resource}`,
-          firstName: String(data.get('name') ?? '').trim(),
-          email,
-          company: String(data.get('company') ?? '').trim(),
-          teamSize: String(data.get('size') ?? ''),
-          subject: title,
-          website: String(data.get('website') ?? ''),
-        }),
-      })
-      if (!r.ok) throw new Error(String(r.status))
-      setState('sent')
-    } catch {
+    const r = await postLead({
+      formType,
+      source: `resource:${resource}`,
+      firstName: String(data.get('name') ?? '').trim(),
+      email,
+      company: String(data.get('company') ?? '').trim(),
+      teamSize: String(data.get('size') ?? ''),
+      subject: title,
+      website: String(data.get('website') ?? ''),
+    })
+    if (!r.ok) {
+      setServerMessage(r.message)
       setState('error')
+      return
     }
+    setFile(r.file)
+    setState('sent')
   }
 
   if (state === 'sent') {
     return (
-      <div className="ws-sent" role="status">
-        <span className="ws-sent__icon">
-          <Icon name="check" size={24} />
-        </span>
-        <h2 className="ws-h3">Thanks. It&rsquo;s on its way.</h2>
+      <Sent title={<>Thanks. It&rsquo;s on its way.</>}>
         {file ? (
           <>
             <p className="ws-body">Your copy of {title} is ready.</p>
@@ -79,7 +78,7 @@ export function ResourceForm({ resource, formType, title, heading, submit, file 
         ) : (
           <p className="ws-body">We&rsquo;ll email {title} to you within one working day.</p>
         )}
-      </div>
+      </Sent>
     )
   }
 
@@ -110,10 +109,15 @@ export function ResourceForm({ resource, formType, title, heading, submit, file 
       {state === 'error' && (
         <p className="rv-error" role="alert">
           <Icon name="warning" size={16} />
-          The request did not send. Try again in a minute.
+          {serverMessage ?? 'The request did not send. Try again in a minute.'}
         </p>
       )}
-      <button type="submit" className="rv-btn rv-btn--l ws-form__submit" aria-busy={state === 'sending' || undefined}>
+      <button
+        type="submit"
+        className="rv-btn rv-btn--l ws-form__submit"
+        aria-busy={state === 'sending' || undefined}
+        aria-disabled={state === 'sending' || undefined}
+      >
         {state === 'sending' ? 'Sending' : submit}
       </button>
       <p className="ws-small">

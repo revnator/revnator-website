@@ -66,8 +66,8 @@ export function Crumbs({ items }: { items: { label: string; href?: string }[] })
     <nav className="ws-crumbs ws-wrap" aria-label="Breadcrumb">
       <ol>
         {items.map((c) => (
-          <li key={c.label} aria-current={c.href ? undefined : 'page'}>
-            {c.href ? <Link href={c.href}>{c.label}</Link> : c.label}
+          <li key={c.label}>
+            {c.href ? <Link href={c.href}>{c.label}</Link> : <span aria-current="page">{c.label}</span>}
           </li>
         ))}
       </ol>

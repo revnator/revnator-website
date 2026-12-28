@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+
+import { NOT_FOUND_METADATA, pageMetadata } from '@/lib/v2/seo'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
@@ -22,12 +24,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   try {
     const { slug } = await params
     const d = await getLegalDoc(slug)
-    if (!d) return {}
-    return {
+    if (!d) return NOT_FOUND_METADATA
+    return pageMetadata({
       title: d.meta?.title || d.title,
       description: d.meta?.description || d.description,
-      alternates: { canonical: `/legal/${d.slug}` },
-    }
+      path: `/legal/${d.slug}`,
+    })
   } catch {
     return {}
   }

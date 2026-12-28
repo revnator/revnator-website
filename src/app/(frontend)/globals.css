@@ -99,96 +99,61 @@
   }
 }
 
+/* v1 template names (Payload template compatibility), mapped to the
+   Accelerator tokens so leftover pages and unstyled borders and outlines take
+   Lagoon and Stone, never the retired purple. The site is light only, so there
+   is no dark set. Do not use these names in new code. */
 :root {
-  /* Semantic Mappings (Payload template compatibility) */
-  --background: #F5F3FA;
-  --foreground: #2D2640;
-  --card: #FFFFFF;
-  --card-foreground: #2D2640;
-  --popover: #FFFFFF;
-  --popover-foreground: #2D2640;
-  --primary: #6E33B1;
+  --background: var(--rv-bg-canvas);
+  --foreground: var(--rv-text-primary);
+  --card: var(--rv-bg-surface);
+  --card-foreground: var(--rv-text-primary);
+  --popover: var(--rv-bg-surface);
+  --popover-foreground: var(--rv-text-primary);
+  --primary: var(--rv-lagoon-700);
   --primary-foreground: #FFFFFF;
-  --secondary: #E4DBFF;
-  --secondary-foreground: #130F1E;
-  --muted: #E4DBFF;
-  --muted-foreground: #9b8fad;
-  --accent: #34D399;
-  --accent-foreground: #130F1E;
-  --destructive: #e05555;
+  --secondary: var(--rv-stone-100);
+  --secondary-foreground: var(--rv-text-primary);
+  --muted: var(--rv-stone-100);
+  --muted-foreground: var(--rv-text-secondary);
+  --accent: var(--rv-lagoon-500);
+  --accent-foreground: var(--rv-text-primary);
+  --destructive: var(--rv-action-danger);
   --destructive-foreground: #FFFFFF;
-  --border: rgba(110, 51, 177, 0.15);
-  --input: rgba(110, 51, 177, 0.1);
-  --ring: #6E33B1;
-  --chart-1: #6E33B1;
-  --chart-2: #34D399;
-  --chart-3: #5A2A94;
-  --chart-4: #E4DBFF;
-  --chart-5: #9b8fad;
-  --radius: 0.625rem;
-  --sidebar: #FFFFFF;
-  --sidebar-foreground: #2D2640;
-  --sidebar-primary: #6E33B1;
+  --border: var(--rv-border-default);
+  --input: var(--rv-border-control);
+  --ring: var(--rv-focus-ring);
+  --chart-1: var(--rv-lagoon-700);
+  --chart-2: var(--rv-lagoon-500);
+  --chart-3: var(--rv-stone-700);
+  --chart-4: var(--rv-stone-300);
+  --chart-5: var(--rv-stone-500);
+  --radius: 0;
+  --sidebar: var(--rv-bg-surface);
+  --sidebar-foreground: var(--rv-text-primary);
+  --sidebar-primary: var(--rv-lagoon-700);
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #E4DBFF;
-  --sidebar-accent-foreground: #130F1E;
-  --sidebar-border: rgba(110, 51, 177, 0.1);
-  --sidebar-ring: #6E33B1;
-  --success: #34D399;
-  --warning: #F59E0B;
-  --error: #e05555;
-}
-
-[data-theme='dark'] {
-  --background: #130F1E;
-  --foreground: #F5F3FA;
-  --card: #1E1731;
-  --card-foreground: #F5F3FA;
-  --popover: #1E1731;
-  --popover-foreground: #F5F3FA;
-  --primary: #9B6DD7;
-  --primary-foreground: #FFFFFF;
-  --secondary: #2D2640;
-  --secondary-foreground: #F5F3FA;
-  --muted: #2D2640;
-  --muted-foreground: #9b8fad;
-  --accent: #34D399;
-  --accent-foreground: #130F1E;
-  --destructive: #e05555;
-  --destructive-foreground: #FFFFFF;
-  --border: rgba(155, 109, 215, 0.2);
-  --input: rgba(155, 109, 215, 0.15);
-  --ring: #9B6DD7;
-  --chart-1: #9B6DD7;
-  --chart-2: #34D399;
-  --chart-3: #6E33B1;
-  --chart-4: #E4DBFF;
-  --chart-5: #9b8fad;
-  --sidebar: #1E1731;
-  --sidebar-foreground: #F5F3FA;
-  --sidebar-primary: #9B6DD7;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #2D2640;
-  --sidebar-accent-foreground: #F5F3FA;
-  --sidebar-border: rgba(155, 109, 215, 0.15);
-  --sidebar-ring: #9B6DD7;
-  --success: #34D399;
-  --warning: #F59E0B;
-  --error: #e05555;
+  --sidebar-accent: var(--rv-stone-100);
+  --sidebar-accent-foreground: var(--rv-text-primary);
+  --sidebar-border: var(--rv-border-default);
+  --sidebar-ring: var(--rv-focus-ring);
+  --success: var(--rv-status-success-icon);
+  --warning: var(--rv-status-warning-icon);
+  --error: var(--rv-status-danger-text);
 }
 
 @theme inline {
-  /* Revnator Brand Tokens — these are the canonical color definitions */
-  --color-primary: #6E33B1;
-  --color-primary-dark: #5A2A94;
-  --color-accent: #34D399;
-  --color-light: #E4DBFF;
-  --color-dark: #130F1E;
-  --color-bg: #F5F3FA;
-  --color-muted: #9b8fad;
-  --color-body: #2D2640;
-  --color-error: #e05555;
-  --color-warning: #F59E0B;
+  /* v1 colour utilities (bg-primary, text-dark, ...), mapped to Lagoon and Stone. */
+  --color-primary: var(--rv-lagoon-700);
+  --color-primary-dark: var(--rv-lagoon-800);
+  --color-accent: var(--rv-lagoon-500);
+  --color-light: var(--rv-lagoon-50);
+  --color-dark: var(--rv-lagoon-900);
+  --color-bg: var(--rv-bg-canvas);
+  --color-muted: var(--rv-text-secondary);
+  --color-body: var(--rv-text-primary);
+  --color-error: var(--rv-status-danger-text);
+  --color-warning: var(--rv-status-warning-icon);
 
   /* Semantic Colors (Payload template compatibility) */
   --color-background: var(--background);

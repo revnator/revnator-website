@@ -4,6 +4,8 @@ import { type FormEvent, useState } from 'react'
 import Link from 'next/link'
 
 import { Icon } from '@/components/site/Icon'
+import { Sent } from '@/components/site/forms/Sent'
+import { postLead } from '@/lib/v2/lead'
 
 // Early-access sign-up. Submissions go to /api/submit-form (formType
 // "beta-signup"), which stores them in Lead submissions.
@@ -11,9 +13,11 @@ export default function GetStartedPage() {
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [email, setEmail] = useState('')
+  const [serverMessage, setServerMessage] = useState<string | null>(null)
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (state === 'sending') return
     const form = e.currentTarget
     const data = new FormData(form)
     const value = (k: string) => String(data.get(k) ?? '').trim()
@@ -28,25 +32,21 @@ export default function GetStartedPage() {
       return
     }
     setState('sending')
-    try {
-      const r = await fetch('/api/submit-form', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          formType: 'beta-signup',
-          source: 'get-started-page',
-          firstName: value('firstName'),
-          lastName: value('lastName'),
-          email: value('email'),
-          website: value('website'),
-        }),
-      })
-      if (!r.ok) throw new Error(String(r.status))
-      setEmail(value('email'))
-      setState('sent')
-    } catch {
+    const r = await postLead({
+      formType: 'beta-signup',
+      source: 'get-started-page',
+      firstName: value('firstName'),
+      lastName: value('lastName'),
+      email: value('email'),
+      website: value('website'),
+    })
+    if (!r.ok) {
+      setServerMessage(r.message)
       setState('error')
+      return
     }
+    setEmail(value('email'))
+    setState('sent')
   }
 
   return (
@@ -73,16 +73,12 @@ export default function GetStartedPage() {
         </div>
         <div className="ws-contact__form">
           {state === 'sent' ? (
-            <div className="ws-sent" role="status">
-              <span className="ws-sent__icon">
-                <Icon name="check" size={24} />
-              </span>
-              <h2 className="ws-h3">Thanks. You&rsquo;re on the list.</h2>
+            <Sent title={<>Thanks. You&rsquo;re on the list.</>}>
               <p className="ws-body">We&rsquo;ll email {email} with a link to your workspace.</p>
               <Link className="ws-more" href="/platform">
                 While you wait, see the platform <Icon name="arrow-right" size={16} />
               </Link>
-            </div>
+            </Sent>
           ) : (
             <form className="ws-form" onSubmit={onSubmit} noValidate aria-labelledby="gs-title">
               <h2 id="gs-title" className="ws-h3">
@@ -106,14 +102,19 @@ export default function GetStartedPage() {
               {state === 'error' && (
                 <p className="rv-error" role="alert">
                   <Icon name="warning" size={16} />
-                  The sign-up did not send. Try again in a minute, or email{' '}
-                  <a href="mailto:sales@revnator.com">sales@revnator.com</a>.
+                  {serverMessage ?? (
+                    <>
+                      The sign-up did not send. Try again in a minute, or email{' '}
+                      <a href="mailto:sales@revnator.com">sales@revnator.com</a>.
+                    </>
+                  )}
                 </p>
               )}
               <button
                 type="submit"
                 className="rv-btn rv-btn--l ws-form__submit"
                 aria-busy={state === 'sending' || undefined}
+                aria-disabled={state === 'sending' || undefined}
               >
                 {state === 'sending' ? 'Sending' : 'Sign up for beta'}
               </button>
