@@ -13,6 +13,7 @@ import type {
 
 import { icons } from '@/design-system/icons'
 import { ContactForm } from '@/components/site/contact/ContactForm'
+import { getSiteEmails, getSiteText } from '@/lib/v2/site'
 import { Icon } from '@/components/site/Icon'
 import { Plans } from '@/components/site/pricing/Plans'
 import { CapabilityTiles, ModuleIndex, ModuleTiles } from '@/components/site/sections'
@@ -352,10 +353,11 @@ export function PricingCompareSection({
   )
 }
 
-export function ContactFormSection({ block: b, ctx }: P<ContactFormBlock>) {
+export async function ContactFormSection({ block: b, ctx }: P<ContactFormBlock>) {
   const steps = b.steps ?? []
   const channels = b.channels ?? []
-  const sales = channels.find((c) => c.value.includes('@'))?.value ?? 'sales@revnator.com'
+  const [{ forms }, emails] = await Promise.all([getSiteText(), getSiteEmails()])
+  const sales = channels.find((c) => c.value.includes('@'))?.value ?? emails.contact
   const head = b.head
   return (
     <Section settings={b.settings} className="ws-contact" wrapClassName="ws-split" labelledBy={labelId(head, ctx)}>
@@ -389,7 +391,7 @@ export function ContactFormSection({ block: b, ctx }: P<ContactFormBlock>) {
         )}
       </div>
       <div className="ws-contact__form">
-        <ContactForm successPath={b.successPath} salesEmail={sales} />
+        <ContactForm successPath={b.successPath} salesEmail={sales} text={forms} />
       </div>
     </Section>
   )

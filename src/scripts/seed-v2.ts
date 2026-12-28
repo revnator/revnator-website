@@ -17,6 +17,7 @@ import { getPayload, type CollectionSlug, type Payload } from 'payload'
 import type { Footer, Header, Page } from '@/payload-types'
 import type { IconName } from '@/design-system/icons'
 import { BRAND_NAME, DEFAULT_DESCRIPTION, DEFAULT_TITLE } from '@/lib/v2/brand'
+import { SITE_TEXT } from '@/lib/v2/siteText'
 
 import { comparisonRows, flow, howItWorks, roadmap, story, beliefs, principles, milestones, founder } from '../seed/v2/company'
 import { agencies, supportFaq, why } from '../seed/v2/legacy'
@@ -384,6 +385,9 @@ async function seedGlobals(payload: Payload) {
     },
   })
 
+  // The site falls back to SITE_TEXT when these are empty; seeding them puts
+  // the same wording in the admin so editors see what each field controls.
+  const st = SITE_TEXT
   await payload.updateGlobal({
     slug: 'site-settings',
     context: ctx,
@@ -392,6 +396,24 @@ async function seedGlobals(payload: Payload) {
       tagline: 'The revenue accelerator platform for lean teams',
       defaultMetaTitle: DEFAULT_TITLE,
       defaultMetaDescription: DEFAULT_DESCRIPTION,
+      contactEmail: EMAIL.sales,
+      supportEmail: EMAIL.support,
+      closing: { title: st.closing.title, lead: st.closing.lead, steps: list(st.closing.steps) },
+      formText: {
+        labels: st.forms.labels,
+        messages: st.forms.messages,
+        contact: { ...st.forms.contact, teams: list(st.forms.contact.teams) },
+        resource: { ...st.forms.resource, teamSizes: list(st.forms.resource.teamSizes) },
+        signup: st.forms.signup,
+      },
+      notFound: st.errors.notFound,
+      errorPage: {
+        eyebrow: st.errors.error.eyebrow,
+        title: st.errors.error.title,
+        lead: st.errors.error.lead,
+        retryLabel: st.errors.error.retryLabel,
+        homeLabel: st.errors.error.homeLabel,
+      },
     },
   })
 

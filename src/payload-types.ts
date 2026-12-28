@@ -7440,6 +7440,9 @@ export interface Footer {
  */
 export interface SiteSetting {
   id: number;
+  /**
+   * Not used on the site. The brand name in page titles, share previews and the search-engine profile is fixed in code (src/lib/v2/brand.ts), so a typo here cannot reach every page.
+   */
   siteName?: string | null;
   tagline?: string | null;
   /**
@@ -7470,6 +7473,149 @@ export interface SiteSetting {
    * Appended to page titles, e.g. "Pricing | Revnator"
    */
   titleSuffix?: string | null;
+  closing?: {
+    title?: string | null;
+    lead?: string | null;
+    /**
+     * The early-access steps beside the heading. Empty: Sign up for the beta, A 30-minute call to map your revenue process, Your workspace, set up with your own data.
+     */
+    steps?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  formText?: {
+    labels?: {
+      name?: string | null;
+      firstName?: string | null;
+      lastName?: string | null;
+      email?: string | null;
+      company?: string | null;
+      team?: string | null;
+      teamSize?: string | null;
+      /**
+       * The first option in a dropdown.
+       */
+      choose?: string | null;
+      optional?: string | null;
+    };
+    messages?: {
+      nameRequired?: string | null;
+      firstNameRequired?: string | null;
+      emailRequired?: string | null;
+      emailInvalid?: string | null;
+      sending?: string | null;
+      privacyLinkLabel?: string | null;
+      privacyHref?: string | null;
+    };
+    contact?: {
+      intentLegend?: string | null;
+      intentDemo?: string | null;
+      intentQuestion?: string | null;
+      messageLabel?: string | null;
+      /**
+       * The choices under the team label. Empty: Marketing, Sales, Operations, Leadership, Other.
+       */
+      teams?:
+        | {
+            text: string;
+            id?: string | null;
+          }[]
+        | null;
+      submit?: string | null;
+      /**
+       * {email} becomes the email address.
+       */
+      error?: string | null;
+      /**
+       * Followed by the privacy policy link.
+       */
+      privacyNote?: string | null;
+      successTitle?: string | null;
+      successText?: string | null;
+    };
+    /**
+     * The heading and button come from each resource type.
+     */
+    resource?: {
+      /**
+       * The choices under the team size label. Empty: 1–5, 6–20, 21–50, 51–200, 200+.
+       */
+      teamSizes?:
+        | {
+            text: string;
+            id?: string | null;
+          }[]
+        | null;
+      error?: string | null;
+      /**
+       * Followed by the privacy policy link.
+       */
+      privacyNote?: string | null;
+      successTitle?: string | null;
+      /**
+       * {title} becomes the resource title.
+       */
+      successFile?: string | null;
+      openLabel?: string | null;
+      /**
+       * {title} becomes the resource title.
+       */
+      successEmail?: string | null;
+    };
+    signup?: {
+      heading?: string | null;
+      submit?: string | null;
+      /**
+       * {email} becomes the email address.
+       */
+      error?: string | null;
+      /**
+       * Followed by the privacy policy link.
+       */
+      privacyNote?: string | null;
+      successTitle?: string | null;
+      /**
+       * {email} becomes the address the visitor entered.
+       */
+      successText?: string | null;
+      nextLabel?: string | null;
+      nextHref?: string | null;
+    };
+  };
+  notFound?: {
+    code?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    buttonLabel?: string | null;
+    buttonHref?: string | null;
+    /**
+     * Empty: Platform, Pricing, Documentation, Blog.
+     */
+    links?:
+      | {
+          label: string;
+          href: string;
+          text?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  /**
+   * Shown when a page fails to load. The email is the support email in the Contact Info tab.
+   */
+  errorPage?: {
+    eyebrow?: string | null;
+    title?: string | null;
+    /**
+     * {email} becomes the email address.
+     */
+    lead?: string | null;
+    retryLabel?: string | null;
+    homeLabel?: string | null;
+  };
   socialLinks?: {
     linkedin?: string | null;
     /**
@@ -8792,6 +8938,119 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   defaultMetaDescription?: T;
   defaultOgImage?: T;
   titleSuffix?: T;
+  closing?:
+    | T
+    | {
+        title?: T;
+        lead?: T;
+        steps?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+      };
+  formText?:
+    | T
+    | {
+        labels?:
+          | T
+          | {
+              name?: T;
+              firstName?: T;
+              lastName?: T;
+              email?: T;
+              company?: T;
+              team?: T;
+              teamSize?: T;
+              choose?: T;
+              optional?: T;
+            };
+        messages?:
+          | T
+          | {
+              nameRequired?: T;
+              firstNameRequired?: T;
+              emailRequired?: T;
+              emailInvalid?: T;
+              sending?: T;
+              privacyLinkLabel?: T;
+              privacyHref?: T;
+            };
+        contact?:
+          | T
+          | {
+              intentLegend?: T;
+              intentDemo?: T;
+              intentQuestion?: T;
+              messageLabel?: T;
+              teams?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              submit?: T;
+              error?: T;
+              privacyNote?: T;
+              successTitle?: T;
+              successText?: T;
+            };
+        resource?:
+          | T
+          | {
+              teamSizes?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              error?: T;
+              privacyNote?: T;
+              successTitle?: T;
+              successFile?: T;
+              openLabel?: T;
+              successEmail?: T;
+            };
+        signup?:
+          | T
+          | {
+              heading?: T;
+              submit?: T;
+              error?: T;
+              privacyNote?: T;
+              successTitle?: T;
+              successText?: T;
+              nextLabel?: T;
+              nextHref?: T;
+            };
+      };
+  notFound?:
+    | T
+    | {
+        code?: T;
+        title?: T;
+        lead?: T;
+        buttonLabel?: T;
+        buttonHref?: T;
+        links?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+              text?: T;
+              id?: T;
+            };
+      };
+  errorPage?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        lead?: T;
+        retryLabel?: T;
+        homeLabel?: T;
+      };
   socialLinks?:
     | T
     | {

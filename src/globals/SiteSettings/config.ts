@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { revalidateSiteSettings } from './hooks/revalidateSiteSettings'
+import { closingTab, errorPagesTab, formsTab } from './textFields'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -21,6 +22,10 @@ export const SiteSettings: GlobalConfig = {
               name: 'siteName',
               type: 'text',
               defaultValue: 'Revnator',
+              admin: {
+                description:
+                  'Not used on the site. The brand name in page titles, share previews and the search-engine profile is fixed in code (src/lib/v2/brand.ts), so a typo here cannot reach every page.',
+              },
             },
             {
               name: 'tagline',
@@ -94,8 +99,13 @@ export const SiteSettings: GlobalConfig = {
             },
           ],
         },
+        closingTab,
+        formsTab,
+        errorPagesTab,
         {
           label: 'Social',
+          description:
+            'Not shown on the site. The footer social links and the search-engine profile links come from Settings → Footer → Social links.',
           fields: [
             {
               name: 'socialLinks',

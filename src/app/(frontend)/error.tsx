@@ -3,6 +3,11 @@
 import Link from 'next/link'
 import { useEffect } from 'react'
 
+import { useErrorText } from '@/components/site/ErrorText'
+import { splitAt } from '@/lib/v2/siteText'
+
+// Text from Settings → Site settings → Error pages, passed down by the root
+// layout. If the layout itself failed, the built-in wording shows.
 export default function Error({
   error,
   reset,
@@ -13,23 +18,32 @@ export default function Error({
   useEffect(() => {
     console.error('Page error:', error)
   }, [error])
+  const t = useErrorText()
+  const lead = splitAt(t.lead, 'email')
 
   return (
     <div className="ws-section">
       <div className="ws-wrap">
         <div className="ws-head">
-          <p className="ws-eyebrow">Error</p>
-          <h1 className="ws-h1">Something went wrong</h1>
+          <p className="ws-eyebrow">{t.eyebrow}</p>
+          <h1 className="ws-h1">{t.title}</h1>
           <p className="ws-lead">
-            The page hit an unexpected error. Try again, or email{' '}
-            <a href="mailto:support@revnator.com">support@revnator.com</a> if it keeps happening.
+            {lead ? (
+              <>
+                {lead[0]}
+                <a href={`mailto:${t.supportEmail}`}>{t.supportEmail}</a>
+                {lead[1]}
+              </>
+            ) : (
+              t.lead
+            )}
           </p>
           <div className="ws-actions">
             <button type="button" onClick={reset} className="rv-btn rv-btn--l ws-cta ws-cta--primary">
-              Try again
+              {t.retryLabel}
             </button>
             <Link href="/" className="rv-btn rv-btn--l ws-cta ws-cta--secondary">
-              Go to the home page
+              {t.homeLabel}
             </Link>
           </div>
         </div>

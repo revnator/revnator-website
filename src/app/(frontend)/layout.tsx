@@ -14,6 +14,8 @@ import { JsonLd } from '@/components/site/JsonLd'
 import { SiteFooter } from '@/components/site/SiteFooter'
 import { SiteHeader } from '@/components/site/SiteHeader'
 import { getShell } from '@/lib/v2/shell'
+import { getSiteText } from '@/lib/v2/site'
+import { ErrorTextProvider } from '@/components/site/ErrorText'
 import { Providers } from '@/providers'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
@@ -67,7 +69,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     rethrowRenderError(error)
     console.error('Layout site settings fetch failed:', error)
   }
-  const shell = await getShell()
+  const [shell, siteText] = await Promise.all([getShell(), getSiteText()])
+  const sameAs = shell.footer.social.map((s) => s.href)
 
   return (
     // The v2 design is light only; data-theme is fixed so tokens.css never
@@ -109,6 +112,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               url: getServerSideURL(),
               logo: `${getServerSideURL()}/icon-512.png`,
               description: DEFAULT_DESCRIPTION,
+              // The profiles in Settings → Footer → Social links.
+              ...(sameAs.length > 0 ? { sameAs } : {}),
             }}
           />
           <a className="ws-skip" href="#main">
@@ -117,7 +122,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <SiteHeader nav={shell.nav} actions={shell.actions} />
           {/* The page's main landmark. Pages render sections, not their own <main>. */}
           <main id="main" tabIndex={-1} className="ws-main">
-            {children}
+            <ErrorTextProvider value={siteText.errors.error}>{children}</ErrorTextProvider>
           </main>
           <SiteFooter footer={shell.footer} />
           <ArtObserver />

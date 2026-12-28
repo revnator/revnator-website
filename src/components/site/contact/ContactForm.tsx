@@ -1,20 +1,29 @@
 'use client'
 
 import { type FormEvent, useEffect, useState } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
 import { postLead } from '@/lib/v2/lead'
+import { type FormText, splitAt } from '@/lib/v2/siteText'
 
 import { Icon } from '../Icon'
+import { Field, PrivacyNote, SubmitButton, checkContact } from '../forms/fields'
 import { Sent } from '../forms/Sent'
 
 // Contact and demo form, ported from v2. Submissions go to /api/submit-form,
 // which validates, rate-limits and stores them in the Lead submissions
 // collection in Payload. The hidden "website" field is a honeypot for bots.
-const TEAMS = ['Marketing', 'Sales', 'Operations', 'Leadership', 'Other']
-
-export function ContactForm({ successPath, salesEmail }: { successPath?: string | null; salesEmail: string }) {
+// The text comes from Settings → Site settings → Forms.
+export function ContactForm({
+  successPath,
+  salesEmail,
+  text,
+}: {
+  successPath?: string | null
+  salesEmail: string
+  text: FormText
+}) {
+  const { labels, contact } = text
   const router = useRouter()
   // ?intent=question preselects that option. Read after mount so the form
   // stays in the static HTML.
@@ -31,26 +40,24 @@ export function ContactForm({ successPath, salesEmail }: { successPath?: string 
     if (state === 'sending') return
     const form = e.currentTarget
     const data = new FormData(form)
-    const next: Record<string, string> = {}
-    if (!String(data.get('name') ?? '').trim()) next.name = 'Enter your name.'
-    const email = String(data.get('email') ?? '').trim()
-    if (!email) next.email = 'Enter your work email.'
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = 'Enter an email address like name@company.com.'
+    const value = (k: string) => String(data.get(k) ?? '').trim()
+    const next = checkContact(text, { name: value('name') }, value('email'))
     setErrors(next)
     if (Object.keys(next).length) {
       form.querySelector<HTMLElement>(`[name="${Object.keys(next)[0]}"]`)?.focus()
       return
     }
     setState('sending')
-    const team = String(data.get('team') ?? '')
+    const team = value('team')
     const r = await postLead({
       formType: 'contact',
       source: 'contact-page',
-      firstName: String(data.get('name') ?? '').trim(),
-      email,
-      company: String(data.get('company') ?? '').trim(),
-      subject: `${intent === 'demo' ? 'Book a demo' : 'Question'}${team ? ` · ${team}` : ''}`,
-      message: String(data.get('message') ?? '').trim(),
+      firstName: value('name'),
+      email: value('email'),
+      company: value('company'),
+      // The lead's subject uses the visitor's wording for the choice.
+      subject: `${intent === 'demo' ? contact.intentDemo : contact.intentQuestion}${team ? ` · ${team}` : ''}`,
+      message: value('message'),
       website: String(data.get('website') ?? ''),
     })
     if (!r.ok) {
@@ -67,11 +74,13 @@ export function ContactForm({ successPath, salesEmail }: { successPath?: string 
 
   if (state === 'sent') {
     return (
-      <Sent title="Thanks. We have your message.">
-        <p className="ws-body">Someone from the team will reply within one working day.</p>
+      <Sent title={contact.successTitle}>
+        <p className="ws-body">{contact.successText}</p>
       </Sent>
     )
   }
+
+  const errorParts = splitAt(contact.error, 'email')
 
   return (
     <form className="ws-form" onSubmit={submit} noValidate>
@@ -82,10 +91,10 @@ export function ContactForm({ successPath, salesEmail }: { successPath?: string 
       </p>
 
       <fieldset className="ws-form__intent">
-        <legend className="rv-label">What can we help with?</legend>
+        <legend className="rv-label">{contact.intentLegend}</legend>
         <label className="rv-check">
           <input type="radio" name="intent" value="demo" checked={intent === 'demo'} onChange={() => setIntent('demo')} />{' '}
-          Book a demo
+          {contact.intentDemo}
         </label>
         <label className="rv-check">
           <input
@@ -95,25 +104,33 @@ export function ContactForm({ successPath, salesEmail }: { successPath?: string 
             checked={intent === 'question'}
             onChange={() => setIntent('question')}
           />{' '}
-          Ask a question
+          {contact.intentQuestion}
         </label>
       </fieldset>
 
       <div className="ws-form__row">
-        <Field name="name" label="Name" autoComplete="name" error={errors.name} required />
-        <Field name="email" label="Work email" type="email" autoComplete="email" error={errors.email} required />
+        <Field prefix="f" name="name" label={labels.name} autoComplete="name" error={errors.name} required />
+        <Field
+          prefix="f"
+          name="email"
+          label={labels.email}
+          type="email"
+          autoComplete="email"
+          error={errors.email}
+          required
+        />
       </div>
       <div className="ws-form__row">
-        <Field name="company" label="Company" autoComplete="organization" />
+        <Field prefix="f" name="company" label={labels.company} autoComplete="organization" />
         <div className="rv-field">
           <label className="rv-label" htmlFor="f-team">
-            Your team
+            {labels.team}
           </label>
           <select className="rv-select" id="f-team" name="team" defaultValue="">
             <option value="" disabled>
-              Choose one
+              {labels.choose}
             </option>
-            {TEAMS.map((t) => (
+            {contact.teams.map((t) => (
               <option key={t}>{t}</option>
             ))}
           </select>
@@ -121,75 +138,29 @@ export function ContactForm({ successPath, salesEmail }: { successPath?: string 
       </div>
       <div className="rv-field">
         <label className="rv-label" htmlFor="f-message">
-          How does your team generate revenue today? <span className="rv-optional">Optional</span>
+          {contact.messageLabel} <span className="rv-optional">{labels.optional}</span>
         </label>
         <textarea className="rv-textarea" id="f-message" name="message" rows={4} />
       </div>
       {state === 'error' && (
         <p className="rv-error" role="alert">
           <Icon name="warning" size={16} />
-          {serverMessage ?? `The message did not send. Try again, or email ${salesEmail}.`}
+          {serverMessage ??
+            (errorParts ? (
+              <>
+                {errorParts[0]}
+                <a href={`mailto:${salesEmail}`}>{salesEmail}</a>
+                {errorParts[1]}
+              </>
+            ) : (
+              contact.error
+            ))}
         </p>
       )}
       <div className="ws-actions">
-        <button
-          type="submit"
-          className="rv-btn rv-btn--l"
-          aria-busy={state === 'sending' || undefined}
-          aria-disabled={state === 'sending' || undefined}
-        >
-          {state === 'sending' ? 'Sending' : 'Send'}
-        </button>
-        <p className="ws-small">
-          We use your details only to reply. See the <Link href="/legal/privacy-policy">privacy policy</Link>.
-        </p>
+        <SubmitButton sending={state === 'sending'} text={text} label={contact.submit} className="rv-btn rv-btn--l" />
+        <PrivacyNote note={contact.privacyNote} text={text} />
       </div>
     </form>
-  )
-}
-
-function Field({
-  name,
-  label,
-  type = 'text',
-  autoComplete,
-  error,
-  required,
-}: {
-  name: string
-  label: string
-  type?: string
-  autoComplete?: string
-  error?: string
-  required?: boolean
-}) {
-  const id = `f-${name}`
-  return (
-    <div className="rv-field">
-      <label className="rv-label" htmlFor={id}>
-        {label}
-        {required && (
-          <span className="rv-required" aria-hidden="true">
-            *
-          </span>
-        )}
-      </label>
-      <input
-        className="rv-input rv-input--l"
-        id={id}
-        name={name}
-        type={type}
-        autoComplete={autoComplete}
-        required={required}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-err` : undefined}
-      />
-      {error && (
-        <p className="rv-error" id={`${id}-err`}>
-          <Icon name="warning" size={16} />
-          {error}
-        </p>
-      )}
-    </div>
   )
 }

@@ -3,6 +3,8 @@ import Link from 'next/link'
 import type { Resource } from '@/payload-types'
 import { Media } from '@/components/Media'
 import { RESOURCE_TYPES, isGated } from '@/lib/v2/resources'
+import { getSiteText } from '@/lib/v2/site'
+import type { FormText } from '@/lib/v2/siteText'
 
 import { Icon } from '../Icon'
 import { Closing } from '../sections'
@@ -10,9 +12,10 @@ import { ResourceCard, ResourceCover } from '../resources/ResourceIndex'
 import { ResourceForm } from '../resources/ResourceForm'
 
 /** /resources/<type>/<slug>: a gated download, or a customer story. */
-export function ResourcePage({ resource: r, more }: { resource: Resource; more: Resource[] }) {
+export async function ResourcePage({ resource: r, more }: { resource: Resource; more: Resource[] }) {
   const t = RESOURCE_TYPES[r.type]
   const gated = isGated(r)
+  const { forms } = await getSiteText()
   return (
     <>
       <article>
@@ -31,7 +34,7 @@ export function ResourcePage({ resource: r, more }: { resource: Resource; more: 
             {gated ? <GatedHead r={r} /> : <StoryHead r={r} />}
           </div>
         </header>
-        {gated ? <GatedBody r={r} /> : <StoryBody r={r} />}
+        {gated ? <GatedBody r={r} forms={forms} /> : <StoryBody r={r} />}
       </article>
 
       {more.length > 0 && (
@@ -80,7 +83,7 @@ function GatedHead({ r }: { r: Resource }) {
   )
 }
 
-function GatedBody({ r }: { r: Resource }) {
+function GatedBody({ r, forms }: { r: Resource; forms: FormText }) {
   const t = RESOURCE_TYPES[r.type]
   const cover = r.cover && typeof r.cover === 'object' ? r.cover : null
   const inside = r.inside ?? []
@@ -180,6 +183,7 @@ function GatedBody({ r }: { r: Resource }) {
             title={r.title}
             heading={t.formTitle}
             submit={t.submit}
+            text={forms}
           />
         </aside>
       )}

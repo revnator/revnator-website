@@ -8,6 +8,7 @@ import { Media } from '@/components/Media'
 import { Cta } from './Cta'
 import { Icon } from './Icon'
 import { getShellActions } from '@/lib/v2/shell'
+import { getSiteText } from '@/lib/v2/site'
 import { Steps } from './Steps'
 
 // Shared v2 page sections, ported from v2/src/components/sections.tsx and
@@ -248,28 +249,28 @@ export function CapabilityTiles({ items, headingLevel = 3 }: { items: Capability
   )
 }
 
-const OFFER = [
-  'Sign up for the beta',
-  'A 30-minute call to map your revenue process',
-  'Your workspace, set up with your own data',
-]
-
 /**
  * The closing on collection pages. Each page type uses its own variant so
  * the end of a page doesn't repeat the end of the last one:
  * - cover: the dark field with the early-access steps (solutions, use cases).
  * - band: a light band with the steps in a row (modules).
  * - strip: one dark row, heading and actions only (capabilities).
+ * A heading or text the page sets wins; otherwise both come from
+ * Settings → Site settings → Closing, as do the steps.
  */
-export function Closing({
-  title = 'Run your revenue on one platform',
-  lead = 'Revnator is in early access. Sign up and we set up your workspace with you.',
+export async function Closing({
+  title: pageTitle,
+  lead: pageLead,
   variant = 'cover',
 }: {
-  title?: string
-  lead?: string
+  title?: string | null
+  lead?: string | null
   variant?: 'cover' | 'band' | 'strip'
 }) {
+  const { closing } = await getSiteText()
+  const title = pageTitle?.trim() || closing.title
+  const lead = pageLead?.trim() || closing.lead
+  const offer = closing.steps
   if (variant === 'band') {
     return (
       <section className="ws-section ws-endband" aria-labelledby="closing-title">
@@ -286,7 +287,7 @@ export function Closing({
             </div>
           </div>
           <ol className="ws-endband__steps">
-            {OFFER.map((o, i) => (
+            {offer.map((o, i) => (
               <li key={o}>
                 <span className="ws-endband__n">{String(i + 1).padStart(2, '0')}</span>
                 {o}
@@ -314,7 +315,6 @@ export function Closing({
       </section>
     )
   }
-  const offer = OFFER
   return (
     <section className="ws-closing ws-field ws-field--cover" aria-labelledby="closing-title">
       <div className="ws-wrap ws-closing__inner">
