@@ -39,6 +39,13 @@ const TERMS: [RegExp, Replacer][] = [
   [/\bAI (?:features )?(?:is |are )?included on every plan\b/g, 'Revenue Intelligence comes with the Pro plan'],
   [/\bwith AI (?:features )?(?:included )?on every plan\b/g, 'with Revenue Intelligence on the Pro plan'],
   // "AI-native" puts AI in the headline (PRODUCT.md): the platform has intelligence built in.
+  // Phrases first, so the catch-all below never leaves "What actually means".
+  [/\bWhat AI[- ]native (actually )?means\b/gi, (_m: string, a = '') => `What built-in intelligence ${a.toLowerCase()}means`],
+  [/\bwhat AI[- ]native means\b/g, 'what built-in intelligence means'],
+  [/\bis genuinely AI[- ]native,? and\b/g, 'has intelligence built in, and'],
+  [/\bbuilt AI[- ]native from\b/g, 'built with intelligence in every module from'],
+  [/\btruly AI[- ]native\b/g, 'built with intelligence inside'],
+  [/\bNo AI, AI Add-On, AI-Native\b/g, 'no AI, AI add-on, intelligence built in'],
   [/\b(affordable|unified), AI[- ]native platform\b/g, '$1 platform with intelligence built in'],
   [/\ban AI[- ]native platform\b/gi, 'a platform with intelligence built in'],
   [/\bAI[- ]native platforms\b/gi, 'platforms with intelligence built in'],
@@ -67,7 +74,8 @@ const PROPER = new Set(
     'Instantly', 'Lemlist', 'Zoho', 'Freshsales', 'Attio', 'Close', 'Einstein', 'OpenAI', 'ChatGPT', 'Claude', 'Anthropic',
     'Gemini', 'Mistral', 'Llama', 'Ollama', 'Copper', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
     'Sunday', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
-    'November', 'December', 'English', 'Markdown', 'Kanban', 'Webhooks', 'Cmd', 'Ctrl',
+    'November', 'December', 'English', 'Markdown', 'Kanban', 'Webhooks', 'Cmd', 'Ctrl', 'Breeze', 'Folk', 'Salesflare',
+    'Artisan', 'Hunter', 'Clearbit', 'Groq', 'Cohere', 'Desktop',
   ].map((w) => w.toLowerCase()),
 )
 // "Revenue" and "Intelligence" only keep their capitals as the module name.
@@ -75,10 +83,14 @@ const MODULE_NAME = /\bRevenue Intelligence\b/
 
 
 function keepCase(word: string, phrase: string): boolean {
-  const bare = word.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '')
+  // A possessive is judged on its name: "Revnator's" keeps its capital.
+  const bare = word.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '').replace(/['’]s$/, '')
   if (!bare) return true
   if (/\d/.test(bare)) return true
+  if (bare === 'I') return true
   if (bare.length > 1 && bare === bare.toUpperCase()) return true // CRM, AI, B2B
+  if (/^[A-Z]{2,}s$/.test(bare)) return true // SDRs, CRMs, APIs
+  if (/^[A-Z]{2,}[a-z]/.test(bare)) return true // OAuth
   if (/[a-z][A-Z]/.test(bare)) return true // HubSpot, LinkedIn, SaaS
   const lower = bare.toLowerCase()
   if ((lower === 'revenue' || lower === 'intelligence') && !MODULE_NAME.test(phrase)) return false
@@ -93,8 +105,8 @@ function isTitleCase(s: string): boolean {
   return caps / words.length >= 0.6
 }
 
-function sentenceCase(s: string): string {
-  if (!isTitleCase(s)) return s
+function sentenceCase(s: string, force = false): string {
+  if (!force && !isTitleCase(s)) return s
   let start = true
   return s
     .split(/(\s+)/)
@@ -162,3 +174,9 @@ const apply = (s: string, rules: [RegExp, Replacer][]) => rules.reduce((acc, [re
 const applyTerms = (s: string, o: TextOptions) => apply(o.category ? s : apply(s, MODULE_TERMS), TERMS)
 export const fixTitle = (s: string, o: TextOptions = {}) => sentenceCase(titleDashes(applyTerms(s, o)))
 export const fixBody = (s: string, o: TextOptions = {}) => bodyDashes(applyTerms(s, o))
+/**
+ * Headings are always short labels, so they get sentence case even when only
+ * a few words are capitalised ("A revenue platform Is Not Just a CRM"), which
+ * the Title Case test in fixTitle lets through.
+ */
+export const fixHeading = (s: string, o: TextOptions = {}) => sentenceCase(titleDashes(applyTerms(s, o)), true)

@@ -16,6 +16,11 @@
  *   platform, Revnator's "AI SDR" is Revenue Intelligence, and the v1 doc
  *   topics lose the "AI" headline (CLAUDE.md section 1).
  * - Trial wording becomes the early-access offer.
+ * - Positioning (positioning-text.ts): the "sales operating system" posts
+ *   become revenue operating system posts with new slugs (redirected in
+ *   redirects.ts), plan and setup claims match the current offer, Revnator is
+ *   never presented as an AI SDR, and module names are the current ones.
+ *   Headings always get sentence case.
  *
  * Articles that announce v1 features as launched, with figures nobody can
  * verify, are set to draft rather than rewritten (hide, don't delete).
@@ -25,7 +30,8 @@
 import config from '@payload-config'
 import { getPayload, type CollectionSlug } from 'payload'
 
-import { fixBody, fixTitle, type TextOptions } from './editorial-text'
+import { fixBody, fixHeading, fixTitle, type TextOptions } from './editorial-text'
+import { META, fixPositioning, fixTags, findPost, matched, EXACT } from './positioning-text'
 
 if (process.env.PAYLOAD_DB_PUSH !== 'true') {
   console.error('editorial:v2 only runs against a personal database branch (PAYLOAD_DB_PUSH=true in .env.local).')
@@ -47,9 +53,15 @@ function fixRich(node: Node, o: TextOptions, inHeading = false): Node {
   const heading = inHeading || node.type === 'heading'
   const next: Node = { ...node }
   if (typeof node.text === 'string' && node.type === 'text') {
-    next.text = heading ? fixTitle(node.text, o) : fixBody(node.text, o)
+    next.text = fixPositioning(heading ? fixHeading(node.text, o) : fixBody(node.text, o))
     if (VERBOSE && next.text !== node.text) {
-      samples.push(`    ${heading ? 'h' : 'p'}: "${node.text.slice(0, 90)}" → "${String(next.text).slice(0, 90)}"`)
+      // Show the text around the first difference, not the start of the paragraph.
+      const a = node.text
+      const b = String(next.text)
+      let i = 0
+      while (i < a.length && a[i] === b[i]) i++
+      const from = Math.max(0, i - 40)
+      samples.push(`    ${heading ? 'h' : 'p'}: "…${a.slice(from, i + 110)}" → "…${b.slice(from, i + 150)}"`)
     }
   }
   if (Array.isArray(node.children)) next.children = node.children.map((c) => fixRich(c, o, heading))
@@ -81,18 +93,42 @@ const TO_DRAFT: Partial<Record<CollectionSlug, string[]>> = {
   'news-articles': ['revnator-launches-ai-sdr-module'],
 }
 
-function fixDoc(doc: Record<string, unknown>): Record<string, unknown> {
+function fixDoc(doc: Record<string, unknown>, collection: CollectionSlug): Record<string, unknown> {
   const o: TextOptions = { category: CATEGORY_POSTS.has(String(doc.slug)) }
+  const title = (s: string) => fixPositioning(fixTitle(s, o))
+  const body = (s: string) => fixPositioning(fixBody(s, o))
   const data: Record<string, unknown> = {}
-  for (const k of TITLE_FIELDS) if (typeof doc[k] === 'string') data[k] = fixTitle(doc[k] as string, o)
-  for (const k of BODY_FIELDS) if (typeof doc[k] === 'string') data[k] = fixBody(doc[k] as string, o)
+  for (const k of TITLE_FIELDS) if (typeof doc[k] === 'string') data[k] = title(doc[k] as string)
+  for (const k of BODY_FIELDS) if (typeof doc[k] === 'string') data[k] = body(doc[k] as string)
   for (const k of RICH_FIELDS) if (doc[k] && typeof doc[k] === 'object') data[k] = fixRich(doc[k] as Node, o)
   const meta = doc.meta as Record<string, unknown> | undefined
   if (meta && typeof meta === 'object') {
     data.meta = {
       ...meta,
-      ...(typeof meta.title === 'string' ? { title: fixTitle(meta.title, o) } : {}),
-      ...(typeof meta.description === 'string' ? { description: fixBody(meta.description, o) } : {}),
+      ...(typeof meta.title === 'string' ? { title: title(meta.title) } : {}),
+      ...(typeof meta.description === 'string' ? { description: body(meta.description) } : {}),
+    }
+  }
+  if (collection === 'blog-posts') {
+    // Posts that change identity (positioning-text.ts) take their fields as written there.
+    const post = findPost(String(doc.slug))
+    const extra = { ...(post ?? {}), ...(META[String(doc.slug)] ?? {}) }
+    if (extra.slug) data.slug = extra.slug
+    if (extra.title) data.title = extra.title
+    if (extra.excerpt) data.excerpt = extra.excerpt
+    if (extra.metaTitle || extra.metaDescription) {
+      data.meta = {
+        ...((data.meta as Record<string, unknown>) ?? meta ?? {}),
+        ...(extra.metaTitle ? { title: extra.metaTitle } : {}),
+        ...(extra.metaDescription ? { description: extra.metaDescription } : {}),
+      }
+    }
+    if (Array.isArray(doc.tags)) {
+      const old = doc.tags as { id?: string; text: string }[]
+      const texts = extra.tags ?? fixTags(old.map((t) => t.text))
+      const ids = new Map(old.map((t) => [t.text, t.id]))
+      // Tags that stay keep their row id, so the admin history reads cleanly.
+      data.tags = texts.map((text) => (ids.get(text) ? { id: ids.get(text), text } : { text }))
     }
   }
   // Only the fields that changed.
@@ -111,7 +147,7 @@ async function run(): Promise<void> {
     let changed = 0
     for (const raw of docs) {
       const doc = raw as unknown as Record<string, unknown>
-      const data = fixDoc(doc)
+      const data = fixDoc(doc, collection)
       const draft = TO_DRAFT[collection]?.includes(String(doc.slug)) && doc.status === 'published'
       if (draft) data.status = 'draft'
       if (!Object.keys(data).length) continue
@@ -137,6 +173,10 @@ async function run(): Promise<void> {
     console.log(`${collection}: ${changed} of ${docs.length} documents ${WRITE ? 'updated' : 'would change'}`)
     total += changed
   }
+  // An exact replacement that found nothing is either done already or its
+  // text is split across formatting; the second case needs a look.
+  const unmatched = EXACT.map(([from]) => from).filter((from) => !matched.has(from))
+  if (VERBOSE && unmatched.length) console.log(`Exact replacements with no match (${unmatched.length}):\n${unmatched.map((u) => `  - ${u.slice(0, 100)}`).join('\n')}`)
   console.log(WRITE ? `Done: ${total} documents updated.` : `Dry run: ${total} documents would change. Set EDITORIAL_WRITE=1 to apply.`)
   process.exit(0)
 }
