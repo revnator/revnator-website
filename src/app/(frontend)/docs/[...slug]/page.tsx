@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { NOT_FOUND_METADATA, pageMetadata } from '@/lib/v2/seo'
+import { DESCRIPTION_MIN, NOT_FOUND_METADATA, pageMetadata, richTextLead } from '@/lib/v2/seo'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 
@@ -30,9 +30,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     const page = await getDocPage(slug[0], slug[1])
     if (!page) return NOT_FOUND_METADATA
     const section = typeof page.section === 'object' ? page.section : null
+    const lead = richTextLead(page.body)
     return pageMetadata({
       title: page.meta?.title || (section ? `${page.title} · ${section.title}` : page.title),
-      description: page.meta?.description || `How to use ${page.title.toLowerCase()} in Revnator.`,
+      description:
+        page.meta?.description ||
+        (lead && lead.length >= DESCRIPTION_MIN ? lead : null) ||
+        `${page.title} in the Revnator documentation${section ? `, ${section.title}` : ''}: ${lead ?? 'a step-by-step guide.'}`,
       path: `/docs/${slug[0]}/${slug[1]}`,
     })
   } catch {

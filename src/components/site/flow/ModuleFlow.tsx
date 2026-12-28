@@ -28,7 +28,7 @@ export function ModuleFlow({ module: m, name }: { module: Module; name: string }
       <div className="ws-wrap">
         <div className="ws-head ws-head--split">
           <h2 id="flow-title" className="ws-h2">
-            Where {name.toLowerCase()} fits
+            Where {name} fits
           </h2>
           {caption && <p className="ws-lead">{caption}</p>}
         </div>

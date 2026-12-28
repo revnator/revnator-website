@@ -15,6 +15,16 @@ export const navSourceOptions = [
   { label: 'All resource types', value: 'resourceTypes' },
 ]
 
+/** Puts a typed link in front of the automatic ones instead of after them. */
+export const beforeAuto: Field = {
+  name: 'beforeAuto',
+  type: 'checkbox',
+  label: 'Show before the automatic links',
+  admin: {
+    description: 'Only matters when the group or column has an automatic source.',
+  },
+}
+
 const navLinks: ArrayField = {
   name: 'links',
   type: 'array',
@@ -33,6 +43,7 @@ const navLinks: ArrayField = {
       ],
     },
     { name: 'text', type: 'text', admin: { description: 'Optional one-line description under the label.' } },
+    beforeAuto,
   ],
 }
 
@@ -99,6 +110,11 @@ const v2Fields: Field[] = [
                       { name: 'href', type: 'text', admin: { width: '30%' } },
                     ],
                   },
+                  {
+                    name: 'linkLabel',
+                    type: 'text',
+                    admin: { placeholder: 'Read more', description: 'The words at the foot of the card. Empty shows "Read more".' },
+                  },
                 ],
               },
               plainLink('overview', 'Link at the foot of the panel'),
@@ -108,19 +124,46 @@ const v2Fields: Field[] = [
       },
       {
         label: 'Buttons',
+        description:
+          'The two buttons in the header. The same pair is used in page heroes and in the footer, so change them here once.',
         fields: [
           {
             type: 'row',
             fields: [
-              { name: 'loginText', type: 'text', defaultValue: 'Log in', admin: { width: '50%' } },
-              { name: 'loginHref', type: 'text', defaultValue: 'https://app.revnator.com/login', admin: { width: '50%' } },
+              {
+                name: 'primaryCtaText',
+                label: 'Main button text',
+                type: 'text',
+                defaultValue: 'Sign up for beta',
+                admin: { width: '50%' },
+              },
+              {
+                name: 'primaryCtaHref',
+                label: 'Main button link',
+                type: 'text',
+                defaultValue: '/get-started',
+                admin: { width: '50%' },
+              },
             ],
           },
           {
             type: 'row',
             fields: [
-              { name: 'primaryCtaText', type: 'text', defaultValue: 'Book a demo', admin: { width: '50%' } },
-              { name: 'primaryCtaHref', type: 'text', defaultValue: '/contact?intent=demo', admin: { width: '50%' } },
+              // Stored in the v1 "login" columns, so existing data carries over.
+              {
+                name: 'loginText',
+                label: 'Second button text',
+                type: 'text',
+                defaultValue: 'Book a demo',
+                admin: { width: '50%', description: 'The quieter button. Leave empty to hide it.' },
+              },
+              {
+                name: 'loginHref',
+                label: 'Second button link',
+                type: 'text',
+                defaultValue: '/contact?intent=demo',
+                admin: { width: '50%' },
+              },
             ],
           },
         ],

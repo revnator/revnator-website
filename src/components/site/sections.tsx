@@ -7,7 +7,7 @@ import { Media } from '@/components/Media'
 
 import { Cta } from './Cta'
 import { Icon } from './Icon'
-import { links } from './shell'
+import { getShellActions } from '@/lib/v2/shell'
 import { Steps } from './Steps'
 
 // Shared v2 page sections, ported from v2/src/components/sections.tsx and
@@ -52,15 +52,19 @@ export function PageHero({
   )
 }
 
-export function HeroActions({ surface = 'dark' }: { surface?: 'dark' | 'light' }) {
+/** The header's two buttons (Settings → Header → Buttons), sized for a hero. */
+export async function HeroActions({ surface = 'dark' }: { surface?: 'dark' | 'light' }) {
+  const { primary, secondary } = await getShellActions()
   return (
     <>
-      <Cta href={links.beta} kind={surface === 'dark' ? 'light' : 'primary'}>
-        Sign up for beta
+      <Cta href={primary.href} kind={surface === 'dark' ? 'light' : 'primary'}>
+        {primary.label}
       </Cta>
-      <Cta href={links.demo} kind={surface === 'dark' ? 'outline-light' : 'secondary'}>
-        Book a demo
-      </Cta>
+      {secondary && (
+        <Cta href={secondary.href} kind={surface === 'dark' ? 'outline-light' : 'secondary'}>
+          {secondary.label}
+        </Cta>
+      )}
     </>
   )
 }
@@ -118,38 +122,37 @@ export function PointRows({ items }: { items: PointRow[] }) {
   )
 }
 
-/** Cards for the modules inside a capability. */
+/**
+ * Chosen modules as rows: icon and name, what it does, up to three
+ * highlights. Rows instead of equal cards, so the list reads like the
+ * platform's own index (ModuleIndex) rather than a grid of tiles.
+ */
 export function ModuleTiles({ items, headingLevel = 3 }: { items: Module[]; headingLevel?: 2 | 3 }) {
   const H = `h${headingLevel}` as 'h2' | 'h3'
   return (
-    <ul className="ws-tiles">
+    <ul className="ws-irows">
       {items.map((m) => {
         const short = m.shortName || m.name
         return (
           <li key={m.slug}>
-            <Link className="rv-tile ws-tile" href={`/platform/${m.slug}`}>
-              <div className="rv-tile__panel">
-                <span className="ws-tile__icon">
-                  <Icon name={m.designIcon ?? FALLBACK_ICON} size={24} />
-                </span>
-                <H className="rv-tile__title">{short}</H>
-                <p className="rv-tile__text">{m.lead || m.shortDescription}</p>
+            <Link className="ws-irow" href={`/platform/${m.slug}`}>
+              <Icon name={m.designIcon ?? FALLBACK_ICON} size={24} className="ws-irow__icon" />
+              <div className="ws-irow__name">
+                <H className="ws-h4">{short}</H>
+              </div>
+              <div className="ws-irow__body">
+                <p className="ws-small">{m.lead || m.shortDescription}</p>
                 {m.highlights && m.highlights.length > 0 && (
-                  <ul className="rv-tile__tags">
+                  <span className="ws-irow__tags">
                     {m.highlights.slice(0, 3).map((h) => (
-                      <li key={h.id ?? h.text} className="rv-tag rv-tag--s">
+                      <span key={h.id ?? h.text} className="rv-tag rv-tag--s">
                         {h.text}
-                      </li>
+                      </span>
                     ))}
-                  </ul>
+                  </span>
                 )}
               </div>
-              <div className="rv-tile__foot">
-                <span>Explore {short.toLowerCase()}</span>
-                <span className="rv-tile__go" aria-hidden="true">
-                  <Icon name="arrow-right" size={16} />
-                </span>
-              </div>
+              <Icon name="arrow-right" size={16} className="ws-irow__go" />
             </Link>
           </li>
         )
@@ -215,34 +218,33 @@ export function ModuleIndex({
   )
 }
 
-/** Cards for capabilities, in the same tile style as modules. */
+/**
+ * The capabilities as a numbered index, in platform order: number, name,
+ * one-line summary. Same row pattern as ModuleTiles.
+ */
 export function CapabilityTiles({ items, headingLevel = 3 }: { items: Capability[]; headingLevel?: 2 | 3 }) {
   const H = `h${headingLevel}` as 'h2' | 'h3'
   return (
-    <ul className="ws-tiles">
-      {items.map((c) => (
+    <ol className="ws-irows ws-irows--numbered">
+      {items.map((c, i) => (
         <li key={c.slug}>
-          <Link className="rv-tile ws-tile" href={`/platform/${c.slug}`}>
-            <div className="rv-tile__panel">
-              <span className="ws-tile__icon">
-                <Icon name={c.icon} size={24} />
-              </span>
-              <H className="rv-tile__title">{c.name}</H>
-              <p className="rv-tile__text">{c.summary}</p>
+          <Link className="ws-irow" href={`/platform/${c.slug}`}>
+            <span className="ws-irow__n" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <div className="ws-irow__name">
+              <Icon name={c.icon} size={20} className="ws-irow__icon" />
+              <H className="ws-h4">{c.name}</H>
+              {c.status === 'beta' && <span className="rv-tag rv-tag--s rv-tag--ai">Beta</span>}
             </div>
-            <div className="rv-tile__foot">
-              <span>
-                Explore {c.name.toLowerCase()}
-                {c.status === 'beta' && <span className="rv-tag rv-tag--s rv-tag--ai ws-tile__beta">Beta</span>}
-              </span>
-              <span className="rv-tile__go" aria-hidden="true">
-                <Icon name="arrow-right" size={16} />
-              </span>
+            <div className="ws-irow__body">
+              <p className="ws-small">{c.summary}</p>
             </div>
+            <Icon name="arrow-right" size={16} className="ws-irow__go" />
           </Link>
         </li>
       ))}
-    </ul>
+    </ol>
   )
 }
 

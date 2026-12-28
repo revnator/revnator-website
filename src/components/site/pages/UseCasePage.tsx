@@ -1,14 +1,15 @@
 import Link from 'next/link'
 
+import { getShellActions } from '@/lib/v2/shell'
 import type { Module, UseCase } from '@/payload-types'
 
 import { Cta } from '../Cta'
 import { Icon } from '../Icon'
-import { links } from '../shell'
 import { Closing, Crumbs, ModuleTiles, PageHero, PointRows } from '../sections'
 
 /** /use-cases/<slug>: one job, the problems behind it, and the modules that solve it. */
-export function UseCasePage({ useCase: u }: { useCase: UseCase }) {
+export async function UseCasePage({ useCase: u }: { useCase: UseCase }) {
+  const { primary } = await getShellActions()
   const name = u.shortName || u.name
   const problems = u.problems ?? []
   const sections = u.sections ?? []
@@ -26,8 +27,8 @@ export function UseCasePage({ useCase: u }: { useCase: UseCase }) {
         ]}
       />
       <PageHero eyebrow={u.badge || 'Use case'} title={u.pageTitle || u.heroHeading} lead={u.lead || u.heroDescription}>
-        <Cta href={links.beta} kind="light">
-          Sign up for beta
+        <Cta href={primary.href} kind="light">
+          {primary.label}
         </Cta>
         <Cta href="/platform" kind="outline-light">
           See the platform

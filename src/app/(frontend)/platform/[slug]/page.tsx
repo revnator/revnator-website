@@ -5,7 +5,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import type { Module } from '@/payload-types'
 import { getOgImageUrl } from '@/lib/getOgImageUrl'
-import { NOT_FOUND_METADATA, pageMetadata } from '@/lib/v2/seo'
+import { NOT_FOUND_METADATA, pageMetadata, preferDescription } from '@/lib/v2/seo'
 
 import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 import { CapabilityPage } from '@/components/site/pages/CapabilityPage'
@@ -59,7 +59,7 @@ export async function generateMetadata({
       const og = getOgImageUrl(capability.meta?.image)
       return pageMetadata({
         title: capability.meta?.title || capability.name,
-        description: capability.meta?.description || capability.lead,
+        description: preferDescription(capability.meta?.description, capability.lead),
         path: `/platform/${capability.slug}`,
         image: og,
       })
@@ -68,7 +68,7 @@ export async function generateMetadata({
     if (!m) return NOT_FOUND_METADATA
 
     const title = m.meta?.title || m.shortName || m.name
-    const description = m.meta?.description || m.lead || m.heroDescription
+    const description = preferDescription(m.meta?.description, m.lead || m.heroDescription)
     const og = getOgImageUrl(m.meta?.image)
     return pageMetadata({ title, description, path: `/platform/${m.slug}`, image: og })
   } catch {

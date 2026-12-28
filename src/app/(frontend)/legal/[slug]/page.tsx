@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { NOT_FOUND_METADATA, pageMetadata } from '@/lib/v2/seo'
+import { DESCRIPTION_MIN, NOT_FOUND_METADATA, pageMetadata } from '@/lib/v2/seo'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
@@ -25,9 +25,18 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     const { slug } = await params
     const d = await getLegalDoc(slug)
     if (!d) return NOT_FOUND_METADATA
+    // The list subtitle (`description`) is a short phrase; for search, extend
+    // it with the document's name and date when it is that short.
+    const short = (d.description ?? '').trim().replace(/\.$/, '')
+    const date = d.effectiveDate || d.lastUpdated
+    const description =
+      d.meta?.description ||
+      (short.length >= DESCRIPTION_MIN
+        ? short
+        : `${short ? `${short}. ` : ''}One of the Revnator legal documents${date ? `, in effect from ${formatDate(date)}` : ''}, with how to contact us about it.`)
     return pageMetadata({
       title: d.meta?.title || d.title,
-      description: d.meta?.description || d.description,
+      description,
       path: `/legal/${d.slug}`,
     })
   } catch {

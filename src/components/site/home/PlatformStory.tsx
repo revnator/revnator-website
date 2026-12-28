@@ -11,11 +11,12 @@ import { Logo } from '../Logo';
 // dock onto one platform, the work flows up through the platform's layers
 // (the six capabilities), and Revenue opens into its three outcomes.
 //
-// One timer `t` (ms) drives everything. Every state below is derived from
+// One clock `t` (ms) drives everything. Every state below is derived from
 // it and written to data attributes; CSS does all the motion (transform and
-// opacity). The story loops: the stage fades out over the last FADE ms,
-// holds hidden for HOLD ms with motion off so the pieces snap back unseen,
-// then fades in again.
+// opacity). The clock runs on requestAnimationFrame but React only renders
+// when a derived step changes (scene, phase, Revenue's arrival), about 15
+// times in the whole story. The tab bars fill by CSS animation. The story
+// plays once and stops on the finished state; the tabs and Replay rerun it.
 //
 // Server render, no-JS and reduced motion show the finished state.
 // Northwind Logistics and its figures are an example.
@@ -43,12 +44,10 @@ const SCENES: Scene[] = [
 const DONE_CAPTION = 'One platform under every revenue team. Revenue that is autonomous, accelerated and amplified.';
 
 const STARTS = SCENES.map((_, i) => SCENES.slice(0, i).reduce((n, s) => n + s.ms, 0));
-const LOOP = SCENES.reduce((n, s) => n + s.ms, 0); // 25.2s
+const TOTAL = SCENES.reduce((n, s) => n + s.ms, 0); // 25.2s
 const LAST = SCENES.length - 1;
 const CAPS = 3; // the scene in which the platform layers build up
-const TICK = 100;
-const FADE = 400;
-const HOLD = 200;
+const REV_IN = 300; // Revenue arrives this many ms into the first scene
 
 // Phases of the capabilities scene, in ms from its start. `phase` is how
 // many have passed: 1 stack opens, 2 Integration, 3 shared record,
@@ -93,7 +92,29 @@ const OUTCOMES: { word: string; icon: IconName; text: string }[] = [
 ];
 
 const on = (v: boolean): '' | undefined => (v ? '' : undefined);
-const vars = (v: Record<string, number>): CSSProperties => v as CSSProperties;
+const vars = (v: Record<string, number | string>): CSSProperties => v as CSSProperties;
+
+type Step = { scene: number; ms: number; phase: number };
+
+function stepAt(t: number): Step {
+  let scene = 0;
+  for (let i = LAST; i >= 0; i--) {
+    if (t >= STARTS[i]) {
+      scene = i;
+      break;
+    }
+  }
+  const ms = t - STARTS[scene];
+  const phase = scene > CAPS ? FULL : scene < CAPS ? 0 : PHASES.filter((p) => ms >= p).length;
+  return { scene, ms, phase };
+}
+
+// Two clock values with the same key render the same frame (the tab bars
+// aside, which CSS fills), so React only renders when the key changes.
+const keyAt = (t: number): string => {
+  const s = stepAt(t);
+  return `${s.scene}.${s.phase}.${s.scene === 0 && s.ms >= REV_IN ? 1 : 0}.${t >= TOTAL ? 1 : 0}`;
+};
 
 function Packets({ show }: { show: boolean }): ReactElement | null {
   if (!show) return null;
@@ -135,27 +156,31 @@ export function PlatformStory(): ReactElement {
   const [done, setDone] = useState(true);
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
-  // Bumped on every jump so the timer restarts from the new `t`.
+  // Bumped on every jump so the clock and the tab bar restart from the new `t`.
   const [run, setRun] = useState(0);
   const [inView, setInView] = useState(true);
+  // False under reduced motion: tabs show a scene's end state, bars are static.
+  const [motion, setMotion] = useState(false);
   // Stage width in px, for the Revenue box's scale in the first two scenes.
   const [sw, setSw] = useState<number | null>(null);
-  const reduced = useRef(false);
   const root = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  // The precise clock; `t` is only updated when its key changes.
+  const clock = useRef(0);
 
   // Before first paint, rewind so the finished state never flashes.
   useLayoutEffect(() => {
-    reduced.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setMotion(true);
     setDone(false);
     setT(0);
+    clock.current = 0;
     // On first load, wait for the intro loader (html[data-intro], about
-    // 1.5s). After a client-side navigation, start after 300ms.
+    // 800ms). After a client-side navigation, start after 300ms.
     const d = document.documentElement;
     const stamp = Number(d.getAttribute('data-intro'));
     if (stamp && Date.now() - stamp > 4000) d.removeAttribute('data-intro');
-    const wait = d.hasAttribute('data-intro') ? Math.max(300, 1500 - (Date.now() - stamp)) : 300;
+    const wait = d.hasAttribute('data-intro') ? Math.max(300, 800 - (Date.now() - stamp)) : 300;
     const id = window.setTimeout(() => setPlaying(true), wait);
     return () => window.clearTimeout(id);
   }, []);
@@ -164,7 +189,7 @@ export function PlatformStory(): ReactElement {
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const onChange = (): void => {
-      reduced.current = mq.matches;
+      setMotion(!mq.matches);
       if (mq.matches) {
         setPlaying(false);
         setDone(true);
@@ -200,38 +225,37 @@ export function PlatformStory(): ReactElement {
     return () => ro.disconnect();
   }, []);
 
-  // `t` follows the clock in 100ms steps, measured from when play started,
-  // so late or throttled ticks never stretch the story.
-  const tRef = useRef(t);
-  useEffect(() => {
-    tRef.current = t;
-  }, [t]);
+  // The clock is measured from when play (re)started, so late or throttled
+  // frames never stretch the story. At the end it stops on the finished state.
   useEffect(() => {
     if (!playing || !inView) return;
-    const from = tRef.current;
+    const from = clock.current;
     const start = performance.now();
-    const id = window.setInterval(() => {
-      setT(from + Math.floor((performance.now() - start) / TICK) * TICK);
-    }, TICK);
-    return () => window.clearInterval(id);
+    let key = keyAt(from);
+    let frame = 0;
+    const tick = (now: number): void => {
+      const next = Math.min(TOTAL, from + now - start);
+      clock.current = next;
+      if (next >= TOTAL) {
+        setT(TOTAL);
+        setDone(true);
+        setPlaying(false);
+        return;
+      }
+      const k = keyAt(next);
+      if (k !== key) {
+        key = k;
+        setT(next);
+      }
+      frame = window.requestAnimationFrame(tick);
+    };
+    frame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frame);
   }, [playing, run, inView]);
 
   // Everything below is derived from `t`.
-  const lt = t % LOOP;
-  let scene = LAST;
-  if (!done) {
-    for (let i = LAST; i >= 0; i--) {
-      if (lt >= STARTS[i]) {
-        scene = i;
-        break;
-      }
-    }
-  }
-  const ms = done ? SCENES[LAST].ms : lt - STARTS[scene];
-  const phase = scene > CAPS ? FULL : scene < CAPS ? 0 : PHASES.filter((p) => ms >= p).length;
+  const { scene, ms, phase } = done ? { scene: LAST, ms: SCENES[LAST].ms, phase: FULL } : stepAt(t);
   const joined = scene >= 2;
-  const fade = !done && lt >= LOOP - FADE;
-  const reset = !done && t >= LOOP && lt < HOLD;
   const paused = !done && (!playing || !inView);
   // Platform and capability blocks carry the Lagoon current square. The gold
   // Revenue box and the team cards carry their own squares (owner decision,
@@ -243,17 +267,18 @@ export function PlatformStory(): ReactElement {
 
   const jump = (i: number): void => {
     setDone(false);
-    if (reduced.current) {
-      // No motion: show the scene's end state, before the loop fade.
-      setT(STARTS[i] + SCENES[i].ms - 500);
-      setPlaying(false);
-    } else {
-      setT(STARTS[i]);
-      setPlaying(true);
-    }
+    // No motion: show the scene's end state.
+    const to = motion ? STARTS[i] : STARTS[i] + SCENES[i].ms - 1;
+    clock.current = to;
+    setT(to);
+    setPlaying(motion);
     setRun((r) => r + 1);
   };
-  const control: [IconName, string] = playing ? ['pause', 'Pause'] : ['play', 'Play'];
+  const toggle = (): void => {
+    if (done) jump(0);
+    else setPlaying((p) => !p);
+  };
+  const control: [IconName, string] = done ? ['play', 'Replay'] : playing ? ['pause', 'Pause'] : ['play', 'Play'];
   const stageVars = sw ? vars({ '--sw': sw }) : undefined;
 
   return (
@@ -264,8 +289,6 @@ export function PlatformStory(): ReactElement {
       data-joined={on(joined)}
       data-done={on(done)}
       data-paused={on(paused)}
-      data-fade={on(fade)}
-      data-reset={on(reset)}
     >
       <div ref={stage} className="ws-pstory__stage" style={stageVars} aria-hidden="true">
         {TEAMS.map((tm, i) => (
@@ -443,7 +466,7 @@ export function PlatformStory(): ReactElement {
 
         <div
           className="ws-pstory__rev"
-          data-on={on(scene > 0 || ms >= 300)}
+          data-on={on(scene > 0 || ms >= REV_IN)}
           data-open={on(scene === LAST)}
         >
           <RevenueBody scene={scene} />
@@ -455,13 +478,17 @@ export function PlatformStory(): ReactElement {
       </div>
 
       <div className="ws-pstory__controls">
-        <button type="button" className="ws-pstory__play" onClick={() => setPlaying((p) => !p)}>
+        <button type="button" className="ws-pstory__play" onClick={toggle}>
           <Icon name={control[0]} size={16} />
           {control[1]}
         </button>
         <ol className="ws-pstory__tabs" aria-label="Explainer scenes">
           {SCENES.map((s, i) => {
+            // The current tab's bar fills by CSS animation over the scene's
+            // length (paused with the story); the others are full or empty.
+            const filling = motion && !done && i === scene;
             const p = done || i < scene ? 1 : i > scene ? 0 : ms / s.ms;
+            const bar = filling ? vars({ '--d': `${s.ms}ms` }) : vars({ '--p': Math.min(1, p) });
             return (
               <li key={s.name}>
                 <button
@@ -472,7 +499,7 @@ export function PlatformStory(): ReactElement {
                 >
                   <span className="ws-pstory__tab-name">{s.name}</span>
                   <span className="ws-pstory__tab-bar" aria-hidden="true">
-                    <i style={vars({ '--p': Math.min(1, p) })} />
+                    <i key={filling ? `run-${run}` : 'still'} data-fill={on(filling)} style={bar} />
                   </span>
                 </button>
               </li>

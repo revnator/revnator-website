@@ -7,7 +7,7 @@ import { type CSSProperties, type FocusEvent, useEffect, useRef, useState } from
 import { Cta } from './Cta'
 import { Icon } from './Icon'
 import { Logo } from './Logo'
-import type { NavItem, ShellActions } from './shell'
+import type { NavItem, ShellActions } from '@/lib/v2/shell'
 
 const isCurrent = (path: string, href: string) =>
   href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`)
@@ -101,16 +101,19 @@ export function SiteHeader({ nav, actions }: Props) {
         (item.feature && isCurrent(path, item.feature.href.split('#')[0])),
   )
 
-  const secondaryLink = (className: string) =>
-    isExternal(actions.secondary.href) ? (
-      <a className={className} href={actions.secondary.href}>
-        {actions.secondary.label}
+  const secondaryLink = (className: string) => {
+    const s = actions.secondary
+    if (!s) return null
+    return isExternal(s.href) ? (
+      <a className={className} href={s.href}>
+        {s.label}
       </a>
     ) : (
-      <Link className={className} href={actions.secondary.href}>
-        {actions.secondary.label}
+      <Link className={className} href={s.href}>
+        {s.label}
       </Link>
     )
+  }
 
   return (
     <header className="ws-header" ref={bar}>
@@ -198,7 +201,7 @@ export function SiteHeader({ nav, actions }: Props) {
                             </span>
                             <span className="ws-mega__feature-title">{item.feature.title}</span>
                             <span className="ws-mega__feature-go">
-                              Read more <Icon name="arrow-right" size={16} />
+                              {item.feature.linkLabel} <Icon name="arrow-right" size={16} />
                             </span>
                           </Link>
                         )}

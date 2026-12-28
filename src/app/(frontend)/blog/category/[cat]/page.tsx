@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     return c
       ? pageMetadata({
           title: `${c.name} articles`,
-          description: `Revnator articles on ${c.name.toLowerCase()}.`,
+          description: `Practical ${c.name.toLowerCase()} articles from the Revnator blog, for lean teams that run their revenue in one system, from first touch to renewal.`,
           path: `/blog/category/${c.slug}`,
         })
       : NOT_FOUND_METADATA

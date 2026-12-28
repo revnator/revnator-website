@@ -61,9 +61,9 @@
 .ws-mega__text { display: block; margin-top: 2px; font: var(--rv-type-body-s); color: var(--rv-text-secondary); }
 .ws-mega__feature {
   position: relative; display: grid; align-content: end; gap: var(--rv-space-300); min-height: 220px; padding: var(--rv-space-600);
-  background: var(--rv-lagoon-900); color: #fff; text-decoration: none;
+  background: var(--rv-lagoon-900); color: var(--rv-brand-white); text-decoration: none;
 }
-.ws-mega__feature:hover { color: #fff; background: var(--rv-lagoon-800); }
+.ws-mega__feature:hover { color: var(--rv-brand-white); background: var(--rv-lagoon-800); }
 .ws-mega__feature-title { font: var(--rv-type-heading-s); }
 .ws-mega__feature-go { display: inline-flex; align-items: center; gap: var(--rv-space-100); font: var(--rv-type-label-m); color: var(--rv-lagoon-200); }
 
@@ -110,10 +110,50 @@ a.rv-tile:is(:hover, :active, :focus-visible) .rv-tile__go .rv-icon[data-icon='a
 [dir='rtl'] :is(a, button):is(:hover, :active, :focus-visible) .rv-icon[data-icon='arrow-right'] { transform: rotate(45deg); }
 @media (prefers-reduced-motion: reduce) { .rv-icon[data-icon='arrow-right'] { transition: none; } }
 .ws-cta--secondary { --_bg: var(--rv-action-secondary); --_fill: var(--rv-lagoon-50); --_fg: var(--rv-action-secondary-text); border-color: var(--rv-action-secondary-border); }
-.ws-cta--light { --_bg: #FFFFFF; --_fill: var(--rv-lagoon-300); --_fg: var(--rv-lagoon-950); }
-.ws-cta--outline-light { --_bg: transparent; --_fill: rgb(255 255 255 / 0.14); --_fg: #FFFFFF; border-color: rgb(255 255 255 / 0.64); }
-.ws-cta--light:focus-visible, .ws-cta--outline-light:focus-visible { outline-color: #FFFFFF; box-shadow: none; }
+.ws-cta--light { --_bg: var(--rv-brand-white); --_fill: var(--rv-lagoon-300); --_fg: var(--rv-lagoon-950); }
+.ws-cta--outline-light { --_bg: transparent; --_fill: color-mix(in srgb, var(--rv-brand-white) 14%, transparent); --_fg: var(--rv-brand-white); border-color: color-mix(in srgb, var(--rv-brand-white) 64%, transparent); }
+.ws-cta--light:focus-visible, .ws-cta--outline-light:focus-visible { outline-color: var(--rv-brand-white); box-shadow: none; }
 @media (forced-colors: active) { .ws-cta::before { display: none; } }
+
+/* Hover mark on the site's own link cards and boxed buttons. Same square as
+   the design system's interactive card (accelerator.css, "Hover mark"): 6px,
+   4px in from the top inline-end corner, grows on hover and focus only.
+   Brand on light surfaces; the on-fill mark on dark fields. Text links,
+   nav items, tabs and grouped or pagination buttons never get it. */
+:is(.ws-modlist__mods a, .ws-doclinks a, .ws-related a, .ws-teamlinks a, .ws-topiclinks a,
+  .ws-post__link, .ws-res__link, .ws-pager__link, .ws-notfound__list a,
+  .ws-modindex a, .ws-featured__link, .ws-mega__feature, .ws-pstory__play) { position: relative; }
+:is(.ws-modlist__mods a, .ws-doclinks a, .ws-related a, .ws-teamlinks a, .ws-topiclinks a,
+  .ws-post__link, .ws-res__link, .ws-pager__link, .ws-notfound__list a,
+  .ws-modindex a, .ws-featured__link, .ws-mega__feature, .ws-pstory__play)::after {
+  content: ''; position: absolute; inset-block-start: 4px; inset-inline-end: 4px;
+  width: 6px; height: 6px; z-index: 1; pointer-events: none;
+  background: var(--rv-border-brand); transform: scale(0); transform-origin: top right;
+  transition: transform var(--rv-duration-quick) var(--rv-ease-enter);
+}
+:is(.ws-modindex a, .ws-featured__link, .ws-mega__feature)::after { background: var(--rv-mark-current-on-fill); }
+.ws-pstory__play::after { background: currentColor; }
+[dir='rtl'] :is(.ws-modlist__mods a, .ws-doclinks a, .ws-related a, .ws-teamlinks a, .ws-topiclinks a,
+  .ws-post__link, .ws-res__link, .ws-pager__link, .ws-notfound__list a,
+  .ws-modindex a, .ws-featured__link, .ws-mega__feature, .ws-pstory__play)::after { transform-origin: top left; }
+@media (hover: hover) {
+  :is(.ws-modlist__mods a, .ws-doclinks a, .ws-related a, .ws-teamlinks a, .ws-topiclinks a,
+    .ws-post__link, .ws-res__link, .ws-pager__link, .ws-notfound__list a,
+    .ws-modindex a, .ws-featured__link, .ws-mega__feature, .ws-pstory__play):hover::after { transform: scale(1); }
+}
+:is(.ws-modlist__mods a, .ws-doclinks a, .ws-related a, .ws-teamlinks a, .ws-topiclinks a,
+  .ws-post__link, .ws-res__link, .ws-pager__link, .ws-notfound__list a,
+  .ws-modindex a, .ws-featured__link, .ws-mega__feature, .ws-pstory__play):is(:active, :focus-visible)::after { transform: scale(1); }
+@media (forced-colors: active) {
+  :is(.ws-modlist__mods a, .ws-doclinks a, .ws-related a, .ws-teamlinks a, .ws-topiclinks a,
+    .ws-post__link, .ws-res__link, .ws-pager__link, .ws-notfound__list a,
+    .ws-modindex a, .ws-featured__link, .ws-mega__feature, .ws-pstory__play)::after { forced-color-adjust: none; background: LinkText; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.ws-modlist__mods a, .ws-doclinks a, .ws-related a, .ws-teamlinks a, .ws-topiclinks a,
+    .ws-post__link, .ws-res__link, .ws-pager__link, .ws-notfound__list a,
+    .ws-modindex a, .ws-featured__link, .ws-mega__feature, .ws-pstory__play)::after { transition: none; }
+}
 
 /* Plain text link with an arrow. The label names the destination. */
 .ws-more { display: inline-flex; align-items: center; gap: var(--rv-space-100); font: var(--rv-type-label-m); color: var(--rv-text-link); text-decoration: none; }
@@ -128,7 +168,7 @@ a.rv-tile:is(:hover, :active, :focus-visible) .rv-tile__go .rv-icon[data-icon='a
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   opacity: 0.09; mix-blend-mode: soft-light;
 }
-.ws-field--cover, .ws-field--section { color: #FFFFFF; background-color: var(--rv-lagoon-900); }
+.ws-field--cover, .ws-field--section { color: var(--rv-brand-white); background-color: var(--rv-lagoon-900); }
 .ws-field--cover .ws-lead, .ws-field--section .ws-lead, .ws-field--cover .ws-body, .ws-field--section .ws-body { color: var(--rv-lagoon-100); }
 /* Home cover only: a soft green light from the right, under the grain, per
    Sabareesh (28 Dec 2026). Kept low so the hero text keeps its contrast. */
@@ -139,8 +179,8 @@ a.rv-tile:is(:hover, :active, :focus-visible) .rv-tile__go .rv-icon[data-icon='a
     radial-gradient(35% 45% at 95% 50%, color-mix(in oklab, var(--rv-lagoon-200) 10%, transparent), transparent 70%);
 }
 @media (forced-colors: active) { .ws-hero.ws-field--cover { background-image: none; } }
-.ws-field--cover a:not(.rv-btn), .ws-field--section a:not(.rv-btn) { color: #FFFFFF; }
-.ws-field--cover :focus-visible, .ws-field--section :focus-visible { outline-color: #FFFFFF; }
+.ws-field--cover a:not(.rv-btn), .ws-field--section a:not(.rv-btn) { color: var(--rv-brand-white); }
+.ws-field--cover :focus-visible, .ws-field--section :focus-visible { outline-color: var(--rv-brand-white); }
 
 /* ---------- Stepped columns ---------- */
 .ws-steps { display: block; width: 100%; height: 100%; }
@@ -152,13 +192,13 @@ a.rv-tile:is(:hover, :active, :focus-visible) .rv-tile__go .rv-icon[data-icon='a
 .ws-loader { display: none; }
 html.ws-intro .ws-loader {
   position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center;
-  animation: ws-loader-out 320ms cubic-bezier(0.3, 0, 0.8, 0.15) 1150ms forwards;
+  animation: ws-loader-out 220ms cubic-bezier(0.3, 0, 0.8, 0.15) 600ms forwards;
 }
 html.ws-intro body { overflow: hidden; }
 .ws-loader__logo { width: min(440px, 70vw); height: auto; overflow: visible; }
-html.ws-intro .ws-loader__frame { animation: ws-l-frame 320ms cubic-bezier(0.05, 0.7, 0.1, 1) both; }
-html.ws-intro .ws-loader__arrow { animation: ws-l-arrow 480ms cubic-bezier(0.7, 0, 0.2, 1) 160ms both; }
-html.ws-intro .ws-loader__letter { animation: ws-l-letter 240ms cubic-bezier(0.05, 0.7, 0.1, 1) calc(480ms + var(--i) * 35ms) both; }
+html.ws-intro .ws-loader__frame { animation: ws-l-frame 200ms cubic-bezier(0.05, 0.7, 0.1, 1) both; }
+html.ws-intro .ws-loader__arrow { animation: ws-l-arrow 300ms cubic-bezier(0.7, 0, 0.2, 1) 100ms both; }
+html.ws-intro .ws-loader__letter { animation: ws-l-letter 180ms cubic-bezier(0.05, 0.7, 0.1, 1) calc(280ms + var(--i) * 20ms) both; }
 @keyframes ws-l-frame { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
 @keyframes ws-l-arrow { from { transform: translate(112px, 112px); } to { transform: none; } }
 @keyframes ws-l-letter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }

@@ -7,7 +7,7 @@ import { Cta } from '@/components/site/Cta'
 import { Icon } from '@/components/site/Icon'
 import { Unavailable } from '@/components/site/pages/BlockPage'
 import { Prose, tocOf } from '@/components/site/Prose'
-import { links } from '@/components/site/shell'
+import { getShellActions } from '@/lib/v2/shell'
 import { getImageUrl } from '@/lib/getImageUrl'
 import { getOgImageUrl } from '@/lib/getOgImageUrl'
 import { NOT_FOUND_METADATA, pageMetadata } from '@/lib/v2/seo'
@@ -69,6 +69,10 @@ export default async function BlogPostPage({ params }: Params) {
 
   const toc = tocOf(post.body)
   const more = relatedPosts(post, all)
+  // The in-post box uses the header's quieter button (the demo), or the main
+  // one when the second button is switched off.
+  const actions = await getShellActions()
+  const boxAction = actions.secondary ?? actions.primary
   const cat = typeof post.category === 'object' ? post.category : null
   const site = getServerSideURL()
   const image = getImageUrl(post.featuredImage, 'blogFeatured')
@@ -150,8 +154,8 @@ export default async function BlogPostPage({ params }: Params) {
                 Data, follow-ups, pipeline and forecasts on one record, for every revenue team.
               </p>
               <div className="ws-actions">
-                <Cta href={links.demo} kind="light" size="m">
-                  Book a demo
+                <Cta href={boxAction.href} kind="light" size="m">
+                  {boxAction.label}
                 </Cta>
                 <Cta href="/platform" kind="outline-light" size="m">
                   See the platform

@@ -38,7 +38,7 @@ export function CapabilityPage({ capability: c, modules, others }: Props): React
     modules.length > 0 ? (
       <div className="ws-modindex">
         <p className="ws-modindex__label">
-          {modules.length === 1 ? 'The module' : `${modules.length} modules`} in {c.name.toLowerCase()}
+          {modules.length === 1 ? 'The module' : `${modules.length} modules`} in {c.name}
         </p>
         <ul>
           {modules.map((m) => (
@@ -73,7 +73,7 @@ export function CapabilityPage({ capability: c, modules, others }: Props): React
                 capability's common ground, not as a short row after the modules. */}
             {groups.length > 0 && loose.length > 0 && (
               <div className="ws-capcommon">
-                <h3 className="ws-capcommon__label">Across every {c.name.toLowerCase()} module</h3>
+                <h3 className="ws-capcommon__label">Across every {c.name} module</h3>
                 <FeatureList items={loose} fallback={c.icon} columns />
               </div>
             )}
@@ -87,7 +87,7 @@ export function CapabilityPage({ capability: c, modules, others }: Props): React
                     {(m.lead || m.shortDescription) && <p className="ws-body">{m.lead || m.shortDescription}</p>}
                     {fs.length > 0 && <FeatureList items={fs} fallback={c.icon} repeats={[m.name, m.shortName]} />}
                     <Link className="ws-more" href={`/platform/${m.slug}`}>
-                      Explore {(m.shortName || m.name).toLowerCase()} <Icon name="arrow-right" size={16} />
+                      Explore {m.shortName || m.name} <Icon name="arrow-right" size={16} />
                     </Link>
                   </div>
                   <Illustration shot={shotFor('module', m.slug)} screenshot={m.screenshot} caption={m.screenshotCaption} />
@@ -97,7 +97,7 @@ export function CapabilityPage({ capability: c, modules, others }: Props): React
                 <article className="ws-capgroup ws-capgroup--loose" aria-labelledby="grp-across">
                   <div className="ws-capgroup__text">
                     <h3 id="grp-across" className="ws-h3">
-                      {`In ${c.name.toLowerCase()}`}
+                      {`In ${c.name}`}
                     </h3>
                     <FeatureList items={loose} fallback={c.icon} columns />
                   </div>
@@ -164,7 +164,7 @@ export function CapabilityPage({ capability: c, modules, others }: Props): React
 
       <Closing
         variant="strip"
-        title={`Put ${c.name.toLowerCase()} on one platform`}
+        title={`Put ${c.name} on one platform`}
         lead="Sign up for the beta. We map your revenue process and set up your workspace with you."
       />
     </>

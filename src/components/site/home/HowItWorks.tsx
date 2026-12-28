@@ -6,18 +6,22 @@ import { Icon } from '../Icon';
 
 export type HowStep = { n: string; title: string; text: string; tags: { label: string; href: string }[] };
 
-// How it works: one diagram in three stages, read left to right.
+// How it works: three stage cards, stacked.
 //   01 Connect      sources come in and become one scored record
 //   02 Orchestrate  the work runs from that record
 //   03 Accelerate   results come back out as a forecast and a next step
-// A wire carries the record from each stage into the next.
+// Each card is text on the left and the stage's diagram on the right, on the
+// illustration stage used behind every product screen.
 //
-// Wide, tall screens: the section pins while you scroll through it, and the
-// scroll position (--p, 0 to 3) fills each stage's bar and lights the stage.
-// Elsewhere each stage lights once as it scrolls into view. The text never
-// moves or hides; only the diagram (aria-hidden, described in the
-// figcaption) animates. Without JavaScript or under reduced motion, the
-// finished state shows. Styles: sections.css "How it works".
+// Wide, tall screens: the cards are sticky, so each one slides up over the
+// one before it as you scroll, leaving a strip of the earlier cards showing.
+// That is plain position: sticky, no scroll handler. Each diagram plays once
+// when its card comes into view. The text never moves or hides; only the
+// diagrams (role="img" with a text alternative each) animate. Without
+// JavaScript or under reduced motion, the finished state shows.
+// Styles: sections.css "How it works".
+
+const STAGE_ICONS: IconName[] = ['plug', 'workflow', 'forecast'];
 
 const SOURCES: [IconName, string][] = [
   ['forms', 'Forms'],
@@ -36,7 +40,27 @@ const WORK: [IconName, string, string, 'success' | 'info' | 'brand'][] = [
 ];
 
 const STAGES = ['Lead', 'Qualified', 'Proposal', 'Won'];
-const PINNED = '(min-width: 64rem) and (min-height: 47.5rem)';
+
+// Text alternatives for the three diagrams. Each stage is role="img", so its
+// drawn contents are presentational and these are read instead.
+const STAGE_DESCRIPTIONS = [
+  'Diagram: form fills, email, WhatsApp, calendar, CSV imports and your CRM are matched, merged and scored into one record, Priya Raman at Northwind Logistics, lead score 82.',
+  'Diagram: from that record, the follow-up email is sent, the WhatsApp message gets a reply, a meeting is booked for Thursday, a 12% quote is approved, and the deal moves to the proposal stage.',
+  'Diagram: the forecast rises from $1.37M to $1.42M, and intelligence suggests calling Priya before Thursday and sends the meeting brief by rule.',
+];
+
+// The three stage marks, joined by wires, shown above the section heading.
+export function HowMarks() {
+  return (
+    <p className="ws-how__marks" aria-hidden="true">
+      {STAGE_ICONS.map((icon) => (
+        <span key={icon} className="ws-how__mark">
+          <Icon name={icon} size={24} />
+        </span>
+      ))}
+    </p>
+  );
+}
 
 export function HowItWorks({ steps }: { steps: HowStep[] }) {
   const root = useRef<HTMLDivElement>(null);
@@ -45,105 +69,84 @@ export function HowItWorks({ steps }: { steps: HowStep[] }) {
     const el = root.current;
     if (!el) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const cols = [...el.querySelectorAll<HTMLElement>('.ws-how__col')];
-    const light = (p: number) => {
-      el.style.setProperty('--p', p.toFixed(3));
-      const now = p >= 3 ? -1 : Math.min(2, Math.floor(p));
-      cols.forEach((c, i) => {
-        c.toggleAttribute('data-on', p > i + 0.04);
-        c.toggleAttribute('data-now', i === now);
-        c.classList.toggle('ws-current', i === Math.max(0, Math.min(2, Math.floor(p))));
-      });
-    };
+    const cards = [...el.querySelectorAll<HTMLElement>('.ws-how__card')];
+    let io: IntersectionObserver | undefined;
 
-    const mq = window.matchMedia(PINNED);
-    let cleanup = () => {};
     const setup = () => {
-      cleanup();
-      cleanup = () => {};
+      io?.disconnect();
       if (reduce.matches) {
         // Reduced motion (also when switched on mid-visit): the static, complete state.
         el.removeAttribute('data-anim');
-        el.removeAttribute('data-pin');
-        el.style.removeProperty('--p');
-        cols.forEach((c) => {
-          c.setAttribute('data-on', '');
-          c.removeAttribute('data-now');
-          c.classList.remove('ws-current');
-        });
+        cards.forEach((c) => c.setAttribute('data-on', ''));
         return;
       }
       el.setAttribute('data-anim', '');
-      if (mq.matches) {
-        // Pinned: progress follows the scroll position through the track.
-        el.setAttribute('data-pin', '');
-        let raf = 0;
-        const read = () => {
-          raf = 0;
-          const r = el.getBoundingClientRect();
-          const vh = window.innerHeight;
-          const span = r.height - vh * 0.5;
-          light(Math.max(0, Math.min(3, ((vh * 0.5 - r.top) / span) * 3.15)));
-        };
-        const onScroll = () => {
-          if (!raf) raf = requestAnimationFrame(read);
-        };
-        read();
-        window.addEventListener('scroll', onScroll, { passive: true });
-        window.addEventListener('resize', onScroll);
-        cleanup = () => {
-          window.removeEventListener('scroll', onScroll);
-          window.removeEventListener('resize', onScroll);
-          cancelAnimationFrame(raf);
-        };
-      } else {
-        // Not pinned: each stage plays once when it comes into view.
-        el.removeAttribute('data-pin');
-        el.style.setProperty('--p', '0');
-        cols.forEach((c) => c.classList.remove('ws-current'));
-        const io = new IntersectionObserver(
-          (entries) => {
-            for (const e of entries) {
-              if (!e.isIntersecting) continue;
-              const c = e.target as HTMLElement;
-              c.setAttribute('data-on', '');
-              c.setAttribute('data-full', '');
-              io.unobserve(c);
-            }
-          },
-          { threshold: 0.35 },
-        );
-        cols.forEach((c) => {
-          c.removeAttribute('data-on');
-          c.removeAttribute('data-now');
-          io.observe(c);
-        });
-        cleanup = () => io.disconnect();
-      }
+      io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            e.target.setAttribute('data-on', '');
+            io?.unobserve(e.target);
+          }
+        },
+        { threshold: 0.45 },
+      );
+      cards.forEach((c) => {
+        if (!c.hasAttribute('data-on')) io?.observe(c);
+      });
     };
+
+    // Sticky cards always count as "in view", so the browser never scrolls to
+    // a focused link that a later card covers (WCAG 2.4.11). When focus lands
+    // under another card, scroll the page back to where that card sits in the
+    // flow: there it is stuck at its own top and the next card is still below.
+    const onFocus = (e: FocusEvent) => {
+      const target = e.target;
+      if (!(target instanceof HTMLElement)) return;
+      const card = target.closest<HTMLElement>('.ws-how__card');
+      if (!card || getComputedStyle(card).position !== 'sticky') return;
+      const r = target.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (hit && card.contains(hit)) return;
+      const list = card.parentElement;
+      if (!list) return;
+      const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+      let natural = list.getBoundingClientRect().top + window.scrollY;
+      for (const c of cards) {
+        if (c === card) break;
+        natural += c.offsetHeight + gap;
+      }
+      const stuckAt = parseFloat(getComputedStyle(card).top) || 0;
+      // Instant, not smooth: focus has already moved, so the page should be
+      // there at once (html has scroll-behavior: smooth).
+      window.scrollTo({ top: natural - stuckAt, behavior: 'instant' });
+    };
+
     setup();
-    mq.addEventListener('change', setup);
     reduce.addEventListener('change', setup);
+    el.addEventListener('focusin', onFocus);
     return () => {
-      mq.removeEventListener('change', setup);
       reduce.removeEventListener('change', setup);
-      cleanup();
+      el.removeEventListener('focusin', onFocus);
+      io?.disconnect();
     };
   }, []);
 
   return (
-    <figure className="ws-how" ref={root} aria-labelledby="how-caption">
-      <div className="ws-how__pin">
-        <ol className="ws-how__cols">
-          {steps.slice(0, 3).map((s, i) => (
-            <li key={s.n} className={`ws-how__col ws-how__col--${i}${i === 0 ? ' ws-current' : ''}`} style={{ ['--i' as string]: i }}>
-              <span className="ws-how__bar" aria-hidden="true">
-                <i />
-              </span>
-              <div className="ws-how__head">
-                <p className="ws-how__n">{s.n}</p>
-                <h3 className="ws-h3">{s.title}</h3>
-                <p className="ws-body">{s.text}</p>
+    <div className="ws-how" ref={root}>
+      <ol className="ws-how__stack">
+        {steps.slice(0, 3).map((s, i) => (
+          <li key={s.n} className="ws-how__card" style={{ ['--i' as string]: i }}>
+            <div className="ws-how__head">
+              <p className="ws-how__badge">
+                <span className="ws-how__badge-icon" aria-hidden="true">
+                  <Icon name={STAGE_ICONS[i]} size={16} />
+                </span>
+                Step {s.n}
+              </p>
+              <h3 className="ws-how__title">{s.title}</h3>
+              <p className="ws-body">{s.text}</p>
+              {s.tags.length > 0 && (
                 <p className="ws-how__mods">
                   {s.tags.map((m) => (
                     <a key={m.href} className="rv-tag rv-tag--brand" href={m.href}>
@@ -151,29 +154,17 @@ export function HowItWorks({ steps }: { steps: HowStep[] }) {
                     </a>
                   ))}
                 </p>
-              </div>
-              <div className="ws-how__art" aria-hidden="true">
-                {i === 0 && <ConnectArt />}
-                {i === 1 && <OrchestrateArt />}
-                {i === 2 && <AccelerateArt />}
-                {i < 2 && (
-                  <span className="ws-how__wire">
-                    <i />
-                  </span>
-                )}
-              </div>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <figcaption id="how-caption" className="rv-visually-hidden">
-        How Revnator works, in three stages. Connect: form fills, email, WhatsApp, calendar, CSV imports and your CRM come in and are matched,
-        merged and scored into one record, here Priya Raman at Northwind Logistics with a lead score of 82. Orchestrate: the work runs from that
-        record. The follow-up email is sent, the WhatsApp message gets a reply, a meeting is booked for Thursday and a 12% quote is approved, and the
-        deal moves to the proposal stage. Accelerate: the forecast rises from $1.37M to $1.42M, and intelligence names the next step, to call Priya
-        before Thursday, and sends the meeting brief by rule.
-      </figcaption>
-    </figure>
+              )}
+            </div>
+            <div className="ws-how__stage ws-illo__stage" role="img" aria-label={STAGE_DESCRIPTIONS[i]}>
+              {i === 0 && <ConnectArt />}
+              {i === 1 && <OrchestrateArt />}
+              {i === 2 && <AccelerateArt />}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 

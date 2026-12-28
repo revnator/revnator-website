@@ -63,7 +63,11 @@ const SHORT_NAME: Record<string, string> = {
   integrations: 'Integrations & API',
 }
 
-/** A meta description from a lead: the first sentences that fit in 160 characters. */
+/**
+ * A meta description from a lead: the first sentences that fit in 160
+ * characters. When that leaves less than 100 (a short first sentence and a
+ * long second), the next sentence is kept up to its last comma that fits.
+ */
 function metaDescription(text: string): string {
   const sentences = text.match(/[^.!?]+[.!?]+/g) ?? [text]
   let out = ''
@@ -71,7 +75,12 @@ function metaDescription(text: string): string {
     if ((out + s).trim().length > 160) break
     out += s
   }
-  return (out || text.slice(0, 157) + '...').trim()
+  out = out.trim()
+  if (out.length >= 100 || text.trim().length <= out.length) return out || `${text.slice(0, 157)}...`
+  const cut = text.replace(/\s+/g, ' ').trim().slice(0, 160)
+  const comma = cut.lastIndexOf(', ')
+  const end = comma > out.length ? comma : cut.lastIndexOf(' ')
+  return `${cut.slice(0, end).replace(/[,;:]$/, '')}.`
 }
 
 const BETA = '/get-started'
@@ -249,7 +258,8 @@ async function seedCollections(payload: Payload) {
       context: ctx,
       data: {
         designIcon: u.icon,
-        shortName: u.name,
+        // Menus show the short name; this one reads better as the discipline.
+        shortName: u.slug === 'sales-operations' ? 'Revenue operations' : u.name,
         pageTitle: u.title,
         lead: u.lead,
         problemsTitle: u.problemsTitle,
@@ -296,6 +306,9 @@ async function seedCollections(payload: Payload) {
 // ── Globals ─────────────────────────────────────────────────────────────
 
 async function seedGlobals(payload: Payload) {
+  // Matches the shell the site showed before the header and footer moved to
+  // Payload. Groups with an automatic source fill themselves; typed links with
+  // beforeAuto sit in front of the automatic ones.
   const navItems: Header['navItems'] = [
     {
       label: 'Platform',
@@ -324,23 +337,8 @@ async function seedGlobals(payload: Payload) {
     {
       label: 'Resources',
       groups: [
-        {
-          title: 'Learn',
-          source: 'manual',
-          links: [
-            { label: 'Blog', href: '/blog', icon: 'file-text', text: 'Practical guides on marketing, sales, pipeline and forecasting.' },
-            { label: 'Webinars', href: '/resources/webinars', icon: 'play', text: 'Recorded sessions with the Revnator team, 45 minutes each.' },
-          ],
-        },
-        {
-          title: 'Download',
-          source: 'manual',
-          links: [
-            { label: 'Ebooks', href: '/resources/ebooks', icon: 'book-open', text: 'Long-form guides to one part of the revenue process, from first email to forecast.' },
-            { label: 'Reports', href: '/resources/whitepapers', icon: 'chart-columns', text: 'Research on how revenue teams buy, use and get value from their tools.' },
-            { label: 'Templates', href: '/resources/templates', icon: 'forms', text: 'Scripts and sequences to copy, adapt and use today.' },
-          ],
-        },
+        // The blog has its own item in the bar, so this menu holds the library only.
+        { title: 'Learn', source: 'resourceTypes', links: [] },
         {
           title: 'Help',
           source: 'manual',
@@ -354,6 +352,7 @@ async function seedGlobals(payload: Payload) {
       feature: { eyebrow: 'Ebook', title: 'The 2026 cold email playbook', href: '/resources/ebooks/cold-email-playbook' },
       overview: { label: 'All resources', href: '/resources' },
     },
+    { label: 'Blog', href: '/blog' },
     {
       label: 'Company',
       groups: [
@@ -377,11 +376,11 @@ async function seedGlobals(payload: Payload) {
     context: ctx,
     data: {
       navItems,
-      // No public app login yet: the quieter header action is the demo.
-      loginText: 'Book a demo',
-      loginHref: DEMO,
       primaryCtaText: 'Sign up for beta',
       primaryCtaHref: BETA,
+      // The second button. No public app login yet, so it is the demo.
+      loginText: 'Book a demo',
+      loginHref: DEMO,
     },
   })
 
@@ -401,21 +400,27 @@ async function seedGlobals(payload: Payload) {
       title: 'Platform',
       source: 'capabilities',
       links: [
-        { label: 'Overview', href: '/platform' },
+        { label: 'Overview', href: '/platform', beforeAuto: true },
         { label: 'Why Revnator', href: '/why-revnator' },
       ],
     },
-    { title: 'Solutions', source: 'solutions', links: [{ label: 'Agencies', href: '/for/agencies' }] },
+    {
+      title: 'Solutions',
+      source: 'solutions',
+      links: [
+        { label: 'CRM', href: '/use-cases/crm' },
+        { label: 'Lead generation', href: '/use-cases/lead-generation' },
+        { label: 'Prospecting and accounts', href: '/use-cases/prospect-and-manage' },
+        { label: 'Forecasting', href: '/use-cases/forecast-and-plan' },
+        { label: 'Revenue operations', href: '/use-cases/sales-operations' },
+        { label: 'Agencies', href: '/for/agencies' },
+      ],
+    },
     {
       title: 'Resources',
-      source: 'manual',
+      source: 'resourceTypes',
       links: [
-        { label: 'All resources', href: '/resources' },
-        { label: 'Blog', href: '/blog' },
-        { label: 'Ebooks', href: '/resources/ebooks' },
-        { label: 'Reports', href: '/resources/whitepapers' },
-        { label: 'Templates', href: '/resources/templates' },
-        { label: 'Webinars', href: '/resources/webinars' },
+        { label: 'All resources', href: '/resources', beforeAuto: true },
         { label: 'Documentation', href: '/docs' },
         { label: 'Support', href: '/support' },
       ],
@@ -426,6 +431,7 @@ async function seedGlobals(payload: Payload) {
       links: [
         { label: 'About', href: '/about' },
         { label: 'Pricing', href: '/pricing' },
+        { label: 'Blog', href: '/blog' },
         { label: 'Newsroom', href: '/news' },
         { label: 'Contact', href: '/contact' },
       ],
@@ -434,9 +440,13 @@ async function seedGlobals(payload: Payload) {
       title: 'Trust',
       source: 'manual',
       links: [
+        // CONFIRM: design.revnator.com is the planned design-system subdomain.
         { label: 'Design system', href: 'https://design.revnator.com' },
         { label: 'Legal', href: '/legal' },
         { label: 'Security', href: '/legal/security' },
+        { label: 'Privacy', href: '/legal/privacy-policy' },
+        { label: 'Terms', href: '/legal/terms-of-service' },
+        { label: 'Cookies', href: '/legal/cookie-policy' },
       ],
     },
   ]
@@ -446,15 +456,15 @@ async function seedGlobals(payload: Payload) {
     context: ctx,
     data: {
       columns,
-      description: 'The revenue accelerator platform for lean teams',
+      description: 'The revenue accelerator platform for lean teams.',
       contactEmail: EMAIL.sales,
       copyrightText: 'Revnator. All rights reserved.',
       bottomLinks: [
-        { label: 'Privacy', href: '/legal/privacy-policy' },
-        { label: 'Terms', href: '/legal/terms-of-service' },
-        { label: 'Cookies', href: '/legal/cookie-policy' },
+        { label: 'Sign up for beta', href: BETA },
+        { label: 'Contact', href: '/contact' },
       ],
-      socialLinks: [{ platform: 'twitter', href: 'https://x.com/revnator' }],
+      // No verified social profiles yet. Add them in Settings → Footer.
+      socialLinks: [],
     },
   })
   await payload.updateGlobal({
@@ -586,7 +596,7 @@ function pages(
         {
           blockType: 'pageHero',
           variant: 'cover',
-          eyebrow: 'Revenue accelerator platform',
+          // No eyebrow: the heading already says "platform".
           title: 'One platform for the whole of revenue.',
           lead: 'Revnator brings your data, the work of marketing, sales, operations and leadership, and the intelligence that reads across all of it into one platform, so every team works from the same picture and revenue moves faster.',
           actions: betaDemo,
@@ -932,7 +942,7 @@ function pages(
         } as Block,
         {
           blockType: 'pointRows',
-          head: head({ title: 'Three workflows, one workspace', lead: `Built for ${agencies.kinds.join(', ').toLowerCase()}.` }),
+          head: head({ title: 'Three workflows, one workspace', lead: 'Built for marketing agencies, creative studios, PR firms and consultancies.' }),
           rows: agencies.workflows.map((w) => ({ eyebrow: w.tag, title: w.title, text: w.text, points: list(w.points) })),
           settings: set(),
         },
@@ -954,7 +964,8 @@ function pages(
     {
       slug: 'support',
       title: 'Support',
-      description: 'Documentation, email support, bug reports and feature requests for Revnator.',
+      description:
+        'Revnator support: step-by-step documentation for every module, email support on weekdays, and the addresses for bug reports and feature requests.',
       layout: [
         hero('How can we help?', 'Read the documentation, or write to the team. We reply to every message.', []),
         {
@@ -1014,7 +1025,8 @@ function pages(
     {
       slug: 'legal',
       title: 'Legal',
-      description: 'How Revnator operates, protects your data and respects your privacy.',
+      description:
+        'The terms, privacy policy and data processing documents that govern Revnator: how we operate, how we protect your data and how we respect your privacy.',
       layout: [
         {
           blockType: 'collectionList',
@@ -1031,7 +1043,8 @@ function pages(
     {
       slug: 'news',
       title: 'Newsroom',
-      description: 'Announcements, press contacts and brand assets from Revnator.',
+      description:
+        'Revnator announcements, product news and the press kit: logos in full colour and reversed, and a press contact who usually replies within 12 hours.',
       layout: [
         {
           blockType: 'pageHero',

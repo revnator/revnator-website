@@ -1,33 +1,39 @@
 import Link from 'next/link'
+import { Fragment } from 'react'
+
+import type { FooterData } from '@/lib/v2/shell'
 
 import { Logo } from './Logo'
-import type { FooterColumn, ShellActions, ShellBrand } from './shell'
 
-type Props = { columns: FooterColumn[]; brand: ShellBrand; actions: ShellActions }
-
-const isExternal = (href: string) => /^https?:\/\//.test(href)
+const isExternal = (href: string) => /^(https?:|mailto:)/.test(href)
 
 function FooterLink({ href, label }: { href: string; label: string }) {
   return isExternal(href) ? <a href={href}>{label}</a> : <Link href={href}>{label}</Link>
 }
 
-export function SiteFooter({ columns, brand, actions }: Props) {
+export function SiteFooter({ footer }: { footer: FooterData }) {
+  const base = [
+    ...footer.bottomLinks,
+    ...footer.social.map((s) => ({ label: s.platform, href: s.href })),
+  ]
   return (
     <footer className="ws-footer">
       <div className="ws-wrap ws-footer__grid">
         <div className="ws-footer__brand">
           <Logo height={28} />
-          <p>{brand.tagline}.</p>
-          <p className="ws-footer__contact">
-            <a href={`mailto:${brand.email}`}>{brand.email}</a>
-          </p>
+          {footer.tagline && <p>{footer.tagline}</p>}
+          {footer.email && (
+            <p className="ws-footer__contact">
+              <a href={`mailto:${footer.email}`}>{footer.email}</a>
+            </p>
+          )}
         </div>
-        {columns.map((col) => (
+        {footer.columns.map((col) => (
           <nav key={col.title} aria-label={col.title} className="ws-footer__col">
             <p className="ws-eyebrow">{col.title}</p>
             <ul>
               {col.links.map((l) => (
-                <li key={l.href}>
+                <li key={`${l.href}-${l.label}`}>
                   <FooterLink {...l} />
                 </li>
               ))}
@@ -37,13 +43,18 @@ export function SiteFooter({ columns, brand, actions }: Props) {
       </div>
       <div className="ws-wrap ws-footer__base">
         <p>
-          © {new Date().getFullYear()} {brand.copyright}
+          © {new Date().getFullYear()} {footer.copyright}
         </p>
-        <p>
-          <FooterLink href={actions.primary.href} label={actions.primary.label} />
-          <span aria-hidden="true"> · </span>
-          <Link href="/contact">Contact</Link>
-        </p>
+        {base.length > 0 && (
+          <p>
+            {base.map((l, i) => (
+              <Fragment key={`${l.href}-${l.label}`}>
+                {i > 0 && <span aria-hidden="true"> · </span>}
+                <FooterLink {...l} />
+              </Fragment>
+            ))}
+          </p>
+        )}
       </div>
     </footer>
   )

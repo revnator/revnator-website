@@ -1,11 +1,11 @@
 import type { Field, GlobalConfig } from 'payload'
 
-import { navSourceOptions } from '../Header/config'
+import { beforeAuto, navSourceOptions } from '../Header/config'
 import { hideFields } from '../fields/hideFields'
 import { revalidateFooter } from './hooks/revalidateFooter'
 import { v1Tabs } from './v1Fields'
 
-const linkRow = (name: string, description?: string): Field => ({
+const linkRow = (name: string, description?: string, extra: Field[] = []): Field => ({
   name,
   type: 'array',
   admin: { initCollapsed: true, description },
@@ -18,6 +18,7 @@ const linkRow = (name: string, description?: string): Field => ({
         { name: 'href', type: 'text', required: true, admin: { width: '50%' } },
       ],
     },
+    ...extra,
   ],
 })
 
@@ -48,7 +49,7 @@ const v2Fields: Field[] = [
                   },
                 ],
               },
-              linkRow('links', 'With an automatic source, these links are added after the automatic ones.'),
+              linkRow('links', 'With an automatic source, these links are added after the automatic ones.', [beforeAuto]),
             ],
           },
         ],
@@ -60,7 +61,7 @@ const v2Fields: Field[] = [
             name: 'description',
             label: 'Tagline',
             type: 'textarea',
-            defaultValue: 'The revenue accelerator platform for lean teams',
+            defaultValue: 'The revenue accelerator platform for lean teams.',
           },
           { name: 'contactEmail', type: 'email', defaultValue: 'sales@revnator.com' },
           {
@@ -69,11 +70,14 @@ const v2Fields: Field[] = [
             defaultValue: 'Revnator. All rights reserved.',
             admin: { description: 'The year is added in front automatically.' },
           },
-          linkRow('bottomLinks', 'Small links in the bottom bar, such as Privacy and Terms.'),
+          linkRow('bottomLinks', 'Small links in the bottom bar, next to the copyright line.'),
           {
             name: 'socialLinks',
             type: 'array',
-            admin: { initCollapsed: true },
+            admin: {
+              initCollapsed: true,
+              description: 'Shown in the bottom bar. Links that are not a full https:// address are left out.',
+            },
             fields: [
               {
                 type: 'row',

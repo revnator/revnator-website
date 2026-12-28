@@ -1,16 +1,20 @@
 /* ==========================================================================
    Page sections: hero and platform explainer, statement, scroll explainer,
-   teams, flow, module tiles, comparison, roadmap, closing, page hero, and
+   teams, flow, index rows, comparison, roadmap, closing, page hero, and
    the product view built from rv- components.
    ========================================================================== */
 
 /* ---------- Home hero ---------- */
-.ws-hero__inner { display: grid; justify-items: center; gap: var(--rv-space-1600); padding-block: var(--rv-space-2000) var(--rv-space-1600); }
-.ws-hero__text { display: grid; gap: var(--rv-space-600); justify-items: center; max-width: 54rem; text-align: center; }
-.ws-hero__text .ws-display { max-width: 15em; }
-.ws-hero__text .ws-lead { max-width: 38em; }
-.ws-hero__text .ws-actions { margin-top: var(--rv-space-200); justify-content: center; }
+/* Asymmetric and left-aligned: the heading takes the wide column, the lead
+   and actions sit beside it on the baseline, the story runs full width. */
+.ws-hero__inner { display: grid; gap: var(--rv-space-1600); padding-block: var(--rv-space-2000) var(--rv-space-1600); }
+.ws-hero__text { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--rv-space-600) var(--rv-space-1200); align-items: end; }
+.ws-hero__title { display: grid; gap: var(--rv-space-400); }
+.ws-hero__title .ws-display { max-width: 12em; }
+.ws-hero__side { display: grid; gap: var(--rv-space-500); justify-items: start; }
+.ws-hero__side .ws-lead { max-width: 34em; }
 .ws-hero__note { font: var(--rv-type-body-s); color: var(--rv-lagoon-100); }
+@media (max-width: 63.99rem) { .ws-hero__text { grid-template-columns: minmax(0, 1fr); align-items: start; } }
 @media (max-width: 47.99rem) { .ws-hero__inner { padding-block: var(--rv-space-1200); gap: var(--rv-space-1000); } }
 
 /* ---------- Revenue flow (components/site/flow) ----------
@@ -20,7 +24,7 @@
    data-on (reached), data-now (current stage), data-focus (module pages).
    Motion is opacity and transform only. */
 .ws-flow { --gap: var(--rv-space-800); --wire: var(--rv-border-strong); display: grid; gap: var(--rv-space-600); width: 100%; text-align: start; }
-.ws-flow--on-dark { --wire: rgb(255 255 255 / 0.56); }
+.ws-flow--on-dark { --wire: color-mix(in srgb, var(--rv-brand-white) 56%, transparent); }
 
 .ws-flow__platform { display: grid; background: var(--rv-bg-surface); color: var(--rv-text-primary); }
 .ws-flow--on-light .ws-flow__platform { border: 1px solid var(--rv-border-default); }
@@ -100,9 +104,9 @@
 /* The outcome is the one gold moment in the flow. gold-700 on gold-50 is above 7:1. */
 .ws-flow__result-gold { font-weight: 500; color: var(--rv-gold-700); }
 .ws-flow__result-sep { color: var(--rv-text-secondary); }
-.ws-flow--on-dark .ws-flow__result { color: #fff; background: rgb(218 188 113 / 0.08); border-color: rgb(218 188 113 / 0.48); }
+.ws-flow--on-dark .ws-flow__result { color: var(--rv-brand-white); background: color-mix(in srgb, var(--rv-brand-gold) 8%, transparent); border-color: color-mix(in srgb, var(--rv-brand-gold) 48%, transparent); }
 .ws-flow--on-dark .ws-flow__result-gold { color: var(--rv-gold-300); }
-.ws-flow--on-dark .ws-flow__result-sep { color: rgb(255 255 255 / 0.72); }
+.ws-flow--on-dark .ws-flow__result-sep { color: color-mix(in srgb, var(--rv-brand-white) 72%, transparent); }
 .ws-flow--on-dark .ws-flow__result svg { color: var(--rv-gold-300); }
 .ws-flow[data-muted] .ws-flow__result { opacity: 1; }
 
@@ -135,7 +139,7 @@
    One stage; the same pieces (Revenue, four team cards, the platform) move
    between scenes. State comes from data attributes set from one timer:
    on the figure data-scene, data-joined (scene 2 on), data-paused,
-   data-fade and data-reset (the loop seam), data-done (finished state);
+   data-done (finished state, also where the story stops);
    on pieces data-on (arrived), data-active (the one square mark),
    data-open, data-show. Motion is transform and opacity only. A piece
    that has not arrived is at opacity 0, never half-faded.
@@ -147,8 +151,6 @@
   grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "m s" "o l" "i i" "p p" "x x" "r r";
   transition: opacity 360ms var(--rv-ease-standard);
 }
-.ws-pstory[data-fade] .ws-pstory__stage, .ws-pstory[data-reset] .ws-pstory__stage { opacity: 0; }
-.ws-pstory[data-reset] :is(.ws-pstory__stage, .ws-pstory__stage *, .ws-pstory__stage *::before, .ws-pstory__stage *::after) { transition: none !important; animation: none !important; }
 
 /* The one current square (design system Foundations > Square marks): 8px,
    flush in the top-left corner over the frame, the surface's mark token, no
@@ -208,7 +210,7 @@
   position: relative; justify-self: center; width: 2px; height: 32px; --tx: 0px; --ty: 20px;
   opacity: 0; transition: opacity var(--rv-duration-slow) var(--rv-ease-standard);
 }
-.ws-pstory__feed { grid-area: i; background: rgb(255 255 255 / 0.4); }
+.ws-pstory__feed { grid-area: i; background: color-mix(in srgb, var(--rv-brand-white) 40%, transparent); }
 .ws-pstory__out { grid-area: x; background: var(--rv-gold-300); }
 .ws-pstory__out::after { content: ''; position: absolute; left: -3px; bottom: -6px; width: 8px; height: 6px; background: var(--rv-gold-200); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .ws-pstory[data-joined] :is(.ws-pstory__feed, .ws-pstory__out) { opacity: 1; }
@@ -382,7 +384,7 @@
   .ws-pstory__feed, .ws-pstory__rev--ghost { display: none; }
   .ws-pstory__wire {
     display: block; position: absolute; left: 21%; width: 5%; top: calc(50% - 187px + var(--i) * 124px); height: 2px;
-    background: rgb(255 255 255 / 0.4); --tx: calc(5cqw - 12px); --ty: 0px;
+    background: color-mix(in srgb, var(--rv-brand-white) 40%, transparent); --tx: calc(5cqw - 12px); --ty: 0px;
     transform: scaleX(0); transform-origin: left; transition: transform var(--rv-duration-slow) var(--rv-ease-standard);
   }
   .ws-pstory[data-joined] .ws-pstory__wire { transform: none; transition-delay: 500ms; }
@@ -406,20 +408,23 @@
 .ws-pstory__controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--rv-space-400); }
 .ws-pstory__play {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--rv-space-200); min-width: 96px; min-height: 44px; padding-inline: var(--rv-space-400);
-  border: 1px solid rgb(255 255 255 / 0.64); background: transparent; color: #FFFFFF; font: var(--rv-type-label-m); cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--rv-brand-white) 64%, transparent); background: transparent; color: var(--rv-brand-white); font: var(--rv-type-label-m); cursor: pointer;
   transition: background-color var(--rv-duration-quick) var(--rv-ease-standard);
 }
-.ws-pstory__play:hover { background: rgb(255 255 255 / 0.08); }
+.ws-pstory__play:hover { background: color-mix(in srgb, var(--rv-brand-white) 8%, transparent); }
 .ws-pstory__tabs { list-style: none; display: flex; gap: var(--rv-space-200); }
 .ws-pstory__tab {
   display: grid; gap: var(--rv-space-200); width: 128px; padding: var(--rv-space-200) 0 0; border: 0; background: none;
   color: var(--rv-lagoon-100); font: var(--rv-type-label-s); text-align: start; cursor: pointer;
 }
-.ws-pstory__tab[aria-current], .ws-pstory__tab:hover { color: #FFFFFF; }
-.ws-pstory__tab-bar { display: block; height: 2px; background: rgb(255 255 255 / 0.24); }
-.ws-pstory__tab-bar i { display: block; height: 100%; background: #FFFFFF; transform-origin: left; transform: scaleX(var(--p)); }
-.ws-pstory__play:focus-visible, .ws-pstory__tab:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
-.ws-pstory__caption { max-width: 40rem; min-height: 3.2em; margin-inline: auto; font: var(--rv-type-body-m); color: #FFFFFF; text-align: center; text-wrap: balance; }
+.ws-pstory__tab[aria-current], .ws-pstory__tab:hover { color: var(--rv-brand-white); }
+.ws-pstory__tab-bar { display: block; height: 2px; background: color-mix(in srgb, var(--rv-brand-white) 24%, transparent); }
+.ws-pstory__tab-bar i { display: block; height: 100%; background: var(--rv-brand-white); transform-origin: left; transform: scaleX(var(--p, 0)); }
+.ws-pstory__tab-bar i[data-fill] { animation: ws-pstory-bar var(--d) linear both; }
+.ws-pstory[data-paused] .ws-pstory__tab-bar i { animation-play-state: paused; }
+@keyframes ws-pstory-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.ws-pstory__play:focus-visible, .ws-pstory__tab:focus-visible { outline: 2px solid var(--rv-brand-white); outline-offset: 2px; }
+.ws-pstory__caption { max-width: 40rem; min-height: 3.2em; margin-inline: auto; font: var(--rv-type-body-m); color: var(--rv-brand-white); text-align: center; text-wrap: balance; }
 
 @media (max-width: 63.99rem) {
   .ws-pstory__controls { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
@@ -479,51 +484,44 @@
 }
 
 /* ---------- How it works (components/home/HowItWorks.tsx) ----------
-   Three stages side by side, each with a progress bar, its text and a
-   diagram. Finished state by default (no JS, reduced motion). With JS
-   ([data-anim]) a stage's diagram starts in its "before" state and plays
-   when the stage gets [data-on]. Text never moves or hides. */
+   Three stage cards, stacked: text on the left, the stage's diagram on the
+   illustration stage on the right. On wide, tall screens the cards are
+   sticky, so each slides over the one before. Finished state by default
+   (no JS, reduced motion). With JS ([data-anim]) a card's diagram starts in
+   its "before" state and plays once when the card gets [data-on]. Text
+   never moves or hides. */
 .ws-how__n { font: var(--rv-type-numeric-l); color: var(--rv-text-brand); }
 .ws-how__mods { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rv-space-200); margin-top: var(--rv-space-200); }
 .ws-how__mods .rv-tag { text-decoration: none; }
 .ws-how__mods .rv-tag:hover { box-shadow: inset 0 0 0 1px var(--rv-border-brand); }
 
-.ws-how { --p: 3; --gap: var(--rv-space-600); }
-.ws-how__cols { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
-.ws-how__col {
-  --pad: var(--rv-space-600); position: relative; display: grid; grid-template-rows: auto auto 1fr; gap: var(--rv-space-600); min-width: 0;
-  padding: var(--pad); background: var(--rv-bg-surface); border: 1px solid var(--rv-border-default);
-  transition: border-color var(--rv-duration-moderate) var(--rv-ease-standard);
+/* The three stage marks above the heading, joined by short wires. */
+.ws-how__marks { display: flex; align-items: center; margin-bottom: var(--rv-space-800); }
+.ws-how__mark { display: grid; place-items: center; width: 48px; height: 48px; color: var(--rv-brand-white); background: var(--rv-lagoon-900); }
+.ws-how__mark + .ws-how__mark { position: relative; margin-inline-start: var(--rv-space-800); }
+.ws-how__mark + .ws-how__mark::before { content: ''; position: absolute; top: 50%; inset-inline-end: 100%; width: var(--rv-space-800); height: 1px; background: var(--rv-border-brand); }
+
+.ws-how__stack { list-style: none; display: grid; gap: var(--rv-space-1200); }
+.ws-how__card {
+  --t: var(--rv-duration-slow);
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--rv-space-1200); align-items: center; min-width: 0;
+  padding: var(--rv-space-1000); background: var(--rv-bg-surface); border: 1px solid var(--rv-border-default);
 }
-.ws-how__col[data-now] { border-color: var(--rv-border-brand); }
-.ws-how__head { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: var(--rv-space-200); align-content: start; }
-.ws-how__head .ws-body { color: var(--rv-text-secondary); }
+.ws-how__head { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: var(--rv-space-300); align-content: start; }
+.ws-how__head .ws-body { max-width: 34rem; color: var(--rv-text-secondary); }
+.ws-how__badge { display: inline-flex; align-items: center; gap: var(--rv-space-300); justify-self: start; padding: var(--rv-space-100) var(--rv-space-400) var(--rv-space-100) var(--rv-space-100); border: 1px solid var(--rv-border-default); font: var(--rv-type-label-m); color: var(--rv-text-secondary); }
+.ws-how__badge-icon { display: grid; place-items: center; width: 28px; height: 28px; color: var(--rv-brand-white); background: var(--rv-lagoon-900); }
+.ws-how__title { margin-top: var(--rv-space-200); font: var(--rv-type-heading-xl); letter-spacing: var(--rv-type-heading-xl-tracking); color: var(--rv-text-primary); }
 
-/* Progress bar: scrubbed by --p when pinned, filled once otherwise. */
-.ws-how__bar { display: block; height: 2px; background: var(--rv-border-subtle); }
-.ws-how__bar i { display: block; height: 100%; background: var(--rv-border-brand); transform-origin: left; transform: scaleX(clamp(0, calc(var(--p) - var(--i)), 1)); }
-[dir='rtl'] :is(.ws-how__bar i, .ws-how__wire) { transform-origin: right; }
-.ws-how:not([data-pin]) .ws-how__col:not([data-full]) .ws-how__bar i { transform: scaleX(1); }
-.js .ws-how[data-anim]:not([data-pin]) .ws-how__col:not([data-full]) .ws-how__bar i { transform: scaleX(0); }
-.ws-how:not([data-pin]) .ws-how__col[data-full] .ws-how__bar i { transform: scaleX(1); transition: transform 900ms var(--rv-ease-standard); }
-
-/* The diagram. */
-.ws-how__art { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: stretch; min-width: 0; }
-.ws-how__panel { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: var(--rv-space-400); align-content: start; padding: var(--rv-space-500); background: var(--rv-bg-surface-sunken); border: 1px solid var(--rv-border-subtle); font: var(--rv-type-body-s); }
-.ws-how__panel-head { display: flex; align-items: center; gap: var(--rv-space-200); font: var(--rv-type-label-m); color: var(--rv-text-primary); }
+/* The diagram sits on the illustration stage (.ws-illo__stage, pages.css)
+   and reads as a product screen floating on it. */
+.ws-how__stage { display: grid; place-items: center; min-height: 100%; padding: var(--rv-space-1000); }
+.ws-how__panel {
+  display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 28rem; min-width: 0; gap: var(--rv-space-400); align-content: start;
+  padding: var(--rv-space-500); background: var(--rv-bg-surface); border: 1px solid var(--rv-border-default); box-shadow: var(--rv-elevation-3); font: var(--rv-type-body-s);
+}
+.ws-how__panel-head { display: flex; align-items: center; gap: var(--rv-space-200); padding-bottom: var(--rv-space-300); border-bottom: 1px solid var(--rv-border-subtle); font: var(--rv-type-label-m); color: var(--rv-text-primary); }
 .ws-how__panel-head .rv-icon { color: var(--rv-text-brand); }
-
-/* Wire from one stage into the next, with a dot that travels along it. */
-.ws-how__wire { position: absolute; z-index: 1; top: 50%; inset-inline-start: calc(100% + var(--pad) + 1px); width: calc(var(--gap) + 2px); height: 1px; background: var(--rv-border-brand); transform-origin: left; }
-.ws-how__wire i { position: absolute; top: -3px; left: 0; width: 7px; height: 7px; background: var(--rv-border-brand); }
-.ws-how__wire::after { content: ''; position: absolute; top: -3px; right: -4px; width: 7px; height: 7px; border: 1px solid var(--rv-border-brand); background: var(--rv-bg-surface); }
-.ws-how[data-anim] .ws-how__col:not(:has(+ .ws-how__col[data-on])) .ws-how__wire { transform: scaleX(0); }
-.ws-how[data-anim] .ws-how__col:has(+ .ws-how__col[data-on]) .ws-how__wire { transition: transform var(--rv-duration-slow) var(--rv-ease-enter); }
-.ws-how[data-anim] .ws-how__col:has(+ .ws-how__col[data-on]) .ws-how__wire i { animation: ws-how-dot 900ms var(--rv-ease-standard) 200ms both; }
-@keyframes ws-how-dot { from { transform: translateX(0); } to { transform: translateX(calc(var(--gap) - 4px)); } }
-
-/* Shared "before â†’ after" helpers, used only with [data-anim]. */
-.ws-how__col { --t: var(--rv-duration-slow); }
 
 /* 01 Connect: sources light up, then merge into one scored record. */
 .ws-how__sources { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rv-space-200); }
@@ -540,10 +538,11 @@
 .ws-how__score strong { font: var(--rv-type-label-m); color: var(--rv-text-primary); }
 .ws-how__score-track { height: 6px; background: var(--rv-border-subtle); }
 .ws-how__score-track i { display: block; width: 82%; height: 100%; background: var(--rv-lagoon-500); transform-origin: left; transition: transform 800ms var(--rv-ease-standard) 800ms; }
-.ws-how[data-anim] .ws-how__col:not([data-on]) .ws-how__sources li { border-color: var(--rv-border-default); color: var(--rv-text-secondary); }
-.ws-how[data-anim] .ws-how__col:not([data-on]) .ws-how__sources .rv-icon { color: var(--rv-text-tertiary); }
-.ws-how[data-anim] .ws-how__col:not([data-on]) .ws-how__record { opacity: 0; visibility: hidden; transform: translateY(var(--rv-distance-m)); }
-.ws-how[data-anim] .ws-how__col:not([data-on]) .ws-how__score-track i { transform: scaleX(0); }
+[dir='rtl'] .ws-how__score-track i { transform-origin: right; }
+.ws-how[data-anim] .ws-how__card:not([data-on]) .ws-how__sources li { border-color: var(--rv-border-default); color: var(--rv-text-secondary); }
+.ws-how[data-anim] .ws-how__card:not([data-on]) .ws-how__sources .rv-icon { color: var(--rv-text-tertiary); }
+.ws-how[data-anim] .ws-how__card:not([data-on]) .ws-how__record { opacity: 0; visibility: hidden; transform: translateY(var(--rv-distance-m)); }
+.ws-how[data-anim] .ws-how__card:not([data-on]) .ws-how__score-track i { transform: scaleX(0); }
 
 /* 02 Orchestrate: each step flips from Queued to done; the deal moves on. */
 .ws-how__work { list-style: none; display: grid; gap: var(--rv-space-200); }
@@ -553,8 +552,8 @@
 .ws-how__swap { display: grid; flex: none; justify-items: end; }
 .ws-how__swap > * { grid-area: 1 / 1; transition: opacity var(--rv-duration-moderate) var(--rv-ease-standard); transition-delay: calc(200ms + var(--k) * 260ms); }
 .ws-how__swap > :first-child { opacity: 0; }
-.ws-how[data-anim] .ws-how__col:not([data-on]) .ws-how__swap > :first-child { opacity: 1; }
-.ws-how[data-anim] .ws-how__col:not([data-on]) .ws-how__swap > :last-child { opacity: 0; }
+.ws-how[data-anim] .ws-how__card:not([data-on]) .ws-how__swap > :first-child { opacity: 1; }
+.ws-how[data-anim] .ws-how__card:not([data-on]) .ws-how__swap > :last-child { opacity: 0; }
 .ws-how__stages { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-top: var(--rv-space-300); border-top: 1px solid var(--rv-border-subtle); font: var(--rv-type-label-s); color: var(--rv-text-secondary); }
 .ws-how__stages span { position: relative; padding-top: var(--rv-space-300); }
 .ws-how__stages b { font-weight: inherit; }
@@ -565,7 +564,7 @@
 .ws-how__deal { position: absolute; top: var(--rv-space-300); inset-inline-start: 0; width: 50%; height: 7px; transform: translateX(100%); transition: transform 900ms var(--rv-ease-standard) 1200ms; pointer-events: none; }
 .ws-how__deal::before { content: ''; position: absolute; top: 0; inset-inline-start: 0; width: 7px; height: 7px; background: var(--rv-border-brand); }
 [dir='rtl'] .ws-how__deal { transform: translateX(-100%); }
-.ws-how[data-anim] .ws-how__col:not([data-on]) .ws-how__deal { transform: none; }
+.ws-how[data-anim] .ws-how__card:not([data-on]) .ws-how__deal { transform: none; }
 
 /* 03 Accelerate: the forecast rises and intelligence names the next step. */
 .ws-how__kpi { display: grid; gap: var(--rv-space-100); }
@@ -581,34 +580,31 @@
 .ws-how__ai-text { color: var(--rv-text-primary); }
 .ws-how__ai-act { display: flex; align-items: center; gap: var(--rv-space-200); padding-top: var(--rv-space-200); border-top: 1px solid var(--rv-ai-border); font: var(--rv-type-label-s); color: var(--rv-text-secondary); }
 .ws-how__ai-act .rv-icon { color: var(--rv-text-brand); }
-.ws-how[data-anim] .ws-how__col:not([data-on]) .ws-how__kpi-value > :first-child { opacity: 1; }
-.ws-how[data-anim] .ws-how__col:not([data-on]) .ws-how__kpi-value > :last-child { opacity: 0; }
-.ws-how[data-anim] .ws-how__col:not([data-on]) .ws-how__kpi-delta { opacity: 0; }
-.ws-how[data-anim] .ws-how__col:not([data-on]) .ws-how__bars i:last-child { transform: scaleY(0.55); }
-.ws-how[data-anim] .ws-how__col:not([data-on]) .ws-how__ai { opacity: 0; visibility: hidden; transform: translateY(var(--rv-distance-m)); }
+.ws-how[data-anim] .ws-how__card:not([data-on]) .ws-how__kpi-value > :first-child { opacity: 1; }
+.ws-how[data-anim] .ws-how__card:not([data-on]) .ws-how__kpi-value > :last-child { opacity: 0; }
+.ws-how[data-anim] .ws-how__card:not([data-on]) .ws-how__kpi-delta { opacity: 0; }
+.ws-how[data-anim] .ws-how__card:not([data-on]) .ws-how__bars i:last-child { transform: scaleY(0.55); }
+.ws-how[data-anim] .ws-how__card:not([data-on]) .ws-how__ai { opacity: 0; visibility: hidden; transform: translateY(var(--rv-distance-m)); }
 
-/* Pinned (wide, tall screens): the section holds while you scroll through
-   the three stages. */
+/* Wide, tall screens: the cards stack. Each sticks a little lower than the
+   one before, so a strip of every earlier card stays in view. */
 @media (min-width: 64rem) and (min-height: 47.5rem) {
-  /* 180vh: the pin holds for under one viewport of scroll in total, enough
-     for the three stages to light in turn without trapping the scroll. */
-  .ws-how[data-pin] { height: 180vh; }
-  .ws-how[data-pin] .ws-how__pin { position: sticky; top: var(--ws-header-h); display: grid; align-content: center; min-height: calc(100vh - var(--ws-header-h)); padding-block: var(--rv-space-600); }
+  .ws-how__card { position: sticky; top: calc(var(--ws-header-h) + var(--rv-space-600) + var(--i) * var(--rv-space-400)); }
 }
 
-/* Narrower screens: stages stack, and the wire runs down between them. */
+/* Narrower screens: text above the diagram, no stacking. */
 @media (max-width: 63.99rem) {
-  .ws-how { --gap: var(--rv-space-800); }
-  .ws-how__cols { grid-template-columns: minmax(0, 1fr); }
-  .ws-how__col { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: var(--rv-space-600); }
-  .ws-how__bar { grid-column: 1 / -1; }
-  .ws-how__wire { top: calc(100% + var(--pad) + 1px); inset-inline-start: 50%; width: 1px; height: calc(var(--gap) + 2px); transform-origin: top; }
-  .ws-how__wire::after { top: auto; bottom: -4px; right: -3px; }
-  .ws-how[data-anim] .ws-how__col:not(:has(+ .ws-how__col[data-on])) .ws-how__wire { transform: scaleY(0); }
-  @keyframes ws-how-dot { from { transform: translateY(0); } to { transform: translateY(calc(var(--gap) - 4px)); } }
+  .ws-how__card { grid-template-columns: minmax(0, 1fr); gap: var(--rv-space-800); padding: var(--rv-space-800); }
+  .ws-how__title { font: var(--rv-type-heading-l); letter-spacing: var(--rv-type-heading-l-tracking); }
 }
 @media (max-width: 47.99rem) {
-  .ws-how__col { grid-template-columns: minmax(0, 1fr); --pad: var(--rv-space-400); }
+  .ws-how__marks { margin-bottom: var(--rv-space-600); }
+  .ws-how__mark { width: 40px; height: 40px; }
+  .ws-how__mark + .ws-how__mark { margin-inline-start: var(--rv-space-600); }
+  .ws-how__mark + .ws-how__mark::before { width: var(--rv-space-600); }
+  .ws-how__stack { gap: var(--rv-space-600); }
+  .ws-how__card { gap: var(--rv-space-600); padding: var(--rv-space-400); }
+  .ws-how__stage { padding: var(--rv-space-400); }
   .ws-how__panel { padding: var(--rv-space-300); }
   .ws-how__work li { gap: var(--rv-space-200); padding: var(--rv-space-200); }
   .ws-how__work-text { white-space: normal; }
@@ -669,7 +665,6 @@
 .ws-app__deal .rv-tag { justify-self: start; align-self: start; }
 
 /* ---------- Teams ---------- */
-.ws-teams { list-style: none; }
 .ws-team { position: relative; display: grid; gap: var(--rv-space-300); align-content: start; height: 100%; padding: var(--rv-space-800) var(--rv-space-600); color: var(--rv-text-primary); text-decoration: none; transition: background-color var(--rv-duration-quick) var(--rv-ease-standard); }
 .ws-team:hover { background: var(--rv-bg-surface-hover); color: var(--rv-text-primary); }
 .ws-team::after { content: ''; position: absolute; inset-block-start: 4px; inset-inline-end: 4px; width: 6px; height: 6px; background: var(--rv-border-brand); transform: scale(0); transform-origin: top right; transition: transform var(--rv-duration-quick) var(--rv-ease-enter); }
@@ -684,9 +679,9 @@
 
 /* ---------- Flow ---------- */
 .ws-process { position: relative; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--rv-space-600); }
-.ws-process__wire { position: absolute; top: 24px; left: 24px; right: calc(20% - 24px); height: 1px; background: var(--rv-border-brand); transform-origin: left; }
-.js .ws-process:not([data-seen]) .ws-process__wire { transform: scaleX(0); }
-.js .ws-process[data-seen] .ws-process__wire { transition: transform 900ms var(--rv-ease-standard); }
+.ws-process::before { content: ''; position: absolute; top: 24px; left: 24px; right: calc(20% - 24px); height: 1px; background: var(--rv-border-brand); transform-origin: left; }
+.js .ws-process:not([data-seen])::before { transform: scaleX(0); }
+.js .ws-process[data-seen]::before { transition: transform 900ms var(--rv-ease-standard); }
 .ws-process__step { position: relative; display: grid; gap: var(--rv-space-200); align-content: start; justify-items: start; }
 .ws-process__marker { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: var(--rv-space-300); background: var(--rv-bg-brand-subtle); border: 1px solid var(--rv-border-brand); color: var(--rv-text-brand); }
 .js .ws-process:not([data-seen]) .ws-process__marker { background: var(--rv-bg-surface); border-color: var(--rv-border-default); color: var(--rv-text-secondary); }
@@ -695,25 +690,53 @@
 .ws-process .rv-tag { margin-top: var(--rv-space-100); }
 @media (max-width: 63.99rem) {
   .ws-process { grid-template-columns: 1fr; gap: var(--rv-space-600); }
-  .ws-process__wire { top: 24px; bottom: 24px; left: 24px; right: auto; width: 1px; height: auto; transform-origin: top; }
-  .js .ws-process:not([data-seen]) .ws-process__wire { transform: scaleY(0); }
+  .ws-process::before { top: 24px; bottom: 24px; left: 24px; right: auto; width: 1px; height: auto; transform-origin: top; }
+  .js .ws-process:not([data-seen])::before { transform: scaleY(0); }
   .ws-process__step { grid-template-columns: 48px minmax(0, 1fr); column-gap: var(--rv-space-400); }
   .ws-process__marker { grid-row: 1 / span 4; margin: 0; }
   .ws-process__step > :not(.ws-process__marker) { grid-column: 2; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .js .ws-process:not([data-seen]) .ws-process__wire { transform: none; }
+  .js .ws-process:not([data-seen])::before { transform: none; }
   .js .ws-process:not([data-seen]) .ws-process__marker { background: var(--rv-bg-brand-subtle); border-color: var(--rv-border-brand); color: var(--rv-text-brand); }
 }
 
-/* ---------- Module tiles ---------- */
-.ws-tiles { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rv-space-400); }
-.ws-tile { height: 100%; }
-.ws-tile .rv-tile__panel { gap: var(--rv-space-300); }
-.ws-tile__icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: var(--rv-space-300); background: var(--rv-bg-surface); color: var(--rv-text-brand); }
-.ws-tile__beta { margin-inline-start: var(--rv-space-200); vertical-align: 2px; }
-@media (max-width: 63.99rem) { .ws-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 37.49rem) { .ws-tiles { grid-template-columns: 1fr; } }
+/* ---------- Index rows (ModuleTiles, CapabilityTiles, team cards) ----------
+   One row per item between hairlines, in place of equal icon cards: marker,
+   name, text and tags, arrow. The whole row is the link. */
+.ws-irows { list-style: none; display: grid; border-top: 1px solid var(--rv-border-default); }
+.ws-irows > li { border-bottom: 1px solid var(--rv-border-default); }
+.ws-irow {
+  position: relative; display: grid; grid-template-columns: 24px minmax(10rem, 4fr) minmax(0, 7fr) 16px; align-items: start;
+  gap: var(--rv-space-300) var(--rv-space-600); padding: var(--rv-space-600) var(--rv-space-300);
+  color: var(--rv-text-primary); text-decoration: none; transition: background-color var(--rv-duration-quick) var(--rv-ease-standard);
+}
+.ws-irow:hover { background: var(--rv-bg-surface-hover); color: var(--rv-text-primary); }
+.ws-section--sunken .ws-irow:hover { background: var(--rv-bg-surface); }
+.ws-irow:focus-visible { outline-offset: -2px; }
+.ws-irow__icon { color: var(--rv-text-brand); }
+.ws-irow__name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rv-space-100) var(--rv-space-200); min-width: 0; }
+.ws-irow__kicker { flex-basis: 100%; font: var(--rv-type-label-s); letter-spacing: var(--rv-type-label-s-tracking); color: var(--rv-text-secondary); }
+.ws-irow__body { display: grid; gap: var(--rv-space-300); min-width: 0; color: var(--rv-text-secondary); }
+.ws-irow__tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rv-space-100); }
+.ws-irow__label { margin-inline-end: var(--rv-space-100); font: var(--rv-type-body-s); }
+.ws-irow__more { font: var(--rv-type-label-m); color: var(--rv-text-brand); overflow-wrap: anywhere; }
+.ws-irow__go { align-self: center; color: var(--rv-text-brand); transition: transform var(--rv-duration-quick) var(--rv-ease-standard); }
+[dir='rtl'] .ws-irow__go { transform: scaleX(-1); }
+@media (hover: hover) {
+  .ws-irow:hover .ws-irow__go { transform: translateX(4px); }
+  [dir='rtl'] .ws-irow:hover .ws-irow__go { transform: scaleX(-1) translateX(4px); }
+}
+/* Numbered (capabilities): the number is the marker; the icon sits by the name. */
+.ws-irows--numbered .ws-irow { grid-template-columns: 3rem minmax(10rem, 4fr) minmax(0, 7fr) 16px; }
+.ws-irow__n { font: var(--rv-type-numeric-l); color: var(--rv-text-brand); line-height: 1; }
+@media (max-width: 47.99rem) {
+  .ws-irow, .ws-irows--numbered .ws-irow { grid-template-columns: 24px minmax(0, 1fr) 16px; padding-inline: 0; }
+  .ws-irows--numbered .ws-irow { grid-template-columns: 2.5rem minmax(0, 1fr) 16px; }
+  .ws-irow__body { grid-column: 2; grid-row: 2; }
+  .ws-irow__go { grid-column: 3; grid-row: 1 / span 2; }
+}
+@media (prefers-reduced-motion: reduce) { .ws-irow__go { transition: none; } }
 
 /* ---------- Module index (all modules, grouped by capability) ----------
    Rows, not cards: the capability on the left, its modules as link rows on
@@ -790,8 +813,8 @@
 .ws-closing__inner { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--rv-space-1600); align-items: center; padding-block: var(--rv-space-2400); }
 .ws-closing__inner > div { display: grid; gap: var(--rv-space-500); }
 .ws-closing__inner .ws-actions { margin-top: var(--rv-space-300); }
-.ws-closing__offer { list-style: none; display: grid; gap: 1px; background: rgb(255 255 255 / 0.2); border: 1px solid rgb(255 255 255 / 0.2); }
-.ws-closing__offer li { display: flex; align-items: center; gap: var(--rv-space-400); padding: var(--rv-space-500); background: var(--rv-lagoon-950); font: var(--rv-type-body-m); color: #fff; }
+.ws-closing__offer { list-style: none; display: grid; gap: 1px; background: color-mix(in srgb, var(--rv-brand-white) 20%, transparent); border: 1px solid color-mix(in srgb, var(--rv-brand-white) 20%, transparent); }
+.ws-closing__offer li { display: flex; align-items: center; gap: var(--rv-space-400); padding: var(--rv-space-500); background: var(--rv-lagoon-950); font: var(--rv-type-body-m); color: var(--rv-brand-white); }
 .ws-closing__n { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--rv-lagoon-300); color: var(--rv-lagoon-200); font: var(--rv-type-label-m); }
 @media (max-width: 63.99rem) { .ws-closing__inner { grid-template-columns: minmax(0, 1fr); gap: var(--rv-space-800); padding-block: var(--rv-space-1600); } }
 
@@ -806,4 +829,5 @@
 /* Touch targets: 44px on touch screens. */
 @media (pointer: coarse) {
   .ws-pstory__tab { min-height: 44px; align-content: end; }
+  .ws-how__mods a.rv-tag { min-height: 44px; }
 }

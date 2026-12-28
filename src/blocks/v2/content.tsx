@@ -12,7 +12,7 @@ import type {
   StatementBlock,
 } from '@/payload-types'
 
-import { HowItWorks, type HowStep } from '@/components/site/home/HowItWorks'
+import { HowItWorks, HowMarks, type HowStep } from '@/components/site/home/HowItWorks'
 import { PlatformStory } from '@/components/site/home/PlatformStory'
 import { TwoIntelligences } from '@/components/site/home/TwoIntelligences'
 import { Icon } from '@/components/site/Icon'
@@ -44,18 +44,23 @@ export function PageHero({ block: b, ctx }: P<PageHeroBlock>) {
   const H = ctx.first ? 'h1' : 'h2'
 
   if (b.variant === 'cover') {
-    // The home cover: the one dark grain field at the top of the page.
+    // The home cover: the one dark grain field at the top of the page. The
+    // heading and the lead sit side by side, left-aligned, over the story.
     return (
       <section className="ws-hero ws-field ws-field--cover" aria-labelledby={titleId}>
         <div className="ws-wrap ws-hero__inner">
           <div className="ws-hero__text">
-            {b.eyebrow && <p className="ws-eyebrow ws-eyebrow--on-dark">{b.eyebrow}</p>}
-            <H id={titleId} className="ws-display">
-              {b.title}
-            </H>
-            {b.lead && <p className="ws-lead">{b.lead}</p>}
-            <Actions actions={b.actions} onDark />
-            {b.note && <p className="ws-hero__note">{b.note}</p>}
+            <div className="ws-hero__title">
+              {b.eyebrow && <p className="ws-eyebrow ws-eyebrow--on-dark">{b.eyebrow}</p>}
+              <H id={titleId} className="ws-display">
+                {b.title}
+              </H>
+            </div>
+            <div className="ws-hero__side">
+              {b.lead && <p className="ws-lead">{b.lead}</p>}
+              <Actions actions={b.actions} onDark />
+              {b.note && <p className="ws-hero__note">{b.note}</p>}
+            </div>
           </div>
           <PlatformStory />
         </div>
@@ -180,13 +185,15 @@ export function Statement({ block: b, ctx }: P<StatementBlock>) {
           <p className="ws-lead">{b.statement}</p>
           {b.text && <p className="ws-body">{b.text}</p>}
           {b.art === 'revenueEquation' && (
-            <div className="ws-revenue" aria-label="Revenue equals sales volume times pricing">
+            <p className="ws-revenue">
               <span>Revenue</span>
               <b aria-hidden="true">=</b>
+              <span className="rv-visually-hidden"> equals </span>
               <span>Sales volume</span>
               <b aria-hidden="true">×</b>
+              <span className="rv-visually-hidden"> times </span>
               <span>Pricing</span>
-            </div>
+            </p>
           )}
         </div>
       </Split>
@@ -319,38 +326,40 @@ export function Cards({ block: b, ctx }: P<CardsBlock>) {
   const H = itemHeading(b.head, ctx)
 
   if (style === 'icon') {
+    // Rows between hairlines, not a grid of equal icon cards (DESIGN.md).
     return (
       <Section settings={b.settings} labelledBy={labelledBy}>
         <Head head={b.head} ctx={ctx} />
-        <ul className={`ws-cells ${cols} ws-others`}>
+        <ul className="ws-irows ws-others">
           {items.map((c) => {
             const inner = (
               <>
-                {c.icon && (
-                  <span className="ws-team__icon">
-                    <Icon name={icon(c.icon)} size={24} />
-                  </span>
-                )}
-                {c.kicker && <span className="ws-team__role">{c.kicker}</span>}
-                <H className={wide ? 'ws-h4' : 'ws-h3'}>{c.title}</H>
-                {c.text && <p className="ws-small">{c.text}</p>}
-                <Points points={c.points} />
-                {c.tag && <span className="rv-tag rv-tag--s">{c.tag}</span>}
-                {c.link?.href && c.link.label && (
-                  <span className="ws-more">
-                    {c.link.label} <Icon name="arrow-right" size={16} />
-                  </span>
-                )}
+                {c.icon ? <Icon name={icon(c.icon)} size={24} className="ws-irow__icon" /> : <span />}
+                <div className="ws-irow__name">
+                  <H className="ws-h4">{c.title}</H>
+                  {c.kicker && <span className="ws-irow__kicker">{c.kicker}</span>}
+                </div>
+                <div className="ws-irow__body">
+                  {c.text && <p className="ws-small">{c.text}</p>}
+                  <Points points={c.points} />
+                  {c.tag && (
+                    <span className="ws-irow__tags">
+                      <span className="rv-tag rv-tag--s">{c.tag}</span>
+                    </span>
+                  )}
+                  {c.link?.href && c.link.label && <span className="ws-irow__more">{c.link.label}</span>}
+                </div>
+                {c.link?.href ? <Icon name="arrow-right" size={16} className="ws-irow__go" /> : <span />}
               </>
             )
             return (
               <li key={c.id ?? c.title}>
                 {c.link?.href ? (
-                  <SmartLink href={c.link.href} className="ws-team">
+                  <SmartLink href={c.link.href} className="ws-irow">
                     {inner}
                   </SmartLink>
                 ) : (
-                  <div className="ws-team">{inner}</div>
+                  <div className="ws-irow">{inner}</div>
                 )}
               </li>
             )
@@ -559,9 +568,8 @@ export function Flow({ block: b, ctx }: P<FlowBlock>) {
   return (
     <Section settings={b.settings} labelledBy={labelId(b.head, ctx)}>
       <Head head={b.head} ctx={ctx} />
-      {/* A wire runs through the steps and wipes in once; the text never moves. */}
+      {/* A wire (the list's ::before) runs through the steps and wipes in once; the text never moves. */}
       <ol className="ws-process" data-art="">
-        <span className="ws-process__wire" aria-hidden="true" />
         {steps.map((s, i) => {
           const who = WHO[s.who ?? 'automatic']
           return (
@@ -593,10 +601,12 @@ export function HowItWorksSection({ block: b, ctx }: P<HowItWorksBlock>) {
       .filter((c): c is Exclude<typeof c, number> => typeof c === 'object' && c !== null)
       .map((c) => ({ label: c.name, href: `/platform/${c.slug}` })),
   }))
+  const animated = b.display !== 'numbered' && steps.length === 3
   return (
     <Section settings={b.settings} labelledBy={labelId(b.head, ctx)}>
+      {animated && <HowMarks />}
       <Head head={b.head} ctx={ctx} />
-      {b.display === 'numbered' || steps.length !== 3 ? (
+      {!animated ? (
         <ol className={`ws-cells ${colsClass(String(Math.min(Math.max(steps.length, 2), 4)))} ws-numbered`}>
           {steps.map((s) => (
             <li key={s.n}>

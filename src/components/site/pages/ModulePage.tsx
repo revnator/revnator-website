@@ -84,7 +84,7 @@ export function ModulePage({ module: m, siblings, otherCapabilities, guides }: P
           <div className="ws-wrap">
             <div className="ws-head">
               <h2 id="feats-title" className="ws-h2">
-                What {short.toLowerCase()} does
+                What {short} does
               </h2>
             </div>
             <ol className="ws-feats">
@@ -167,7 +167,7 @@ export function ModulePage({ module: m, siblings, otherCapabilities, guides }: P
         <nav className="ws-related ws-wrap" aria-label="Related">
           {siblings.length > 0 && cap && (
             <div className="ws-related__group">
-              <p className="ws-related__label">Also in {cap.name.toLowerCase()}</p>
+              <p className="ws-related__label">Also in {cap.name}</p>
               <ul>
                 {siblings.map((s) => (
                   <li key={s.slug}>
@@ -198,7 +198,7 @@ export function ModulePage({ module: m, siblings, otherCapabilities, guides }: P
 
       <Closing
         variant="band"
-        title={`See ${short.toLowerCase()} with your own records`}
+        title={`See ${short} with your own records`}
         lead="Sign up and we set up your workspace with you, with your data already in it."
       />
     </>

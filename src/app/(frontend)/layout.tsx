@@ -13,7 +13,7 @@ import { INTRO_SCRIPT, Intro } from '@/components/site/Intro'
 import { JsonLd } from '@/components/site/JsonLd'
 import { SiteFooter } from '@/components/site/SiteFooter'
 import { SiteHeader } from '@/components/site/SiteHeader'
-import { actions, brand, footer, nav } from '@/components/site/shell'
+import { getShell } from '@/lib/v2/shell'
 import { Providers } from '@/providers'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
@@ -67,6 +67,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     rethrowRenderError(error)
     console.error('Layout site settings fetch failed:', error)
   }
+  const shell = await getShell()
 
   return (
     // The v2 design is light only; data-theme is fixed so tokens.css never
@@ -113,12 +114,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <a className="ws-skip" href="#main">
             Skip to content
           </a>
-          <SiteHeader nav={nav} actions={actions} />
+          <SiteHeader nav={shell.nav} actions={shell.actions} />
           {/* The page's main landmark. Pages render sections, not their own <main>. */}
           <main id="main" tabIndex={-1} className="ws-main">
             {children}
           </main>
-          <SiteFooter columns={footer} brand={brand} actions={actions} />
+          <SiteFooter footer={shell.footer} />
           <ArtObserver />
         </Providers>
       </body>

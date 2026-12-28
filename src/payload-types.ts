@@ -7222,6 +7222,10 @@ export interface Header {
                      * Optional one-line description under the label.
                      */
                     text?: string | null;
+                    /**
+                     * Only matters when the group or column has an automatic source.
+                     */
+                    beforeAuto?: boolean | null;
                     id?: string | null;
                   }[]
                 | null;
@@ -7235,6 +7239,10 @@ export interface Header {
           eyebrow?: string | null;
           title?: string | null;
           href?: string | null;
+          /**
+           * The words at the foot of the card. Empty shows "Read more".
+           */
+          linkLabel?: string | null;
         };
         overview?: {
           label?: string | null;
@@ -7246,10 +7254,13 @@ export interface Header {
         id?: string | null;
       }[]
     | null;
-  loginText?: string | null;
-  loginHref?: string | null;
   primaryCtaText?: string | null;
   primaryCtaHref?: string | null;
+  /**
+   * The quieter button. Leave empty to hide it.
+   */
+  loginText?: string | null;
+  loginHref?: string | null;
   /**
    * Use the logo from Site Settings, or override here.
    */
@@ -7372,6 +7383,10 @@ export interface Footer {
           | {
               label: string;
               href: string;
+              /**
+               * Only matters when the group or column has an automatic source.
+               */
+              beforeAuto?: boolean | null;
               id?: string | null;
             }[]
           | null;
@@ -7385,7 +7400,7 @@ export interface Footer {
    */
   copyrightText?: string | null;
   /**
-   * Small links in the bottom bar, such as Privacy and Terms.
+   * Small links in the bottom bar, next to the copyright line.
    */
   bottomLinks?:
     | {
@@ -7394,6 +7409,9 @@ export interface Footer {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Shown in the bottom bar. Links that are not a full https:// address are left out.
+   */
   socialLinks?:
     | {
         platform: 'linkedin' | 'twitter' | 'github' | 'youtube' | 'facebook' | 'instagram';
@@ -8595,6 +8613,7 @@ export interface HeaderSelect<T extends boolean = true> {
                     href?: T;
                     icon?: T;
                     text?: T;
+                    beforeAuto?: T;
                     id?: T;
                   };
               id?: T;
@@ -8605,6 +8624,7 @@ export interface HeaderSelect<T extends boolean = true> {
               eyebrow?: T;
               title?: T;
               href?: T;
+              linkLabel?: T;
             };
         overview?:
           | T
@@ -8614,10 +8634,10 @@ export interface HeaderSelect<T extends boolean = true> {
             };
         id?: T;
       };
-  loginText?: T;
-  loginHref?: T;
   primaryCtaText?: T;
   primaryCtaHref?: T;
+  loginText?: T;
+  loginHref?: T;
   useLogoFromSiteSettings?: T;
   logoOverride?: T;
   logoText?: T;
@@ -8729,6 +8749,7 @@ export interface FooterSelect<T extends boolean = true> {
           | {
               label?: T;
               href?: T;
+              beforeAuto?: T;
               id?: T;
             };
         id?: T;

@@ -35,10 +35,10 @@ ul, ol { margin: 0; padding: 0; }
 
 .ws-skip {
   position: fixed; inset-block-start: 8px; inset-inline-start: 8px; z-index: 1000;
-  padding: 8px 16px; background: var(--rv-action-primary); color: #fff; font: var(--rv-type-label-m);
+  padding: 8px 16px; background: var(--rv-action-primary); color: var(--rv-brand-white); font: var(--rv-type-label-m);
   transform: translateY(-200%);
 }
-.ws-skip:focus { transform: none; color: #fff; }
+.ws-skip:focus { transform: none; color: var(--rv-brand-white); }
 
 /* ---------- Type ---------- */
 .ws-eyebrow { font: var(--rv-type-label-s); letter-spacing: 0.08em; text-transform: uppercase; color: var(--rv-text-brand); }

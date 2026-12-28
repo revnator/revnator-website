@@ -81,29 +81,30 @@ export async function TeamCardsSection({ block: b, ctx }: P<TeamCardsBlock>) {
   return (
     <Section settings={b.settings} labelledBy={labelId(b.head, ctx)}>
       <Head head={b.head} ctx={ctx} />
-      <ul className={`ws-teams ws-cells ws-cols-${Math.min(Math.max(items.length, 2), 4)}`}>
+      {/* Rows, not equal cards: team and role, what it gets, what it brings. */}
+      <ul className="ws-irows ws-irows--teams">
         {items.map((t) => (
           <li key={t.slug}>
-            <SmartLink href={`/solutions/${t.slug}`} className="ws-team">
-              <span className="ws-team__icon">
-                <Icon name={icon(t.icon)} size={24} />
-              </span>
-              <span className="ws-team__role">{t.role}</span>
-              <h3 className="ws-h3">{t.name}</h3>
-              <p className="ws-small">{t.gets}</p>
-              {(t.brings ?? []).length > 0 && (
-                <span className="ws-team__brings">
-                  <span className="ws-small">Brings</span>
-                  {(t.brings ?? []).map((x) => (
-                    <span key={x.id ?? x.text} className="rv-tag rv-tag--s">
-                      {x.text}
-                    </span>
-                  ))}
-                </span>
-              )}
-              <span className="ws-more">
-                For {t.name.toLowerCase()} <Icon name="arrow-right" size={16} />
-              </span>
+            <SmartLink href={`/solutions/${t.slug}`} className="ws-irow">
+              <Icon name={icon(t.icon)} size={24} className="ws-irow__icon" />
+              <div className="ws-irow__name">
+                <h3 className="ws-h4">{t.name}</h3>
+                {t.role && <span className="ws-irow__kicker">{t.role}</span>}
+              </div>
+              <div className="ws-irow__body">
+                <p className="ws-small">{t.gets}</p>
+                {(t.brings ?? []).length > 0 && (
+                  <span className="ws-irow__tags">
+                    <span className="ws-irow__label">Brings</span>
+                    {(t.brings ?? []).map((x) => (
+                      <span key={x.id ?? x.text} className="rv-tag rv-tag--s">
+                        {x.text}
+                      </span>
+                    ))}
+                  </span>
+                )}
+              </div>
+              <Icon name="arrow-right" size={16} className="ws-irow__go" />
             </SmartLink>
           </li>
         ))}
