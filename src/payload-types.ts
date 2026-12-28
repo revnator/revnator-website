@@ -1131,6 +1131,35 @@ export interface Capability {
     hasNextPage?: boolean;
     totalDocs?: number;
   };
+  pageText?: {
+    /**
+     * {name} becomes the name of this page.
+     */
+    moduleIndexOne?: string | null;
+    /**
+     * {count} becomes the number of modules. {name} becomes the name of this page.
+     */
+    moduleIndexMany?: string | null;
+    /**
+     * {name} becomes the name of this page.
+     */
+    commonLabel?: string | null;
+    /**
+     * {module} becomes the module name.
+     */
+    exploreLabel?: string | null;
+    /**
+     * {name} becomes the name of this page.
+     */
+    looseLabel?: string | null;
+    outcomesTitle?: string | null;
+    othersLabel?: string | null;
+    /**
+     * {name} becomes the name of this page.
+     */
+    closingTitle?: string | null;
+    closingLead?: string | null;
+  };
   meta?: {
     title?: string | null;
     /**
@@ -1343,6 +1372,29 @@ export interface Module {
    * Documentation sections linked under "Set it up".
    */
   docSections?: (number | DocSection)[] | null;
+  pageText?: {
+    /**
+     * {name} becomes the short name.
+     */
+    featuresTitle?: string | null;
+    compareTitle?: string | null;
+    /**
+     * {vs} becomes the "Compared with" value of each row.
+     */
+    compareLabel?: string | null;
+    docsTitle?: string | null;
+    docsLead?: string | null;
+    /**
+     * {capability} becomes the capability name.
+     */
+    siblingsLabel?: string | null;
+    othersLabel?: string | null;
+    /**
+     * {name} becomes the short name.
+     */
+    closingTitle?: string | null;
+    closingLead?: string | null;
+  };
   /**
    * Module name (e.g., 'Contact Lifecycle Management')
    */
@@ -1815,6 +1867,42 @@ export interface Solution {
         id?: string | null;
       }[]
     | null;
+  pageText?: {
+    /**
+     * {team} becomes the team name in lower case, such as "sales".
+     */
+    eyebrow?: string | null;
+    /**
+     * {team} becomes the team name in lower case, such as "sales".
+     */
+    bringsLabel?: string | null;
+    recordLabel?: string | null;
+    /**
+     * {teams} becomes the other teams, such as "marketing, operations".
+     */
+    seenBy?: string | null;
+    seenByAll?: string | null;
+    /**
+     * {team} becomes the team name in lower case, such as "sales".
+     */
+    jobsTitle?: string | null;
+    runsOn?: string | null;
+    /**
+     * {team} becomes the team name in lower case, such as "sales".
+     */
+    changesTitle?: string | null;
+    beforeLabel?: string | null;
+    afterLabel?: string | null;
+    othersLabel?: string | null;
+    /**
+     * {team} becomes the team name in lower case, such as "sales".
+     */
+    closingTitle?: string | null;
+    /**
+     * Empty: the default closing text in Settings → Site settings → Closing.
+     */
+    closingLead?: string | null;
+  };
   meta?: {
     title?: string | null;
     /**
@@ -3479,9 +3567,19 @@ export interface UseCase {
    */
   modules?: (number | Module)[] | null;
   /**
-   * Title of the closing call to action.
+   * Title of the closing call to action. Empty: the default in Settings → Site settings → Closing.
    */
   closingTitle?: string | null;
+  pageText?: {
+    heroLinkLabel?: string | null;
+    heroLinkHref?: string | null;
+    modulesTitle?: string | null;
+    allLabel?: string | null;
+    /**
+     * Empty: the default closing text in Settings → Site settings → Closing.
+     */
+    closingLead?: string | null;
+  };
   /**
    * Use case name (e.g., 'Sales Operations', 'CRM')
    */
@@ -5770,6 +5868,19 @@ export interface CapabilitiesSelect<T extends boolean = true> {
       };
   teams?: T;
   modules?: T;
+  pageText?:
+    | T
+    | {
+        moduleIndexOne?: T;
+        moduleIndexMany?: T;
+        commonLabel?: T;
+        exploreLabel?: T;
+        looseLabel?: T;
+        outcomesTitle?: T;
+        othersLabel?: T;
+        closingTitle?: T;
+        closingLead?: T;
+      };
   meta?:
     | T
     | {
@@ -5837,6 +5948,19 @@ export interface ModulesSelect<T extends boolean = true> {
         id?: T;
       };
   docSections?: T;
+  pageText?:
+    | T
+    | {
+        featuresTitle?: T;
+        compareTitle?: T;
+        compareLabel?: T;
+        docsTitle?: T;
+        docsLead?: T;
+        siblingsLabel?: T;
+        othersLabel?: T;
+        closingTitle?: T;
+        closingLead?: T;
+      };
   name?: T;
   badge?: T;
   icon?: T;
@@ -5950,6 +6074,23 @@ export interface SolutionsSelect<T extends boolean = true> {
         capability?: T;
         id?: T;
       };
+  pageText?:
+    | T
+    | {
+        eyebrow?: T;
+        bringsLabel?: T;
+        recordLabel?: T;
+        seenBy?: T;
+        seenByAll?: T;
+        jobsTitle?: T;
+        runsOn?: T;
+        changesTitle?: T;
+        beforeLabel?: T;
+        afterLabel?: T;
+        othersLabel?: T;
+        closingTitle?: T;
+        closingLead?: T;
+      };
   meta?:
     | T
     | {
@@ -5997,6 +6138,15 @@ export interface UseCasesSelect<T extends boolean = true> {
       };
   modules?: T;
   closingTitle?: T;
+  pageText?:
+    | T
+    | {
+        heroLinkLabel?: T;
+        heroLinkHref?: T;
+        modulesTitle?: T;
+        allLabel?: T;
+        closingLead?: T;
+      };
   name?: T;
   order?: T;
   isPublished?: T;

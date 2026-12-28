@@ -10,6 +10,7 @@ import { revalidateUseCase, revalidateUseCaseDelete } from './hooks/revalidateUs
 import { lucideIconOptions } from '../../fields/iconOptions'
 import { designIcon } from '../../fields/designIcon'
 import { pointSections } from '../../fields/v2'
+import { pageTextTab } from '../../fields/pageText'
 
 export const UseCases: CollectionConfig = {
   slug: 'use-cases',
@@ -74,9 +75,16 @@ export const UseCases: CollectionConfig = {
               hasMany: true,
               admin: { description: 'Modules shown under "Powered by".' },
             },
-            { name: 'closingTitle', type: 'text', admin: { description: 'Title of the closing call to action.' } },
+            {
+              name: 'closingTitle',
+              type: 'text',
+              admin: {
+                description: 'Title of the closing call to action. Empty: the default in Settings → Site settings → Closing.',
+              },
+            },
           ],
         },
+        pageTextTab('useCase'),
 
         // ── v1 tabs: read by the old use-case page until phase 3 replaces it ──
         // ── Tab 1: Basic Info ──

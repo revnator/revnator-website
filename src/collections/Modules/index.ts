@@ -10,6 +10,7 @@ import { revalidateModule, revalidateModuleDelete } from './hooks/revalidateModu
 import { lucideIconOptions } from '../../fields/iconOptions'
 import { designIcon } from '../../fields/designIcon'
 import { factItems, pointSections, textList } from '../../fields/v2'
+import { pageTextTab } from '../../fields/pageText'
 import { FLOW_NODES } from '../../lib/v2/flow'
 
 export const Modules: CollectionConfig = {
@@ -157,6 +158,7 @@ export const Modules: CollectionConfig = {
             },
           ],
         },
+        pageTextTab('module'),
 
         // ── v1 tabs: read by the old module page until phase 3 replaces it ──
         // ── Tab 1: Basic Info ──

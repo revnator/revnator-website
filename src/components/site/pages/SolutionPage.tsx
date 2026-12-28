@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { pageText } from '@/lib/v2/pageText'
 import type { Solution } from '@/payload-types'
 
 import { Icon } from '../Icon'
@@ -16,6 +17,10 @@ type Props = { solution: Solution; others: Solution[] }
  */
 export function SolutionPage({ solution: t, others }: Props): React.ReactElement {
   const team = t.name.toLowerCase()
+  const x = pageText('solution', t.pageText, {
+    team,
+    teams: others.map((o) => o.name.toLowerCase()).join(', '),
+  })
   const brings = t.brings ?? []
   const problems = t.problems ?? []
   const jobs = t.jobs ?? []
@@ -26,7 +31,7 @@ export function SolutionPage({ solution: t, others }: Props): React.ReactElement
   const flow =
     brings.length > 0 ? (
       <figure className="ws-brings">
-        <figcaption className="ws-brings__label">What {team} brings in</figcaption>
+        <figcaption className="ws-brings__label">{x.bringsLabel}</figcaption>
         <ul>
           {brings.map((b) => (
             <li key={b.id ?? b.text}>{b.text}</li>
@@ -37,17 +42,15 @@ export function SolutionPage({ solution: t, others }: Props): React.ReactElement
         </span>
         <p className="ws-brings__record">
           <Icon name="database" size={20} />
-          One shared record
-          <span>
-            {others.length ? `Seen by ${others.map((o) => o.name.toLowerCase()).join(', ')}` : 'Seen by every team'}
-          </span>
+          {x.recordLabel}
+          <span>{others.length ? x.seenBy : x.seenByAll}</span>
         </p>
       </figure>
     ) : undefined
 
   return (
     <>
-      <PageHero eyebrow={`For ${team}`} title={t.gets} lead={t.lead} aside={flow}>
+      <PageHero eyebrow={x.eyebrow} title={t.gets} lead={t.lead} aside={flow}>
         <HeroActions />
       </PageHero>
 
@@ -56,7 +59,7 @@ export function SolutionPage({ solution: t, others }: Props): React.ReactElement
           <div className="ws-wrap">
             <div className="ws-head">
               <h2 id="jobs-title" className="ws-h2">
-                How {team} works in Revnator
+                {x.jobsTitle}
               </h2>
             </div>
             <ol className="ws-track" style={{ '--n': jobs.length } as React.CSSProperties}>
@@ -74,7 +77,7 @@ export function SolutionPage({ solution: t, others }: Props): React.ReactElement
                 same link under each step didn't tell them apart. */}
             {jobCaps.length > 0 && (
               <p className="ws-track__caps">
-                <span>Runs on</span>
+                <span>{x.runsOn}</span>
                 {jobCaps.map((cap) => (
                   <Link key={cap.slug} className="ws-more" href={`/platform/${cap.slug}`}>
                     {cap.name} <Icon name="arrow-right" size={16} />
@@ -92,7 +95,7 @@ export function SolutionPage({ solution: t, others }: Props): React.ReactElement
           <div className="ws-wrap ws-split">
             <div className="ws-head">
               <h2 id="ba-title" className="ws-h2">
-                What changes for {team}
+                {x.changesTitle}
               </h2>
             </div>
             <div
@@ -104,20 +107,20 @@ export function SolutionPage({ solution: t, others }: Props): React.ReactElement
               <table>
                 <thead>
                   <tr>
-                    <th scope="col">Without Revnator</th>
+                    <th scope="col">{x.beforeLabel}</th>
                     <th scope="col" className="ws-compare__us">
-                      With Revnator
+                      {x.afterLabel}
                     </th>
                   </tr>
                 </thead>
                 <tbody>
                   {problems.map((p) => (
                     <tr key={p.id ?? p.before}>
-                      <td data-label="Without Revnator">
+                      <td data-label={x.beforeLabel}>
                         <Icon name="minus" size={16} className="ws-compare__no" />
                         {p.before}
                       </td>
-                      <td className="ws-compare__us" data-label="With Revnator">
+                      <td className="ws-compare__us" data-label={x.afterLabel}>
                         <Icon name="check" size={16} className="ws-compare__yes" />
                         {p.after}
                       </td>
@@ -133,7 +136,7 @@ export function SolutionPage({ solution: t, others }: Props): React.ReactElement
       {others.length > 0 && (
         <nav className="ws-related ws-wrap" aria-label="Other teams">
           <div className="ws-related__group">
-            <p className="ws-related__label">The teams you work with use it too</p>
+            <p className="ws-related__label">{x.othersLabel}</p>
             <ul>
               {others.map((o) => (
                 <li key={o.slug}>
@@ -148,7 +151,7 @@ export function SolutionPage({ solution: t, others }: Props): React.ReactElement
         </nav>
       )}
 
-      <Closing title={`Put ${team} on the same revenue platform`} />
+      <Closing title={x.closingTitle} lead={x.closingLead} />
     </>
   )
 }

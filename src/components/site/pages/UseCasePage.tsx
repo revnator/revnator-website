@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { pageText } from '@/lib/v2/pageText'
 import { getShellActions } from '@/lib/v2/shell'
 import type { Module, UseCase } from '@/payload-types'
 
@@ -11,6 +12,7 @@ import { Closing, Crumbs, ModuleTiles, PageHero, PointRows } from '../sections'
 export async function UseCasePage({ useCase: u }: { useCase: UseCase }) {
   const { primary } = await getShellActions()
   const name = u.shortName || u.name
+  const t = pageText('useCase', u.pageText, { name })
   const problems = u.problems ?? []
   const sections = u.sections ?? []
   const modules = (u.modules ?? []).filter(
@@ -30,8 +32,8 @@ export async function UseCasePage({ useCase: u }: { useCase: UseCase }) {
         <Cta href={primary.href} kind="light">
           {primary.label}
         </Cta>
-        <Cta href="/platform" kind="outline-light">
-          See the platform
+        <Cta href={t.heroLinkHref} kind="outline-light">
+          {t.heroLinkLabel}
         </Cta>
       </PageHero>
 
@@ -70,11 +72,11 @@ export async function UseCasePage({ useCase: u }: { useCase: UseCase }) {
             <div className="ws-head ws-head--split">
               <div className="ws-head">
                 <h2 id="powered-title" className="ws-h2">
-                  The modules behind it
+                  {t.modulesTitle}
                 </h2>
               </div>
               <Link className="ws-more" href="/solutions#use-cases">
-                All use cases <Icon name="arrow-right" size={16} />
+                {t.allLabel} <Icon name="arrow-right" size={16} />
               </Link>
             </div>
             <ModuleTiles items={modules} />
@@ -82,7 +84,7 @@ export async function UseCasePage({ useCase: u }: { useCase: UseCase }) {
         </section>
       )}
 
-      <Closing title={u.closingTitle || undefined} />
+      <Closing title={u.closingTitle || undefined} lead={t.closingLead} />
     </>
   )
 }

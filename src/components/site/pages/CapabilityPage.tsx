@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { fill, pageText } from '@/lib/v2/pageText'
 import type { Capability, Module, Solution } from '@/payload-types'
 
 import { Icon } from '../Icon'
@@ -24,7 +25,8 @@ const moduleId = (f: Feature): number | null =>
  * and a compact list of the other capabilities.
  */
 export function CapabilityPage({ capability: c, modules, others }: Props): React.ReactElement {
-  const teams = (c.teams ?? []).filter((t): t is Solution => typeof t === 'object' && t !== null)
+  const t = pageText('capability', c.pageText, { name: c.name })
+  const teams = (c.teams ?? []).filter((s): s is Solution => typeof s === 'object' && s !== null)
   const features = c.features ?? []
   const outcomes = c.outcomes ?? []
   const ids = new Set(modules.map((m) => m.id))
@@ -38,7 +40,7 @@ export function CapabilityPage({ capability: c, modules, others }: Props): React
     modules.length > 0 ? (
       <div className="ws-modindex">
         <p className="ws-modindex__label">
-          {modules.length === 1 ? 'The module' : `${modules.length} modules`} in {c.name}
+          {modules.length === 1 ? t.moduleIndexOne : fill(t.moduleIndexMany, { count: String(modules.length) })}
         </p>
         <ul>
           {modules.map((m) => (
@@ -73,7 +75,7 @@ export function CapabilityPage({ capability: c, modules, others }: Props): React
                 capability's common ground, not as a short row after the modules. */}
             {groups.length > 0 && loose.length > 0 && (
               <div className="ws-capcommon">
-                <h3 className="ws-capcommon__label">Across every {c.name} module</h3>
+                <h3 className="ws-capcommon__label">{t.commonLabel}</h3>
                 <FeatureList items={loose} fallback={c.icon} columns />
               </div>
             )}
@@ -87,7 +89,7 @@ export function CapabilityPage({ capability: c, modules, others }: Props): React
                     {(m.lead || m.shortDescription) && <p className="ws-body">{m.lead || m.shortDescription}</p>}
                     {fs.length > 0 && <FeatureList items={fs} fallback={c.icon} repeats={[m.name, m.shortName]} />}
                     <Link className="ws-more" href={`/platform/${m.slug}`}>
-                      Explore {m.shortName || m.name} <Icon name="arrow-right" size={16} />
+                      {fill(t.exploreLabel, { module: m.shortName || m.name })} <Icon name="arrow-right" size={16} />
                     </Link>
                   </div>
                   <Illustration shot={shotFor('module', m.slug)} screenshot={m.screenshot} caption={m.screenshotCaption} />
@@ -97,7 +99,7 @@ export function CapabilityPage({ capability: c, modules, others }: Props): React
                 <article className="ws-capgroup ws-capgroup--loose" aria-labelledby="grp-across">
                   <div className="ws-capgroup__text">
                     <h3 id="grp-across" className="ws-h3">
-                      {`In ${c.name}`}
+                      {t.looseLabel}
                     </h3>
                     <FeatureList items={loose} fallback={c.icon} columns />
                   </div>
@@ -114,7 +116,7 @@ export function CapabilityPage({ capability: c, modules, others }: Props): React
           <div className="ws-wrap ws-split">
             <div className="ws-head">
               <h2 id="out-title" className="ws-h2">
-                What your teams get
+                {t.outcomesTitle}
               </h2>
               {teams.length > 0 && (
                 <ul className="ws-teamlinks" aria-label="Used by">
@@ -145,7 +147,7 @@ export function CapabilityPage({ capability: c, modules, others }: Props): React
           {others.length > 0 && (
             <nav className="ws-related ws-wrap" aria-label="Other capabilities">
               <div className="ws-related__group">
-                <p className="ws-related__label">The other capabilities, on the same records</p>
+                <p className="ws-related__label">{t.othersLabel}</p>
                 <ul>
                   {others.map((o) => (
                     <li key={o.slug}>
@@ -162,11 +164,7 @@ export function CapabilityPage({ capability: c, modules, others }: Props): React
         </section>
       )}
 
-      <Closing
-        variant="strip"
-        title={`Put ${c.name} on one platform`}
-        lead="Sign up for the beta. We map your revenue process and set up your workspace with you."
-      />
+      <Closing variant="strip" title={t.closingTitle} lead={t.closingLead} />
     </>
   )
 }

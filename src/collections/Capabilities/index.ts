@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { authenticated } from '../../access/authenticated'
 import { designIcon } from '../../fields/designIcon'
 import { isPublishedField, orderField, seoTab, slugFromField, textList } from '../../fields/v2'
+import { pageTextTab } from '../../fields/pageText'
 import { revalidateBySlug } from '../../hooks/revalidateBySlug'
 
 const { afterChange, afterDelete } = revalidateBySlug('capability', ['global_header', 'global_footer'])
@@ -129,6 +130,7 @@ export const Capabilities: CollectionConfig = {
             },
           ],
         },
+        pageTextTab('capability'),
         seoTab(),
       ],
     },

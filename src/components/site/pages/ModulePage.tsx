@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { fill, pageText } from '@/lib/v2/pageText'
 import type { Capability, Module } from '@/payload-types'
 import type { DocGuide } from '@/lib/v2/pages'
 import { Media } from '@/components/Media'
@@ -26,6 +27,7 @@ type Props = {
 export function ModulePage({ module: m, siblings, otherCapabilities, guides }: Props): React.ReactElement {
   const cap = typeof m.capability === 'object' && m.capability ? m.capability : null
   const short = m.shortName || m.name
+  const t = pageText('module', m.pageText, { name: short, capability: cap?.name ?? '' })
   const highlights = m.highlights ?? []
   const sections = m.sections ?? []
   const compare = m.compare ?? []
@@ -84,7 +86,7 @@ export function ModulePage({ module: m, siblings, otherCapabilities, guides }: P
           <div className="ws-wrap">
             <div className="ws-head">
               <h2 id="feats-title" className="ws-h2">
-                What {short} does
+                {t.featuresTitle}
               </h2>
             </div>
             <ol className="ws-feats">
@@ -124,13 +126,13 @@ export function ModulePage({ module: m, siblings, otherCapabilities, guides }: P
           <div className="ws-wrap ws-split">
             <div className="ws-head">
               <h2 id="why-title" className="ws-h2">
-                How it compares
+                {t.compareTitle}
               </h2>
             </div>
             <dl className="ws-replaces">
               {compare.map((c) => (
                 <div key={c.id ?? c.vs}>
-                  <dt>Compared with {c.vs.replace(/^(A|An|The) /, (w) => w.toLowerCase())}</dt>
+                  <dt>{fill(t.compareLabel, { vs: c.vs.replace(/^(A|An|The) /, (w) => w.toLowerCase()) })}</dt>
                   <dd>{c.text}</dd>
                 </div>
               ))}
@@ -144,9 +146,9 @@ export function ModulePage({ module: m, siblings, otherCapabilities, guides }: P
           <div className="ws-wrap ws-split">
             <div className="ws-head">
               <h2 id="docs-title" className="ws-h2">
-                Set it up
+                {t.docsTitle}
               </h2>
-              <p className="ws-lead">Step-by-step guides from the product documentation.</p>
+              <p className="ws-lead">{t.docsLead}</p>
             </div>
             <ul className={`ws-doclinks${oneSection ? ' ws-doclinks--plain' : ''}`}>
               {guides.map((g) => (
@@ -167,7 +169,7 @@ export function ModulePage({ module: m, siblings, otherCapabilities, guides }: P
         <nav className="ws-related ws-wrap" aria-label="Related">
           {siblings.length > 0 && cap && (
             <div className="ws-related__group">
-              <p className="ws-related__label">Also in {cap.name}</p>
+              <p className="ws-related__label">{t.siblingsLabel}</p>
               <ul>
                 {siblings.map((s) => (
                   <li key={s.slug}>
@@ -181,7 +183,7 @@ export function ModulePage({ module: m, siblings, otherCapabilities, guides }: P
             </div>
           )}
           <div className="ws-related__group">
-            <p className="ws-related__label">Other capabilities</p>
+            <p className="ws-related__label">{t.othersLabel}</p>
             <ul>
               {otherCapabilities.map((c) => (
                 <li key={c.slug}>
@@ -196,11 +198,7 @@ export function ModulePage({ module: m, siblings, otherCapabilities, guides }: P
         </nav>
       )}
 
-      <Closing
-        variant="band"
-        title={`See ${short} with your own records`}
-        lead="Sign up and we set up your workspace with you, with your data already in it."
-      />
+      <Closing variant="band" title={t.closingTitle} lead={t.closingLead} />
     </>
   )
 }
