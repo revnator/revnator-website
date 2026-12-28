@@ -17,6 +17,7 @@ import { getPayload, type CollectionSlug, type Payload } from 'payload'
 import type { Footer, Header, Page } from '@/payload-types'
 import type { IconName } from '@/design-system/icons'
 import { BRAND_NAME, DEFAULT_DESCRIPTION, DEFAULT_TITLE } from '@/lib/v2/brand'
+import { DEFAULT_PAGES } from '@/lib/v2/defaultPages'
 import { SITE_TEXT } from '@/lib/v2/siteText'
 
 import { comparisonRows, flow, howItWorks, roadmap, story, beliefs, principles, milestones, founder } from '../seed/v2/company'
@@ -1114,13 +1115,17 @@ function pages(
 }
 
 async function seedPages(payload: Payload, capIds: Map<string, number>, moduleId: (s?: string) => number | undefined) {
-  const all = pages(capIds, moduleId)
+  const all = [...pages(capIds, moduleId), ...DEFAULT_PAGES]
   for (const p of all) {
     await upsert(payload, 'pages', p.slug, {
       title: p.title,
       hero: { type: 'none' },
       layout: p.layout,
-      meta: { title: p.metaTitle ?? p.title, description: p.description },
+      meta: {
+        title: p.metaTitle ?? p.title,
+        description: p.description,
+        noIndex: 'noIndex' in p ? Boolean(p.noIndex) : false,
+      },
       publishedAt: new Date().toISOString(),
       _status: 'published',
     })

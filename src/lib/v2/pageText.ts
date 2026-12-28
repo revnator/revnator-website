@@ -15,6 +15,7 @@ export type TextDef = {
 
 const NAME = '{name} becomes the name of this page.'
 const TEAM = '{team} becomes the team name in lower case, such as "sales".'
+const CAT = '{category} becomes the category name in lower case.'
 const SITE_DEFAULT = 'Empty: the default closing text in Settings → Site settings → Closing.'
 
 export const PAGE_TEXT = {
@@ -91,6 +92,121 @@ export const PAGE_TEXT = {
     modulesTitle: { label: 'Modules heading', text: 'The modules behind it' },
     allLabel: { label: 'All use cases link', text: 'All use cases' },
     closingLead: { label: 'Closing text', text: '', note: SITE_DEFAULT, long: true },
+  },
+  // Blog → Blog page: the listing, category pages and post pages.
+  blog: {
+    eyebrow: { label: 'Listing: label above the title', text: 'Blog' },
+    title: { label: 'Listing: title', text: 'Notes on growing revenue' },
+    lead: {
+      label: 'Listing: intro',
+      text: 'Practical guides on sales, outreach, pipeline and AI, for lean teams.',
+      long: true,
+    },
+    categoryLeadOne: {
+      label: 'Category page: intro with one article',
+      text: '{count} article on {category}.',
+      note: `Used when the category has no description. ${CAT}`,
+    },
+    categoryLeadMany: {
+      label: 'Category page: intro with several articles',
+      text: '{count} articles on {category}.',
+      note: `Used when the category has no description. {count} becomes the number of articles. ${CAT}`,
+    },
+    allLabel: { label: 'Category links: "all" link', text: 'All' },
+    featuredLabel: {
+      label: 'Featured post: label',
+      text: 'Latest',
+      note: 'Shown before the category name, as in "Latest · Sales".',
+    },
+    readLabel: { label: 'Featured post: link text', text: 'Read article' },
+    emptyText: { label: 'Text when there are no articles', text: 'No articles yet.' },
+    crumbLabel: { label: 'Post: breadcrumb label', text: 'Blog' },
+    tocLabel: { label: 'Post: contents label', text: 'On this page' },
+    boxTitle: { label: 'Post: box heading', text: 'Run this on one platform' },
+    boxText: {
+      label: 'Post: box text',
+      text: 'Data, follow-ups, pipeline and forecasts on one record, for every revenue team.',
+      long: true,
+    },
+    boxLinkLabel: {
+      label: 'Post: box second button label',
+      text: 'See the platform',
+      note: 'The first button is the header button (Settings → Header → Buttons).',
+    },
+    boxLinkHref: { label: 'Post: box second button link', text: '/platform' },
+    relatedTitle: { label: 'Post: related posts heading', text: 'Keep reading' },
+    allArticlesLabel: { label: 'Post: link to the listing', text: 'All articles' },
+  },
+  blogSeo: {
+    title: { label: 'Listing: page title', text: 'Blog' },
+    description: {
+      label: 'Listing: description',
+      text: 'Practical guides on sales, outreach, pipeline and AI, for lean revenue teams.',
+      long: true,
+    },
+    pageTitle: {
+      label: 'Later listing pages: page title',
+      text: 'Blog, page {n}',
+      note: '{n} becomes the page number.',
+    },
+    categoryTitle: {
+      label: 'Category page: page title',
+      text: '{name} articles',
+      note: '{name} becomes the category name. A category can set its own title on its SEO tab.',
+    },
+    categoryDescription: {
+      label: 'Category page: description',
+      text: 'Practical {category} articles from the Revnator blog, for lean teams that run their revenue in one system, from first touch to renewal.',
+      note: `Used when the category has no SEO description or description of its own. ${CAT}`,
+      long: true,
+    },
+  },
+  // Documentation → Docs page: the docs home, guide pages and the sidebar.
+  docs: {
+    eyebrow: { label: 'Home: label above the title', text: 'Documentation' },
+    title: { label: 'Home: title', text: 'Revnator documentation' },
+    lead: {
+      label: 'Home: intro',
+      text: 'Everything you need to set up your workspace, manage contacts, send sequences and close deals.',
+      long: true,
+    },
+    countText: {
+      label: 'Home: guide count',
+      text: '{guides} guides in {topics} topics.',
+      note: 'Shown after the intro. {guides} and {topics} become the numbers.',
+    },
+    startTitle: { label: 'Home: "Start here" heading', text: 'Start here' },
+    readLabel: { label: 'Home: "Start here" link text', text: 'Read' },
+    topicsTitle: { label: 'Home: topics heading', text: 'Browse by topic' },
+    homeHelp: {
+      label: 'Home: help line',
+      text: 'Can’t find what you need? Visit {support} or email {email}.',
+      note: '{support} becomes a link to the support page. {email} becomes the support email, as a link.',
+      long: true,
+    },
+    supportLabel: { label: 'Help line: support link text', text: 'support' },
+    supportHref: { label: 'Help line: support link', text: '/support' },
+    crumbLabel: { label: 'Guide: breadcrumb label', text: 'Docs' },
+    updatedLabel: { label: 'Guide: date label', text: 'Updated' },
+    prevLabel: { label: 'Guide: previous link', text: 'Previous' },
+    nextLabel: { label: 'Guide: next link', text: 'Next' },
+    pageHelp: {
+      label: 'Guide: help line',
+      text: 'Something unclear or out of date? Email {email}.',
+      note: '{email} becomes the support email, as a link.',
+      long: true,
+    },
+    tocLabel: { label: 'Guide: contents label', text: 'On this page' },
+    navHome: { label: 'Sidebar: home link', text: 'Documentation home' },
+    navFold: { label: 'Sidebar: button on small screens', text: 'Browse the documentation' },
+  },
+  docsSeo: {
+    title: { label: 'Home: page title', text: 'Documentation' },
+    description: {
+      label: 'Home: description',
+      text: 'Set up your workspace, manage contacts, send sequences, close deals and build on the Revnator API.',
+      long: true,
+    },
   },
 } satisfies Record<string, Record<string, TextDef>>
 

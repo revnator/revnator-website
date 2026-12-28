@@ -2,6 +2,7 @@ import type { Block, Field } from 'payload'
 
 import { designIcon } from '../../fields/designIcon'
 import { actionsField, faqItems, plainLink, pointSections, textList } from '../../fields/v2'
+import { SITE_TEXT } from '../../lib/v2/siteText'
 
 /**
  * Page blocks for the v2 design. An editor builds a page by stacking these in
@@ -666,8 +667,82 @@ export const ContactFormBlock = block({
       name: 'successPath',
       type: 'text',
       defaultValue: '/contact/thanks',
-      admin: { description: 'Where visitors go after sending the form.' },
+      admin: {
+        description: 'Where visitors go after sending the form. Leave empty to show the success text in place of the form.',
+      },
     },
+    {
+      name: 'form',
+      label: 'Form text',
+      type: 'group',
+      admin: {
+        description:
+          'Optional. Empty fields use Settings → Site settings → Forms → Contact form. Field labels and error messages are shared by all forms and stay there.',
+      },
+      fields: [
+        { name: 'intentLegend', label: 'Choice question', type: 'text', admin: { placeholder: SITE_TEXT.forms.contact.intentLegend } },
+        {
+          type: 'row',
+          fields: [
+            { name: 'intentDemo', label: 'First choice', type: 'text', admin: { width: '50%', placeholder: SITE_TEXT.forms.contact.intentDemo } },
+            { name: 'intentQuestion', label: 'Second choice', type: 'text', admin: { width: '50%', placeholder: SITE_TEXT.forms.contact.intentQuestion } },
+          ],
+        },
+        { name: 'messageLabel', label: 'Message label', type: 'text', admin: { placeholder: SITE_TEXT.forms.contact.messageLabel } },
+        textList('teams', { label: 'Team options', description: `Empty uses: ${SITE_TEXT.forms.contact.teams.join(', ')}.` }),
+        { name: 'submit', label: 'Button', type: 'text', admin: { placeholder: SITE_TEXT.forms.contact.submit } },
+        { name: 'successTitle', label: 'Success heading', type: 'text', admin: { placeholder: SITE_TEXT.forms.contact.successTitle } },
+        { name: 'successText', label: 'Success text', type: 'textarea', admin: { rows: 2, placeholder: SITE_TEXT.forms.contact.successText } },
+      ],
+    },
+  ],
+})
+
+export const SignupFormBlock = block({
+  slug: 'signupForm',
+  interfaceName: 'SignupFormBlock',
+  labels: { singular: 'Sign-up form', plural: 'Sign-up forms' },
+  fields: [
+    head(),
+    textList('steps', { label: 'Numbered steps', description: 'What happens after they sign up.', maxRows: 4 }),
+    {
+      name: 'form',
+      label: 'Form text',
+      type: 'group',
+      admin: {
+        description:
+          'Optional. Empty fields use Settings → Site settings → Forms → Beta sign-up form. In the success text, {email} becomes the address the visitor entered.',
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'heading', label: 'Form heading', type: 'text', admin: { width: '50%', placeholder: SITE_TEXT.forms.signup.heading } },
+            { name: 'submit', label: 'Button', type: 'text', admin: { width: '50%', placeholder: SITE_TEXT.forms.signup.submit } },
+          ],
+        },
+        { name: 'successTitle', label: 'Success heading', type: 'text', admin: { placeholder: SITE_TEXT.forms.signup.successTitle } },
+        { name: 'successText', label: 'Success text', type: 'textarea', admin: { rows: 2, placeholder: SITE_TEXT.forms.signup.successText } },
+        {
+          type: 'row',
+          fields: [
+            { name: 'nextLabel', label: 'Link after sign-up', type: 'text', admin: { width: '50%', placeholder: SITE_TEXT.forms.signup.nextLabel } },
+            { name: 'nextHref', label: 'Link address', type: 'text', admin: { width: '50%', placeholder: SITE_TEXT.forms.signup.nextHref } },
+          ],
+        },
+      ],
+    },
+  ],
+})
+
+export const ConfirmationBlock = block({
+  slug: 'confirmation',
+  interfaceName: 'ConfirmationBlock',
+  labels: { singular: 'Confirmation message', plural: 'Confirmation messages' },
+  fields: [
+    { name: 'title', type: 'text', required: true, admin: { description: 'Such as "Thanks. We have your message."' } },
+    { name: 'text', type: 'textarea', admin: { rows: 2 } },
+    plainLink('link', 'Link under the text'),
   ],
 })
 
@@ -688,6 +763,8 @@ export const v2Blocks: Block[] = [
   PricingPlansBlock,
   PricingCompareBlock,
   ContactFormBlock,
+  SignupFormBlock,
+  ConfirmationBlock,
   CollectionListBlock,
   FaqBlock,
   ClosingBlock,

@@ -12,6 +12,7 @@ import { getImageUrl } from '@/lib/getImageUrl'
 import { getOgImageUrl } from '@/lib/getOgImageUrl'
 import { NOT_FOUND_METADATA, pageMetadata } from '@/lib/v2/seo'
 import { getBlogPost, getPostList, relatedPosts } from '@/lib/v2/blog'
+import { getBlogText } from '@/lib/v2/blogDocsText'
 import type { BlogPost } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
 import { rethrowRenderError } from '@/utilities/rethrowRenderError'
@@ -71,7 +72,7 @@ export default async function BlogPostPage({ params }: Params) {
   const more = relatedPosts(post, all)
   // The in-post box uses the header's quieter button (the demo), or the main
   // one when the second button is switched off.
-  const actions = await getShellActions()
+  const [actions, { text: t }] = await Promise.all([getShellActions(), getBlogText()])
   const boxAction = actions.secondary ?? actions.primary
   const cat = typeof post.category === 'object' ? post.category : null
   const site = getServerSideURL()
@@ -101,7 +102,7 @@ export default async function BlogPostPage({ params }: Params) {
             <nav className="ws-crumbs" aria-label="Breadcrumb">
               <ol>
                 <li>
-                  <Link href="/blog">Blog</Link>
+                  <Link href="/blog">{t.crumbLabel}</Link>
                 </li>
                 {cat && (
                   <li>
@@ -126,7 +127,7 @@ export default async function BlogPostPage({ params }: Params) {
           {toc.length > 2 && (
             <aside className="ws-toc" aria-labelledby="toc-title">
               <p id="toc-title" className="ws-eyebrow">
-                On this page
+                {t.tocLabel}
               </p>
               <ol>
                 {toc.map((t) => (
@@ -148,17 +149,15 @@ export default async function BlogPostPage({ params }: Params) {
                 ))}
               </ul>
             )}
-            <aside className="ws-article__cta ws-field ws-field--section" aria-label="Try Revnator">
-              <p className="ws-h3">Run this on one platform</p>
-              <p className="ws-body">
-                Data, follow-ups, pipeline and forecasts on one record, for every revenue team.
-              </p>
+            <aside className="ws-article__cta ws-field ws-field--section" aria-label={t.boxTitle}>
+              <p className="ws-h3">{t.boxTitle}</p>
+              <p className="ws-body">{t.boxText}</p>
               <div className="ws-actions">
                 <Cta href={boxAction.href} kind="light" size="m">
                   {boxAction.label}
                 </Cta>
-                <Cta href="/platform" kind="outline-light" size="m">
-                  See the platform
+                <Cta href={t.boxLinkHref} kind="outline-light" size="m">
+                  {t.boxLinkLabel}
                 </Cta>
               </div>
             </aside>
@@ -171,10 +170,10 @@ export default async function BlogPostPage({ params }: Params) {
           <div className="ws-wrap">
             <div className="ws-head ws-head--split">
               <h2 id="related-title" className="ws-h2">
-                Keep reading
+                {t.relatedTitle}
               </h2>
               <Link className="ws-more" href="/blog">
-                All articles <Icon name="arrow-right" size={16} />
+                {t.allArticlesLabel} <Icon name="arrow-right" size={16} />
               </Link>
             </div>
             <div className="ws-posts">

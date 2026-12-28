@@ -4,20 +4,22 @@ import { pageMetadata } from '@/lib/v2/seo'
 import Link from 'next/link'
 
 import { DocsNav } from '@/components/site/docs/DocsNav'
+import { HelpLine } from '@/components/site/docs/HelpLine'
 import { Icon } from '@/components/site/Icon'
 import { Unavailable } from '@/components/site/pages/BlockPage'
 import { getDocsTree, sectionIcon } from '@/lib/v2/docs'
+import { getDocsText } from '@/lib/v2/blogDocsText'
 import { getSiteEmails } from '@/lib/v2/site'
+import { fill } from '@/lib/v2/siteText'
 import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 
 // Static + ISR. Editing a doc page or section clears its tags.
 export const revalidate = 3600
 
-export const metadata: Metadata = pageMetadata({
-  title: 'Documentation',
-  description: 'Set up your workspace, manage contacts, send sequences, close deals and build on the Revnator API.',
-  path: '/docs',
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo } = await getDocsText()
+  return pageMetadata({ title: seo.title, description: seo.description, path: '/docs' })
+}
 
 export default async function DocsHome() {
   let tree: Awaited<ReturnType<typeof getDocsTree>>
@@ -28,28 +30,27 @@ export default async function DocsHome() {
     console.error('Failed to render the docs home:', error)
     return <Unavailable />
   }
-  const { support } = await getSiteEmails()
+  const [{ support }, { text: t }] = await Promise.all([getSiteEmails(), getDocsText()])
   const guides = tree.reduce((n, s) => n + s.pages.length, 0)
   // Pages marked "Start here" on their Navigation tab, in reading order.
   const start = tree.flatMap((s) => s.pages.filter((p) => p.startHere)).slice(0, 3)
 
   return (
     <div className="ws-wrap ws-docs">
-      <DocsNav tree={tree} />
+      <DocsNav tree={tree} labels={{ home: t.navHome, fold: t.navFold }} />
       <div className="ws-docs__main">
         <header className="ws-docs__head">
-          <p className="ws-eyebrow">Documentation</p>
-          <h1 className="ws-h1">Revnator documentation</h1>
+          <p className="ws-eyebrow">{t.eyebrow}</p>
+          <h1 className="ws-h1">{t.title}</h1>
           <p className="ws-lead">
-            Everything you need to set up your workspace, manage contacts, send sequences and close deals.{' '}
-            {guides} guides in {tree.length} topics.
+            {t.lead} {fill(t.countText, { guides: String(guides), topics: String(tree.length) })}
           </p>
         </header>
 
         {start.length > 0 && (
           <section aria-labelledby="start-title">
             <h2 id="start-title" className="ws-h3">
-              Start here
+              {t.startTitle}
             </h2>
             <ul className="ws-cells ws-cols-3 ws-others ws-docs__start">
               {start.map((p) => (
@@ -61,7 +62,7 @@ export default async function DocsHome() {
                     <h3 className="ws-h4">{p.title}</h3>
                     {p.summary && <p className="ws-small">{p.summary}</p>}
                     <span className="ws-more">
-                      Read <Icon name="arrow-right" size={16} />
+                      {t.readLabel} <Icon name="arrow-right" size={16} />
                     </span>
                   </Link>
                 </li>
@@ -72,7 +73,7 @@ export default async function DocsHome() {
 
         <section aria-labelledby="topics-title">
           <h2 id="topics-title" className="ws-h3">
-            Browse by topic
+            {t.topicsTitle}
           </h2>
           <ul className="ws-doctopics">
             {tree.map((s) => (
@@ -97,8 +98,11 @@ export default async function DocsHome() {
         </section>
 
         <p className="ws-small ws-docs__help">
-          Can&rsquo;t find what you need? Visit <Link href="/support">support</Link> or email{' '}
-          <a href={`mailto:${support}`}>{support}</a>.
+          <HelpLine
+            text={t.homeHelp}
+            email={support}
+            support={<Link href={t.supportHref}>{t.supportLabel}</Link>}
+          />
         </p>
       </div>
     </div>

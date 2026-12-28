@@ -2,18 +2,22 @@ import type {
   Capability,
   CapabilityTilesBlock,
   CollectionListBlock,
+  ConfirmationBlock,
   ContactFormBlock,
   Module,
   ModuleCardsBlock,
   PricingCompareBlock,
   PricingPlansBlock,
+  SignupFormBlock,
   Solution,
   TeamCardsBlock,
 } from '@/payload-types'
 
 import { icons } from '@/design-system/icons'
 import { ContactForm } from '@/components/site/contact/ContactForm'
+import { SignupForm } from '@/components/site/forms/SignupForm'
 import { getSiteEmails, getSiteText } from '@/lib/v2/site'
+import { type FormText, withDefaults } from '@/lib/v2/siteText'
 import { Icon } from '@/components/site/Icon'
 import { Plans } from '@/components/site/pricing/Plans'
 import { CapabilityTiles, ModuleIndex, ModuleTiles } from '@/components/site/sections'
@@ -356,7 +360,13 @@ export function PricingCompareSection({
 export async function ContactFormSection({ block: b, ctx }: P<ContactFormBlock>) {
   const steps = b.steps ?? []
   const channels = b.channels ?? []
-  const [{ forms }, emails] = await Promise.all([getSiteText(), getSiteEmails()])
+  const [site, emails] = await Promise.all([getSiteText(), getSiteEmails()])
+  // The block's own form text wins; empty fields keep the site-wide wording.
+  const o = b.form ?? {}
+  const forms: FormText = {
+    ...site.forms,
+    contact: withDefaults(site.forms.contact, { ...o, teams: (o.teams ?? []).map((t) => t.text) }),
+  }
   const sales = channels.find((c) => c.value.includes('@'))?.value ?? emails.contact
   const head = b.head
   return (
@@ -392,6 +402,70 @@ export async function ContactFormSection({ block: b, ctx }: P<ContactFormBlock>)
       </div>
       <div className="ws-contact__form">
         <ContactForm successPath={b.successPath} salesEmail={sales} text={forms} />
+      </div>
+    </Section>
+  )
+}
+
+
+/** The beta sign-up: heading and steps on one side, the form on the other. */
+export async function SignupFormSection({ block: b, ctx }: P<SignupFormBlock>) {
+  const steps = b.steps ?? []
+  const [site, emails] = await Promise.all([getSiteText(), getSiteEmails()])
+  const forms: FormText = { ...site.forms, signup: withDefaults(site.forms.signup, b.form) }
+  const head = b.head
+  return (
+    <Section settings={b.settings} className="ws-contact" wrapClassName="ws-split" labelledBy={labelId(head, ctx)}>
+      <div className="ws-head">
+        {head?.eyebrow && <p className="ws-eyebrow">{head.eyebrow}</p>}
+        {head?.title && (
+          <Title id={`${ctx.id}-title`} first={ctx.first}>
+            {head.title}
+          </Title>
+        )}
+        {head?.lead && <p className="ws-lead">{head.lead}</p>}
+        {steps.length > 0 && (
+          <ol className="ws-contact__steps">
+            {steps.map((s, i) => (
+              <li key={s.id ?? s.text}>
+                <span>{i + 1}</span>
+                {s.text}
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+      <div className="ws-contact__form">
+        <SignupForm text={forms} salesEmail={emails.contact} />
+      </div>
+    </Section>
+  )
+}
+
+/** A short "done" message, such as the page after the contact form. */
+export function ConfirmationSection({ block: b, ctx }: P<ConfirmationBlock>) {
+  const titleId = `${ctx.id}-title`
+  return (
+    <Section settings={b.settings} labelledBy={titleId}>
+      <div className="ws-sent" role="status">
+        <span className="ws-sent__icon">
+          <Icon name="check" size={24} />
+        </span>
+        {ctx.first ? (
+          <h1 id={titleId} className="ws-h2">
+            {b.title}
+          </h1>
+        ) : (
+          <h2 id={titleId} className="ws-h2">
+            {b.title}
+          </h2>
+        )}
+        {b.text && <p className="ws-body">{b.text}</p>}
+        {b.link?.href && b.link.label && (
+          <SmartLink className="ws-more" href={b.link.href}>
+            {b.link.label} <Icon name="arrow-right" size={16} />
+          </SmartLink>
+        )}
       </div>
     </Section>
   )

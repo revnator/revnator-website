@@ -6,6 +6,7 @@
 const SPECIAL: Record<string, string> = {
   home: '/',
   'for-agencies': '/for/agencies',
+  'contact-thanks': '/contact/thanks',
 }
 
 export const pagePath = (slug: string | null | undefined): string =>

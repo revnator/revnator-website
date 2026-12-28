@@ -2,6 +2,8 @@ import Link from 'next/link'
 
 import type { BlogCategory } from '@/payload-types'
 import { PAGE_SIZE, type PostListItem } from '@/lib/v2/blog'
+import type { BlogText } from '@/lib/v2/blogDocsText'
+import { fill } from '@/lib/v2/siteText'
 import { Icon } from '../Icon'
 import { categoryName, PostCard, PostMeta } from './PostCard'
 
@@ -10,6 +12,7 @@ type Props = {
   categories: BlogCategory[]
   page?: number
   category?: BlogCategory
+  text: BlogText['text']
 }
 
 // Page one holds the featured post plus a full grid, so it takes one extra
@@ -25,7 +28,7 @@ const pageHref = (n: number) => (n === 1 ? '/blog' : `/blog/page/${n}`)
  * a featured first post on page one, a grid of cards and numbered pages.
  * A category shows all its posts on one page.
  */
-export function BlogIndex({ posts, categories, page = 1, category }: Props) {
+export function BlogIndex({ posts, categories, page = 1, category, text: t }: Props) {
   const inCat = (c: BlogCategory) => posts.some((p) => typeof p.category === 'object' && p.category?.id === c.id)
   const shownCats = categories.filter(inCat)
   const list = category
@@ -39,12 +42,16 @@ export function BlogIndex({ posts, categories, page = 1, category }: Props) {
     <section className="ws-section ws-blog">
       <div className="ws-wrap">
         <div className="ws-head">
-          <p className="ws-eyebrow">Blog</p>
-          <h1 className="ws-h1">{category ? category.name : 'Notes on growing revenue'}</h1>
+          <p className="ws-eyebrow">{t.eyebrow}</p>
+          <h1 className="ws-h1">{category ? category.name : t.title}</h1>
           <p className="ws-lead">
             {category
-              ? `${list.length} ${list.length === 1 ? 'article' : 'articles'} on ${category.name.toLowerCase()}.`
-              : 'Practical guides on sales, outreach, pipeline and AI, for lean teams.'}
+              ? category.description?.trim() ||
+                fill(list.length === 1 ? t.categoryLeadOne : t.categoryLeadMany, {
+                  count: String(list.length),
+                  category: category.name.toLowerCase(),
+                })
+              : t.lead}
           </p>
         </div>
 
@@ -53,7 +60,7 @@ export function BlogIndex({ posts, categories, page = 1, category }: Props) {
             <ul>
               <li>
                 <Link href="/blog" aria-current={!category ? 'page' : undefined}>
-                  All
+                  {t.allLabel}
                 </Link>
               </li>
               {shownCats.map((c) => (
@@ -70,13 +77,13 @@ export function BlogIndex({ posts, categories, page = 1, category }: Props) {
         {featured && (
           <article className="ws-featured ws-field ws-field--section">
             <Link href={`/blog/${featured.slug}`} className="ws-featured__link">
-              <span className="ws-eyebrow ws-eyebrow--on-dark">Latest · {categoryName(featured)}</span>
+              <span className="ws-eyebrow ws-eyebrow--on-dark">{t.featuredLabel} · {categoryName(featured)}</span>
               <h2 className="ws-h2">{featured.title}</h2>
               <p className="ws-lead">{featured.excerpt}</p>
               <p className="ws-featured__meta">
                 <PostMeta p={featured} />
                 <span className="ws-featured__go">
-                  Read article <Icon name="arrow-right" size={16} />
+                  {t.readLabel} <Icon name="arrow-right" size={16} />
                 </span>
               </p>
             </Link>
@@ -84,7 +91,7 @@ export function BlogIndex({ posts, categories, page = 1, category }: Props) {
         )}
 
         {items.length === 0 ? (
-          <p className="ws-lead">No articles yet.</p>
+          <p className="ws-lead">{t.emptyText}</p>
         ) : (
           <div className="ws-posts">{rest.map((p) => p && <PostCard key={p.slug} p={p} />)}</div>
         )}

@@ -41,6 +41,7 @@ import { ContactPage } from './globals/ContactPage/config'
 import { NewsPage } from './globals/NewsPage/config'
 import { LegalPage } from './globals/LegalPage/config'
 import { ResourcesPage } from './globals/ResourcesPage/config'
+import { BlogPage, DocsPage } from './globals/BlogDocsPages/config'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
@@ -104,7 +105,7 @@ export default buildConfig({
   }),
   collections: [Pages, Capabilities, Modules, Solutions, UseCases, Resources, Posts, Media, Categories, Users, Industries, BlogCategories, BlogPosts, NewsArticles, LegalDocuments, Ebooks, CaseStudies, Webinars, Whitepapers, Templates, SuccessStories, DocSections, DocPages, LeadSubmissions],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer, SiteSettings, HomePage, PricingPage, WhyRevnatorPage, AboutPage, PlatformPage, SupportPage, ContactPage, NewsPage, LegalPage, ResourcesPage],
+  globals: [Header, Footer, SiteSettings, HomePage, PricingPage, WhyRevnatorPage, AboutPage, PlatformPage, SupportPage, ContactPage, NewsPage, LegalPage, ResourcesPage, BlogPage, DocsPage],
   plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,

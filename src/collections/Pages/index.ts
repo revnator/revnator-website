@@ -102,6 +102,14 @@ export const Pages: CollectionConfig<'pages'> = {
             }),
 
             MetaDescriptionField({}),
+            {
+              name: 'noIndex',
+              label: 'Hide from search engines',
+              type: 'checkbox',
+              admin: {
+                description: 'Tells search engines not to list this page. Use it for pages such as /contact/thanks.',
+              },
+            },
             PreviewField({
               // if the `generateUrl` function is configured
               hasGenerateFn: true,

@@ -1,26 +1,13 @@
-import type { Metadata } from 'next'
-import Link from 'next/link'
+import { BlockPage, blockPageMetadata } from '@/components/site/pages/BlockPage'
+import { CONTACT_THANKS_PAGE } from '@/lib/v2/defaultPages'
 
-import { Icon } from '@/components/site/Icon'
+// Where the contact form sends visitors. Content comes from the
+// "contact-thanks" page in Payload (Pages collection), with the default
+// message as a fallback so a sent form never lands on a 404. Static + ISR.
+export const revalidate = 3600
 
-export const metadata: Metadata = { title: 'Message sent', robots: { index: false } }
+export const generateMetadata = () => blockPageMetadata('contact-thanks', CONTACT_THANKS_PAGE)
 
-// Where the contact form sends visitors after a successful submission.
 export default function ContactThanksPage() {
-  return (
-    <div className="ws-section">
-      <div className="ws-wrap">
-        <div className="ws-sent" role="status">
-          <span className="ws-sent__icon">
-            <Icon name="check" size={24} />
-          </span>
-          <h1 className="ws-h2">Thanks. We have your message.</h1>
-          <p className="ws-body">Someone from the team will reply within one working day.</p>
-          <Link className="ws-more" href="/platform">
-            While you wait, see the platform <Icon name="arrow-right" size={16} />
-          </Link>
-        </div>
-      </div>
-    </div>
-  )
+  return <BlockPage slug="contact-thanks" fallback={CONTACT_THANKS_PAGE} />
 }

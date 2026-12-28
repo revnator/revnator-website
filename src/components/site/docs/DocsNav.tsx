@@ -4,7 +4,16 @@ import type { DocTreeSection } from '@/lib/v2/docs'
 import { Icon } from '../Icon'
 
 /** The docs sidebar, ported from v2. On small screens it folds into a disclosure above the page. */
-export function DocsNav({ tree, current }: { tree: DocTreeSection[]; current?: number }) {
+export function DocsNav({
+  tree,
+  current,
+  labels,
+}: {
+  tree: DocTreeSection[]
+  current?: number
+  /** From Documentation → Docs page. */
+  labels: { home: string; fold: string }
+}) {
   const list = (
     <ul className="ws-docnav__sections">
       <li>
@@ -13,7 +22,7 @@ export function DocsNav({ tree, current }: { tree: DocTreeSection[]; current?: n
           className="ws-docnav__link ws-docnav__home"
           aria-current={current === undefined ? 'page' : undefined}
         >
-          Documentation home
+          {labels.home}
         </Link>
       </li>
       {tree.map((s) => (
@@ -40,7 +49,7 @@ export function DocsNav({ tree, current }: { tree: DocTreeSection[]; current?: n
     <nav className="ws-docnav" aria-label="Documentation">
       <details className="ws-docnav__fold">
         <summary>
-          Browse the documentation
+          {labels.fold}
           <Icon name="chevron-down" size={20} />
         </summary>
         {list}

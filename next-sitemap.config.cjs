@@ -14,6 +14,7 @@ module.exports = {
     '/posts',
     '/posts/*',
     '/search',
+    '/contact/thanks',
     '/pages-sitemap.xml',
     '/posts-sitemap.xml',
   ],

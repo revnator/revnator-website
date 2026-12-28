@@ -6,10 +6,12 @@ import { notFound, redirect } from 'next/navigation'
 
 import { formatDate } from '@/components/site/blog/PostCard'
 import { DocsNav } from '@/components/site/docs/DocsNav'
+import { HelpLine } from '@/components/site/docs/HelpLine'
 import { Icon } from '@/components/site/Icon'
 import { Unavailable } from '@/components/site/pages/BlockPage'
 import { Prose, tocOf } from '@/components/site/Prose'
 import { getDocPage, getDocsTree, neighbours } from '@/lib/v2/docs'
+import { getDocsText } from '@/lib/v2/blogDocsText'
 import { getSiteEmails } from '@/lib/v2/site'
 import type { DocPage } from '@/payload-types'
 import { rethrowRenderError } from '@/utilities/rethrowRenderError'
@@ -70,17 +72,17 @@ export default async function DocsPage({ params }: Params) {
   const section = tree.find((s) => s.slug === slug[0])
   const toc = tocOf(page.body)
   const { prev, next } = neighbours(page, tree)
-  const { support } = await getSiteEmails()
+  const [{ support }, { text: t }] = await Promise.all([getSiteEmails(), getDocsText()])
 
   return (
     <div className="ws-wrap ws-docs ws-docs--page">
-      <DocsNav tree={tree} current={page.id} />
+      <DocsNav tree={tree} current={page.id} labels={{ home: t.navHome, fold: t.navFold }} />
       <article className="ws-docs__main">
         <header className="ws-docs__head">
           <nav className="ws-crumbs" aria-label="Breadcrumb">
             <ol>
               <li>
-                <Link href="/docs">Docs</Link>
+                <Link href="/docs">{t.crumbLabel}</Link>
               </li>
               {section && (
                 <li>
@@ -92,7 +94,7 @@ export default async function DocsPage({ params }: Params) {
           <h1 className="ws-h1">{page.title}</h1>
           {page.lastUpdated && (
             <p className="ws-small ws-docs__date">
-              Updated <time dateTime={page.lastUpdated}>{formatDate(page.lastUpdated)}</time>
+              {t.updatedLabel} <time dateTime={page.lastUpdated}>{formatDate(page.lastUpdated)}</time>
             </p>
           )}
         </header>
@@ -101,7 +103,7 @@ export default async function DocsPage({ params }: Params) {
           {prev ? (
             <Link href={prev.href} className="ws-pager__link" rel="prev">
               <span className="ws-pager__dir">
-                <Icon name="arrow-right" size={16} className="ws-flip" /> Previous
+                <Icon name="arrow-right" size={16} className="ws-flip" /> {t.prevLabel}
               </span>
               <span className="ws-pager__title">{prev.title}</span>
             </Link>
@@ -111,20 +113,20 @@ export default async function DocsPage({ params }: Params) {
           {next && (
             <Link href={next.href} className="ws-pager__link ws-pager__link--next" rel="next">
               <span className="ws-pager__dir">
-                Next <Icon name="arrow-right" size={16} />
+                {t.nextLabel} <Icon name="arrow-right" size={16} />
               </span>
               <span className="ws-pager__title">{next.title}</span>
             </Link>
           )}
         </nav>
         <p className="ws-small ws-docs__help">
-          Something unclear or out of date? Email <a href={`mailto:${support}`}>{support}</a>.
+          <HelpLine text={t.pageHelp} email={support} />
         </p>
       </article>
       {toc.length > 1 && (
         <aside className="ws-toc ws-docs__toc" aria-labelledby="toc-title">
           <p id="toc-title" className="ws-eyebrow">
-            On this page
+            {t.tocLabel}
           </p>
           <ol>
             {toc.map((t) => (

@@ -18,10 +18,12 @@ import {
 import {
   CapabilityTilesSection,
   CollectionListSection,
+  ConfirmationSection,
   ContactFormSection,
   ModuleCardsSection,
   PricingCompareSection,
   PricingPlansSection,
+  SignupFormSection,
   TeamCardsSection,
 } from './lists'
 import type { BlockContext } from './shared'
@@ -87,6 +89,10 @@ function renderBlock(block: Block, ctx: BlockContext, featuredPlan?: string): Re
       return <PricingCompareSection block={block} ctx={ctx} featuredPlan={featuredPlan} />
     case 'contactForm':
       return <ContactFormSection block={block} ctx={ctx} />
+    case 'signupForm':
+      return <SignupFormSection block={block} ctx={ctx} />
+    case 'confirmation':
+      return <ConfirmationSection block={block} ctx={ctx} />
     default:
       return null
   }

@@ -164,6 +164,8 @@ export interface Config {
     'news-page': NewsPage;
     'legal-page': LegalPage;
     'resources-page': ResourcesPage;
+    'blog-page': BlogPage;
+    'docs-page': DocsPage;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
@@ -179,6 +181,8 @@ export interface Config {
     'news-page': NewsPageSelect<false> | NewsPageSelect<true>;
     'legal-page': LegalPageSelect<false> | LegalPageSelect<true>;
     'resources-page': ResourcesPageSelect<false> | ResourcesPageSelect<true>;
+    'blog-page': BlogPageSelect<false> | BlogPageSelect<true>;
+    'docs-page': DocsPageSelect<false> | DocsPageSelect<true>;
   };
   locale: null;
   widgets: {
@@ -285,6 +289,8 @@ export interface Page {
     | PricingPlansBlock
     | PricingCompareBlock
     | ContactFormBlock
+    | SignupFormBlock
+    | ConfirmationBlock
     | CollectionListBlock
     | FaqBlock
     | ClosingBlock
@@ -301,6 +307,10 @@ export interface Page {
      */
     image?: (number | null) | Media;
     description?: string | null;
+    /**
+     * Tells search engines not to list this page. Use it for pages such as /contact/thanks.
+     */
+    noIndex?: boolean | null;
   };
   publishedAt?: string | null;
   /**
@@ -2850,9 +2860,30 @@ export interface ContactFormBlock {
       }[]
     | null;
   /**
-   * Where visitors go after sending the form.
+   * Where visitors go after sending the form. Leave empty to show the success text in place of the form.
    */
   successPath?: string | null;
+  /**
+   * Optional. Empty fields use Settings → Site settings → Forms → Contact form. Field labels and error messages are shared by all forms and stay there.
+   */
+  form?: {
+    intentLegend?: string | null;
+    intentDemo?: string | null;
+    intentQuestion?: string | null;
+    messageLabel?: string | null;
+    /**
+     * Empty uses: Marketing, Sales, Operations, Leadership, Other.
+     */
+    teams?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    submit?: string | null;
+    successTitle?: string | null;
+    successText?: string | null;
+  };
   settings?: {
     /**
      * Alternate backgrounds between sections.
@@ -2866,6 +2897,95 @@ export interface ContactFormBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'contactForm';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SignupFormBlock".
+ */
+export interface SignupFormBlock {
+  head?: {
+    /**
+     * Small label above the title.
+     */
+    eyebrow?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    /**
+     * Split puts the lead beside the title on wide screens.
+     */
+    layout?: ('stacked' | 'split') | null;
+    link?: {
+      label?: string | null;
+      /**
+       * A path such as /pricing, or a full URL.
+       */
+      href?: string | null;
+    };
+  };
+  /**
+   * What happens after they sign up.
+   */
+  steps?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional. Empty fields use Settings → Site settings → Forms → Beta sign-up form. In the success text, {email} becomes the address the visitor entered.
+   */
+  form?: {
+    heading?: string | null;
+    submit?: string | null;
+    successTitle?: string | null;
+    successText?: string | null;
+    nextLabel?: string | null;
+    nextHref?: string | null;
+  };
+  settings?: {
+    /**
+     * Alternate backgrounds between sections.
+     */
+    background?: ('default' | 'sunken') | null;
+    /**
+     * Optional id for links such as /platform#flow. Lower case, no spaces.
+     */
+    anchor?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'signupForm';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ConfirmationBlock".
+ */
+export interface ConfirmationBlock {
+  /**
+   * Such as "Thanks. We have your message."
+   */
+  title: string;
+  text?: string | null;
+  link?: {
+    label?: string | null;
+    /**
+     * A path such as /pricing, or a full URL.
+     */
+    href?: string | null;
+  };
+  settings?: {
+    /**
+     * Alternate backgrounds between sections.
+     */
+    background?: ('default' | 'sunken') | null;
+    /**
+     * Optional id for links such as /platform#flow. Lower case, no spaces.
+     */
+    anchor?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'confirmation';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4010,6 +4130,17 @@ export interface BlogCategory {
    * Display order. Lower numbers appear first.
    */
   order?: number | null;
+  /**
+   * Optional. The intro under the title on this category’s page. Empty: the article count (Blog → Blog page → "Category page: intro").
+   */
+  description?: string | null;
+  /**
+   * Optional. Empty fields use the category wording in Blog → Blog page → SEO.
+   */
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -5021,6 +5152,8 @@ export interface PagesSelect<T extends boolean = true> {
         pricingPlans?: T | PricingPlansBlockSelect<T>;
         pricingCompare?: T | PricingCompareBlockSelect<T>;
         contactForm?: T | ContactFormBlockSelect<T>;
+        signupForm?: T | SignupFormBlockSelect<T>;
+        confirmation?: T | ConfirmationBlockSelect<T>;
         collectionList?: T | CollectionListBlockSelect<T>;
         faq?: T | FaqBlockSelect<T>;
         closing?: T | ClosingBlockSelect<T>;
@@ -5036,6 +5169,7 @@ export interface PagesSelect<T extends boolean = true> {
         title?: T;
         image?: T;
         description?: T;
+        noIndex?: T;
       };
   publishedAt?: T;
   generateSlug?: T;
@@ -5640,6 +5774,89 @@ export interface ContactFormBlockSelect<T extends boolean = true> {
         id?: T;
       };
   successPath?: T;
+  form?:
+    | T
+    | {
+        intentLegend?: T;
+        intentDemo?: T;
+        intentQuestion?: T;
+        messageLabel?: T;
+        teams?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        submit?: T;
+        successTitle?: T;
+        successText?: T;
+      };
+  settings?:
+    | T
+    | {
+        background?: T;
+        anchor?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SignupFormBlock_select".
+ */
+export interface SignupFormBlockSelect<T extends boolean = true> {
+  head?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        lead?: T;
+        layout?: T;
+        link?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  steps?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  form?:
+    | T
+    | {
+        heading?: T;
+        submit?: T;
+        successTitle?: T;
+        successText?: T;
+        nextLabel?: T;
+        nextHref?: T;
+      };
+  settings?:
+    | T
+    | {
+        background?: T;
+        anchor?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ConfirmationBlock_select".
+ */
+export interface ConfirmationBlockSelect<T extends boolean = true> {
+  title?: T;
+  text?: T;
+  link?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+      };
   settings?:
     | T
     | {
@@ -6613,6 +6830,13 @@ export interface BlogCategoriesSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
   order?: T;
+  description?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -8888,6 +9112,108 @@ export interface ResourcesPage {
   createdAt?: string | null;
 }
 /**
+ * Headings and labels on the blog listing, category pages and post pages.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-page".
+ */
+export interface BlogPage {
+  id: number;
+  text?: {
+    eyebrow?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    /**
+     * Used when the category has no description. {category} becomes the category name in lower case.
+     */
+    categoryLeadOne?: string | null;
+    /**
+     * Used when the category has no description. {count} becomes the number of articles. {category} becomes the category name in lower case.
+     */
+    categoryLeadMany?: string | null;
+    allLabel?: string | null;
+    /**
+     * Shown before the category name, as in "Latest · Sales".
+     */
+    featuredLabel?: string | null;
+    readLabel?: string | null;
+    emptyText?: string | null;
+    crumbLabel?: string | null;
+    tocLabel?: string | null;
+    boxTitle?: string | null;
+    boxText?: string | null;
+    /**
+     * The first button is the header button (Settings → Header → Buttons).
+     */
+    boxLinkLabel?: string | null;
+    boxLinkHref?: string | null;
+    relatedTitle?: string | null;
+    allArticlesLabel?: string | null;
+  };
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * {n} becomes the page number.
+     */
+    pageTitle?: string | null;
+    /**
+     * {name} becomes the category name. A category can set its own title on its SEO tab.
+     */
+    categoryTitle?: string | null;
+    /**
+     * Used when the category has no SEO description or description of its own. {category} becomes the category name in lower case.
+     */
+    categoryDescription?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Headings and labels on the documentation home, guide pages and sidebar.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "docs-page".
+ */
+export interface DocsPage {
+  id: number;
+  text?: {
+    eyebrow?: string | null;
+    title?: string | null;
+    lead?: string | null;
+    /**
+     * Shown after the intro. {guides} and {topics} become the numbers.
+     */
+    countText?: string | null;
+    startTitle?: string | null;
+    readLabel?: string | null;
+    topicsTitle?: string | null;
+    /**
+     * {support} becomes a link to the support page. {email} becomes the support email, as a link.
+     */
+    homeHelp?: string | null;
+    supportLabel?: string | null;
+    supportHref?: string | null;
+    crumbLabel?: string | null;
+    updatedLabel?: string | null;
+    prevLabel?: string | null;
+    nextLabel?: string | null;
+    /**
+     * {email} becomes the support email, as a link.
+     */
+    pageHelp?: string | null;
+    tocLabel?: string | null;
+    navHome?: string | null;
+    navFold?: string | null;
+  };
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
@@ -9818,6 +10144,82 @@ export interface ResourcesPageSelect<T extends boolean = true> {
     | {
         title?: T;
         image?: T;
+        description?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-page_select".
+ */
+export interface BlogPageSelect<T extends boolean = true> {
+  text?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        lead?: T;
+        categoryLeadOne?: T;
+        categoryLeadMany?: T;
+        allLabel?: T;
+        featuredLabel?: T;
+        readLabel?: T;
+        emptyText?: T;
+        crumbLabel?: T;
+        tocLabel?: T;
+        boxTitle?: T;
+        boxText?: T;
+        boxLinkLabel?: T;
+        boxLinkHref?: T;
+        relatedTitle?: T;
+        allArticlesLabel?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        pageTitle?: T;
+        categoryTitle?: T;
+        categoryDescription?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "docs-page_select".
+ */
+export interface DocsPageSelect<T extends boolean = true> {
+  text?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        lead?: T;
+        countText?: T;
+        startTitle?: T;
+        readLabel?: T;
+        topicsTitle?: T;
+        homeHelp?: T;
+        supportLabel?: T;
+        supportHref?: T;
+        crumbLabel?: T;
+        updatedLabel?: T;
+        prevLabel?: T;
+        nextLabel?: T;
+        pageHelp?: T;
+        tocLabel?: T;
+        navHome?: T;
+        navFold?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
         description?: T;
       };
   updatedAt?: T;
