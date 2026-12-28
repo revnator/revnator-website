@@ -64,7 +64,7 @@ export function PageHero({ block: b, ctx }: P<PageHeroBlock>) {
               {b.note && <p className="ws-hero__note">{b.note}</p>}
             </div>
           </div>
-          <PlatformStory />
+          <PlatformStory text={blockText('story', b.storyText)} />
         </div>
       </section>
     )
@@ -171,7 +171,7 @@ export function Statement({ block: b, ctx }: P<StatementBlock>) {
       <Section settings={b.settings} className="ws-statement" labelledBy={labelId(b.head, ctx)}>
         <Head head={b.head} ctx={ctx} />
         <div className="ws-statement__inner">
-          <TwoIntelligences />
+          <TwoIntelligences text={blockText('twin', b.twinText)} />
           <div className="ws-statement__text">
             <p className="ws-statement__title">{b.statement}</p>
             {b.text && <p className="ws-lead">{b.text}</p>}
@@ -613,6 +613,7 @@ export function HowItWorksSection({ block: b, ctx }: P<HowItWorksBlock>) {
       .map((c) => ({ label: c.name, href: `/platform/${c.slug}` })),
   }))
   const animated = b.display !== 'numbered' && steps.length === 3
+  const art = blockText('howDiagram', b.diagramText)
   return (
     <Section settings={b.settings} labelledBy={labelId(b.head, ctx)}>
       {animated && <HowMarks />}
@@ -637,7 +638,7 @@ export function HowItWorksSection({ block: b, ctx }: P<HowItWorksBlock>) {
           ))}
         </ol>
       ) : (
-        <HowItWorks steps={steps} />
+        <HowItWorks steps={steps} text={art} />
       )}
     </Section>
   )

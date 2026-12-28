@@ -624,6 +624,46 @@ export interface PageHeroBlock {
    * Show the stepped-columns pattern on inner pages.
    */
   showArt?: boolean | null;
+  /**
+   * Optional. The captions, tab names and labels in the platform animation. The sample account, names and figures stay as they are. Empty fields use the wording shown in grey.
+   */
+  storyText?: {
+    scene1Name?: string | null;
+    scene1Caption?: string | null;
+    scene2Name?: string | null;
+    scene2Caption?: string | null;
+    scene3Name?: string | null;
+    scene3Caption?: string | null;
+    scene4Name?: string | null;
+    scene4Caption?: string | null;
+    scene5Name?: string | null;
+    scene5Caption?: string | null;
+    doneCaption?: string | null;
+    revenue?: string | null;
+    revenueNote1?: string | null;
+    revenueNote2?: string | null;
+    revenueNote3?: string | null;
+    outcome1Word?: string | null;
+    outcome1Text?: string | null;
+    outcome2Word?: string | null;
+    outcome2Text?: string | null;
+    outcome3Word?: string | null;
+    outcome3Text?: string | null;
+    onRevnator?: string | null;
+    platformName?: string | null;
+    platformSub?: string | null;
+    layerIntelligence?: string | null;
+    informs?: string | null;
+    acts?: string | null;
+    layerCapabilities?: string | null;
+    layerRecord?: string | null;
+    layerIntegration?: string | null;
+    hubName?: string | null;
+    hubText?: string | null;
+    play?: string | null;
+    pause?: string | null;
+    replay?: string | null;
+  };
   settings?: {
     /**
      * Alternate backgrounds between sections.
@@ -675,6 +715,16 @@ export interface StatementBlock {
     revenue?: string | null;
     volume?: string | null;
     pricing?: string | null;
+  };
+  /**
+   * Optional. The words in the two intelligences diagram. Empty fields use the wording shown in grey.
+   */
+  twinText?: {
+    subjective?: string | null;
+    subjectiveText?: string | null;
+    overlap?: string | null;
+    objective?: string | null;
+    objectiveText?: string | null;
   };
   settings?: {
     /**
@@ -941,6 +991,25 @@ export interface HowItWorksBlock {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Optional. The step badge and the words in the three drawings. The sample names and figures stay as they are. Empty fields use the wording shown in grey.
+   */
+  diagramText?: {
+    step?: string | null;
+    sourcesTitle?: string | null;
+    join?: string | null;
+    oneRecord?: string | null;
+    leadScore?: string | null;
+    workTitle?: string | null;
+    queued?: string | null;
+    stage1?: string | null;
+    stage2?: string | null;
+    stage3?: string | null;
+    stage4?: string | null;
+    stageNote?: string | null;
+    forecastTitle?: string | null;
+    nextAction?: string | null;
+  };
   settings?: {
     /**
      * Alternate backgrounds between sections.
@@ -1413,6 +1482,18 @@ export interface Module {
      */
     siblingsLabel?: string | null;
     othersLabel?: string | null;
+    /**
+     * {name} becomes the short name.
+     */
+    flowTitle?: string | null;
+    /**
+     * Used when Explainer and screens → Caption is empty. {name} becomes the short name.
+     */
+    flowCaptionOne?: string | null;
+    /**
+     * Used when Explainer and screens → Caption is empty. {name} becomes the short name.
+     */
+    flowCaptionMany?: string | null;
     /**
      * {name} becomes the short name.
      */
@@ -5255,6 +5336,45 @@ export interface PageHeroBlockSelect<T extends boolean = true> {
         id?: T;
       };
   showArt?: T;
+  storyText?:
+    | T
+    | {
+        scene1Name?: T;
+        scene1Caption?: T;
+        scene2Name?: T;
+        scene2Caption?: T;
+        scene3Name?: T;
+        scene3Caption?: T;
+        scene4Name?: T;
+        scene4Caption?: T;
+        scene5Name?: T;
+        scene5Caption?: T;
+        doneCaption?: T;
+        revenue?: T;
+        revenueNote1?: T;
+        revenueNote2?: T;
+        revenueNote3?: T;
+        outcome1Word?: T;
+        outcome1Text?: T;
+        outcome2Word?: T;
+        outcome2Text?: T;
+        outcome3Word?: T;
+        outcome3Text?: T;
+        onRevnator?: T;
+        platformName?: T;
+        platformSub?: T;
+        layerIntelligence?: T;
+        informs?: T;
+        acts?: T;
+        layerCapabilities?: T;
+        layerRecord?: T;
+        layerIntegration?: T;
+        hubName?: T;
+        hubText?: T;
+        play?: T;
+        pause?: T;
+        replay?: T;
+      };
   settings?:
     | T
     | {
@@ -5292,6 +5412,15 @@ export interface StatementBlockSelect<T extends boolean = true> {
         revenue?: T;
         volume?: T;
         pricing?: T;
+      };
+  twinText?:
+    | T
+    | {
+        subjective?: T;
+        subjectiveText?: T;
+        overlap?: T;
+        objective?: T;
+        objectiveText?: T;
       };
   settings?:
     | T
@@ -5430,6 +5559,24 @@ export interface HowItWorksBlockSelect<T extends boolean = true> {
         text?: T;
         capabilities?: T;
         id?: T;
+      };
+  diagramText?:
+    | T
+    | {
+        step?: T;
+        sourcesTitle?: T;
+        join?: T;
+        oneRecord?: T;
+        leadScore?: T;
+        workTitle?: T;
+        queued?: T;
+        stage1?: T;
+        stage2?: T;
+        stage3?: T;
+        stage4?: T;
+        stageNote?: T;
+        forecastTitle?: T;
+        nextAction?: T;
       };
   settings?:
     | T
@@ -6273,6 +6420,9 @@ export interface ModulesSelect<T extends boolean = true> {
         docsLead?: T;
         siblingsLabel?: T;
         othersLabel?: T;
+        flowTitle?: T;
+        flowCaptionOne?: T;
+        flowCaptionMany?: T;
         closingTitle?: T;
         closingLead?: T;
       };
@@ -8088,6 +8238,31 @@ export interface SiteSetting {
     retryLabel?: string | null;
     homeLabel?: string | null;
   };
+  revenueFlow?: {
+    platformName?: string | null;
+    platformSub?: string | null;
+    laneCapture?: string | null;
+    laneRecords?: string | null;
+    laneOutreach?: string | null;
+    laneClose?: string | null;
+    social?: string | null;
+    forms?: string | null;
+    ownData?: string | null;
+    contacts?: string | null;
+    accounts?: string | null;
+    email?: string | null;
+    whatsapp?: string | null;
+    scheduling?: string | null;
+    pipeline?: string | null;
+    reports?: string | null;
+    reportsText?: string | null;
+    integration?: string | null;
+    integrationText?: string | null;
+    intelligence?: string | null;
+    intelligenceText?: string | null;
+    result?: string | null;
+    resultText?: string | null;
+  };
   socialLinks?: {
     linkedin?: string | null;
     /**
@@ -9792,6 +9967,33 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         lead?: T;
         retryLabel?: T;
         homeLabel?: T;
+      };
+  revenueFlow?:
+    | T
+    | {
+        platformName?: T;
+        platformSub?: T;
+        laneCapture?: T;
+        laneRecords?: T;
+        laneOutreach?: T;
+        laneClose?: T;
+        social?: T;
+        forms?: T;
+        ownData?: T;
+        contacts?: T;
+        accounts?: T;
+        email?: T;
+        whatsapp?: T;
+        scheduling?: T;
+        pipeline?: T;
+        reports?: T;
+        reportsText?: T;
+        integration?: T;
+        integrationText?: T;
+        intelligence?: T;
+        intelligenceText?: T;
+        result?: T;
+        resultText?: T;
       };
   socialLinks?:
     | T

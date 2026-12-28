@@ -58,6 +58,19 @@ export const PAGE_TEXT = {
       note: '{capability} becomes the capability name.',
     },
     othersLabel: { label: 'Other capabilities: label', text: 'Other capabilities' },
+    flowTitle: { label: 'Revenue flow heading', text: 'Where {name} fits', note: '{name} becomes the short name.' },
+    flowCaptionOne: {
+      label: 'Revenue flow text, one highlighted step',
+      text: 'The highlighted step runs in {name}. Every other step works on the same records.',
+      note: 'Used when Explainer and screens → Caption is empty. {name} becomes the short name.',
+      long: true,
+    },
+    flowCaptionMany: {
+      label: 'Revenue flow text, several highlighted steps',
+      text: 'The highlighted steps run in {name}. Every other step works on the same records.',
+      note: 'Used when Explainer and screens → Caption is empty. {name} becomes the short name.',
+      long: true,
+    },
     closingTitle: { label: 'Closing heading', text: 'See {name} with your own records', note: '{name} becomes the short name.' },
     closingLead: {
       label: 'Closing text',

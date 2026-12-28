@@ -2,6 +2,7 @@ import type { SiteSetting } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 
+import { blockText, type BlockText } from './blockText'
 import { SITE_TEXT, type SiteText, withDefaults } from './siteText'
 
 const DEFAULT_EMAILS = { support: 'support@revnator.com', contact: 'sales@revnator.com' }
@@ -53,4 +54,11 @@ export async function getSiteText(): Promise<SiteText> {
       error: { ...s.errorPage, supportEmail: s.supportEmail },
     }),
   }
+}
+
+
+/** The revenue flow diagram's text (Site settings → Diagrams), with defaults. */
+export async function getFlowText(): Promise<BlockText['revenueFlow']> {
+  const s = await readSettings()
+  return blockText('revenueFlow', s?.revenueFlow)
 }

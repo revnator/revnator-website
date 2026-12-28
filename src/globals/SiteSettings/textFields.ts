@@ -1,6 +1,7 @@
 import type { Field, Tab } from 'payload'
 
 import { SITE_TEXT } from '@/lib/v2/siteText'
+import { blockTextFields } from '@/blocks/v2/config'
 
 // The Closing, Forms and Error pages tabs of Settings → Site settings. Every
 // field is optional: an empty field shows the wording in its placeholder,
@@ -249,6 +250,21 @@ export const errorPagesTab: Tab = {
           fields: [text('retryLabel', er.retryLabel, 'Retry button'), text('homeLabel', er.homeLabel, 'Home button')],
         },
       ],
+    },
+  ],
+}
+
+
+export const diagramsTab: Tab = {
+  label: 'Diagrams',
+  description:
+    'The revenue flow diagram on every module page. Which steps a module highlights is set on each module (Explainer and screens). Leave a field empty to use the wording shown in grey.',
+  fields: [
+    {
+      name: 'revenueFlow',
+      type: 'group',
+      label: 'Revenue flow',
+      fields: blockTextFields('revenueFlow'),
     },
   ],
 }

@@ -1,6 +1,9 @@
+import { BLOCK_TEXT, type BlockText } from '@/lib/v2/blockText'
 import { FLOW_NODES, type FlowNodeKey } from '@/lib/v2/flow'
 import { Icon } from '../Icon'
 import { Logo } from '../Logo'
+
+export type FlowText = BlockText['revenueFlow']
 
 // The revenue flow from the founder's notebook (design system .shots/pdf/p09),
 // drawn as square boxes and right-angled hairlines. Four lanes run left to
@@ -10,15 +13,22 @@ import { Logo } from '../Logo'
 //
 // Markup only, no state: module pages pass `focus` and leave everything else
 // muted. `stage` (step-by-step reveal) is kept for a future animated use.
+// The words come from Settings → Site settings → Diagrams (`text`).
 
-type Lane = { key: string; label: string; stage: number; nodes: FlowNodeKey[] }
+type Lane = { key: string; label: keyof FlowText; stage: number; nodes: FlowNodeKey[] }
 
 export const LANES: Lane[] = [
-  { key: 'capture', label: 'Capture', stage: 0, nodes: ['social', 'forms', 'own-data'] },
-  { key: 'records', label: 'Records', stage: 1, nodes: ['contacts', 'accounts'] },
-  { key: 'outreach', label: 'Outreach', stage: 2, nodes: ['email', 'whatsapp'] },
-  { key: 'close', label: 'Close', stage: 3, nodes: ['scheduling', 'pipeline'] },
+  { key: 'capture', label: 'laneCapture', stage: 0, nodes: ['social', 'forms', 'own-data'] },
+  { key: 'records', label: 'laneRecords', stage: 1, nodes: ['contacts', 'accounts'] },
+  { key: 'outreach', label: 'laneOutreach', stage: 2, nodes: ['email', 'whatsapp'] },
+  { key: 'close', label: 'laneClose', stage: 3, nodes: ['scheduling', 'pipeline'] },
 ]
+
+/** The box name for a flow step, from the diagram text. */
+export const flowLabel = (text: FlowText, key: FlowNodeKey): string => {
+  const k = (key === 'own-data' ? 'ownData' : key) as keyof FlowText
+  return text[k] ?? FLOW_NODES.find((n) => n.key === key)!.label
+}
 
 /** The stage at which the nodes outside the lanes light up. */
 const STAGE_OF: Partial<Record<FlowNodeKey, number>> = { integration: 0, reports: 3, intelligence: 4 }
@@ -45,9 +55,11 @@ type Props = {
   /** Module pages: the steps this module handles. Others are muted. */
   focus?: FlowNodeKey[]
   tone?: 'on-dark' | 'on-light'
+  /** The words in the diagram. Defaults to the built-in wording. */
+  text?: FlowText
 }
 
-export function FlowDiagram({ stage, focus, tone = 'on-dark' }: Props) {
+export function FlowDiagram({ stage, focus, tone = 'on-dark', text = BLOCK_TEXT.revenueFlow }: Props) {
   const playing = stage !== undefined
   const at = (s: number) => !playing || s <= stage
   const isFocus = (k: FlowNodeKey) => (focus ? focus.includes(k) || undefined : undefined)
@@ -64,14 +76,14 @@ export function FlowDiagram({ stage, focus, tone = 'on-dark' }: Props) {
       <div className="ws-flow__platform">
         <div className="ws-flow__head">
           <Logo kind="symbol" height={20} label={null} />
-          <span className="ws-flow__name">Revnator platform</span>
-          <span className="ws-flow__sub">One record from first touch to revenue</span>
+          <span className="ws-flow__name">{text.platformName}</span>
+          <span className="ws-flow__sub">{text.platformSub}</span>
         </div>
 
         <ol className="ws-flow__lanes">
           {LANES.map((lane) => (
             <li key={lane.key} className="ws-flow__lane" data-on={at(lane.stage) || undefined}>
-              <p className="ws-flow__label">{lane.label}</p>
+              <p className="ws-flow__label">{text[lane.label]}</p>
               <ul className="ws-flow__nodes">
                 {lane.nodes.map((k, i) => {
                   const n = node(k)
@@ -81,7 +93,7 @@ export function FlowDiagram({ stage, focus, tone = 'on-dark' }: Props) {
                       {i === 0 && <span className="ws-flow__wire" />}
                       <span className="ws-flow__node-name">
                         <Icon name={n.icon} size={16} />
-                        {n.label}
+                        {flowLabel(text, k)}
                       </span>
                       {playing && DETAIL[k] && <span className="ws-flow__detail">{DETAIL[k]}</span>}
                     </li>
@@ -97,9 +109,12 @@ export function FlowDiagram({ stage, focus, tone = 'on-dark' }: Props) {
         <div className="ws-flow__node ws-flow__reports" {...state('reports', STAGE_OF.reports!)}>
           <span className="ws-flow__node-name">
             <Icon name="reports" size={16} />
-            Reports
+            {text.reports}
           </span>
-          <span className="ws-flow__reports-text">Read every step, live{playing ? ' · Forecast $1.42M' : ''}</span>
+          <span className="ws-flow__reports-text">
+            {text.reportsText}
+            {playing ? ' · Forecast $1.42M' : ''}
+          </span>
         </div>
       </div>
 
@@ -108,26 +123,26 @@ export function FlowDiagram({ stage, focus, tone = 'on-dark' }: Props) {
           <span className="ws-flow__up" />
           <span className="ws-flow__node-name">
             <Icon name="plug" size={16} />
-            Integration and extensibility
+            {text.integration}
           </span>
-          <span className="ws-flow__side-text">Your systems in, through the API and webhooks.</span>
+          <span className="ws-flow__side-text">{text.integrationText}</span>
         </div>
         <div className="ws-flow__node ws-flow__side ws-flow__intel" {...state('intelligence', intel)}>
           <span className="ws-flow__up ws-flow__up--both" />
           <span className="ws-flow__node-name">
             <Icon name="ai" size={16} />
-            Intelligence
+            {text.intelligence}
           </span>
-          <span className="ws-flow__side-text">Reads the data, the work, the patterns and the context. Names the next step and acts within your rules.</span>
+          <span className="ws-flow__side-text">{text.intelligenceText}</span>
         </div>
       </div>
 
       <p className="ws-flow__result" data-on={at(intel) || undefined}>
         <Icon name="accelerate" size={20} />
         <span>
-          <strong>Revenue</strong>
+          <strong>{text.result}</strong>
           <span className="ws-flow__result-sep"> · </span>
-          <span className="ws-flow__result-gold">autonomous, accelerated, amplified</span>
+          <span className="ws-flow__result-gold">{text.resultText}</span>
         </span>
       </p>
     </div>

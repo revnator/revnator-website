@@ -79,7 +79,7 @@ export function ModulePage({ module: m, siblings, otherCapabilities, guides }: P
         </div>
       </section>
 
-      <ModuleFlow module={m} name={short} />
+      <ModuleFlow module={m} title={t.flowTitle} captionOne={t.flowCaptionOne} captionMany={t.flowCaptionMany} />
 
       {sections.length > 0 && (
         <section className="ws-section ws-section--sunken" aria-labelledby="feats-title">

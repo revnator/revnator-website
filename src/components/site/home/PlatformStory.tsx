@@ -2,8 +2,11 @@
 
 import { type CSSProperties, type ReactElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { IconName } from '@/design-system/icons';
+import type { BlockText } from '@/lib/v2/blockText';
 import { Icon } from '../Icon';
 import { Logo } from '../Logo';
+
+type StoryText = BlockText['story'];
 
 // The home hero explainer. One stage, and the same pieces move between
 // scenes: the gold Revenue box, four team cards and the Revnator platform.
@@ -21,31 +24,20 @@ import { Logo } from '../Logo';
 // Server render, no-JS and reduced motion show the finished state.
 // Northwind Logistics and its figures are an example.
 //
-// To change pacing: edit `ms` in SCENES (the loop length is their sum) and
-// the PHASES thresholds (ms into the capabilities scene). To change copy:
-// SCENES (tab names and captions), TEAMS, BLOCKS, INTEGRATIONS, OUTCOMES,
-// NOTES and DONE_CAPTION. Delays inside a scene (event text, outcome
-// stagger) are CSS transition delays in sections.css.
+// To change pacing: edit SCENE_MS (the loop length is their sum) and the
+// PHASES thresholds (ms into the capabilities scene). The tab names,
+// captions, outcomes and labels come from the Hero block's "Animation text"
+// group (`text`, defaults in src/lib/v2/blockText.ts). The sample account,
+// names and figures (TEAMS, BLOCKS, INTEGRATIONS, $1.42M) stay here. Delays
+// inside a scene (event text, outcome stagger) are CSS transition delays in
+// sections.css.
 
-type Scene = { name: string; ms: number; caption: string };
+// Scene lengths in ms: Revenue, Scattered, One platform, Capabilities, Amplified.
+const SCENE_MS = [2400, 3800, 4200, 8400, 6400];
 
-const SCENES: Scene[] = [
-  { name: 'Revenue', ms: 2400, caption: 'Every business runs on revenue.' },
-  { name: 'Scattered', ms: 3800, caption: 'Today it is scattered across four teams, each with its own tools and its own number.' },
-  { name: 'One platform', ms: 4200, caption: 'Revnator brings marketing, sales, operations and leadership into one platform, working from one record.' },
-  {
-    name: 'Capabilities',
-    ms: 8400,
-    caption: 'The platform is built from six capabilities, and the work flows through them: captured, scored, followed up, approved and forecast.',
-  },
-  { name: 'Amplified', ms: 6400, caption: 'Intelligence reads every layer and acts within your rules, so revenue runs faster with less manual work.' },
-];
-
-const DONE_CAPTION = 'One platform under every revenue team. Revenue that is autonomous, accelerated and amplified.';
-
-const STARTS = SCENES.map((_, i) => SCENES.slice(0, i).reduce((n, s) => n + s.ms, 0));
-const TOTAL = SCENES.reduce((n, s) => n + s.ms, 0); // 25.2s
-const LAST = SCENES.length - 1;
+const STARTS = SCENE_MS.map((_, i) => SCENE_MS.slice(0, i).reduce((n, ms) => n + ms, 0));
+const TOTAL = SCENE_MS.reduce((n, ms) => n + ms, 0); // 25.2s
+const LAST = SCENE_MS.length - 1;
 const CAPS = 3; // the scene in which the platform layers build up
 const REV_IN = 300; // Revenue arrives this many ms into the first scene
 
@@ -85,11 +77,19 @@ const INTEGRATIONS: { name: string; icon: IconName; phase: number }[] = [
   { name: 'CRM sync', icon: 'sync', phase: 7 },
 ];
 
-const OUTCOMES: { word: string; icon: IconName; text: string }[] = [
-  { word: 'Autonomous', icon: 'automation', text: 'Routine steps run by rule' },
-  { word: 'Accelerated', icon: 'accelerate', text: 'Every team moves on one record' },
-  { word: 'Amplified', icon: 'ai-insight', text: 'Intelligence names the next step' },
+const OUTCOME_ICONS: IconName[] = ['automation', 'accelerate', 'ai-insight'];
+
+const outcomesOf = (text: StoryText): { word: string; icon: IconName; text: string }[] => [
+  { word: text.outcome1Word, icon: OUTCOME_ICONS[0], text: text.outcome1Text },
+  { word: text.outcome2Word, icon: OUTCOME_ICONS[1], text: text.outcome2Text },
+  { word: text.outcome3Word, icon: OUTCOME_ICONS[2], text: text.outcome3Text },
 ];
+
+const scenesOf = (text: StoryText): { name: string; ms: number; caption: string }[] => {
+  const names = [text.scene1Name, text.scene2Name, text.scene3Name, text.scene4Name, text.scene5Name];
+  const captions = [text.scene1Caption, text.scene2Caption, text.scene3Caption, text.scene4Caption, text.scene5Caption];
+  return SCENE_MS.map((ms, i) => ({ ms, name: names[i], caption: captions[i] }));
+};
 
 const on = (v: boolean): '' | undefined => (v ? '' : undefined);
 const vars = (v: Record<string, number | string>): CSSProperties => v as CSSProperties;
@@ -127,20 +127,20 @@ function Packets({ show }: { show: boolean }): ReactElement | null {
   );
 }
 
-function RevenueBody({ scene }: { scene: number }): ReactElement {
+function RevenueBody({ scene, text }: { scene: number; text: StoryText }): ReactElement {
   return (
     <>
-      <p className="ws-pstory__rev-name">Revenue</p>
+      <p className="ws-pstory__rev-name">{text.revenue}</p>
       <p className="ws-pstory__rev-notes">
-        <span data-show={on(scene === 0)}>What every team works toward</span>
-        <span data-show={on(scene === 1)}>Four teams, four numbers</span>
+        <span data-show={on(scene === 0)}>{text.revenueNote1}</span>
+        <span data-show={on(scene === 1)}>{text.revenueNote2}</span>
         <span data-show={on(scene === 2 || scene === 3)}>
-          One number: <b>$1.42M</b>
+          {text.revenueNote3} <b>$1.42M</b>
         </span>
       </p>
       <ul className="ws-pstory__outcomes">
-        {OUTCOMES.map((o, k) => (
-          <li key={o.word} className="ws-pstory__outcome" style={vars({ '--k': k })}>
+        {outcomesOf(text).map((o, k) => (
+          <li key={k} className="ws-pstory__outcome" style={vars({ '--k': k })}>
             <Icon name={o.icon} size={16} className="ws-pstory__outcome-icon" />
             <span className="ws-pstory__outcome-word">{o.word}</span>
             <span className="ws-pstory__outcome-text">{o.text}</span>
@@ -151,7 +151,8 @@ function RevenueBody({ scene }: { scene: number }): ReactElement {
   );
 }
 
-export function PlatformStory(): ReactElement {
+export function PlatformStory({ text }: { text: StoryText }): ReactElement {
+  const SCENES = scenesOf(text);
   // Server render and no-JS: the finished state.
   const [done, setDone] = useState(true);
   const [t, setT] = useState(0);
@@ -278,7 +279,7 @@ export function PlatformStory(): ReactElement {
     if (done) jump(0);
     else setPlaying((p) => !p);
   };
-  const control: [IconName, string] = done ? ['play', 'Replay'] : playing ? ['pause', 'Pause'] : ['play', 'Play'];
+  const control: [IconName, string] = done ? ['play', text.replay] : playing ? ['pause', text.pause] : ['play', text.play];
   const stageVars = sw ? vars({ '--sw': sw }) : undefined;
 
   return (
@@ -299,7 +300,7 @@ export function PlatformStory(): ReactElement {
                 <span className="ws-pstory__team-name">{tm.name}</span>
                 <span className="ws-pstory__swap ws-pstory__team-tool">
                   <span data-show={on(!joined)}>{tm.tool}</span>
-                  <span data-show={on(joined)}>On Revnator</span>
+                  <span data-show={on(joined)}>{text.onRevnator}</span>
                 </span>
               </span>
             </div>
@@ -336,8 +337,8 @@ export function PlatformStory(): ReactElement {
         >
           <div className="ws-pstory__platform-head">
             <Logo kind="symbol" height={20} label={null} />
-            <span className="ws-pstory__platform-name">Revnator platform</span>
-            <span className="ws-pstory__platform-sub">Built from six capabilities</span>
+            <span className="ws-pstory__platform-name">{text.platformName}</span>
+            <span className="ws-pstory__platform-sub">{text.platformSub}</span>
           </div>
 
           <div className="ws-pstory__stack" style={vars({ '--p': Math.max(0, (phase - 1) / 7) })}>
@@ -351,19 +352,19 @@ export function PlatformStory(): ReactElement {
               data-active={on(mark === 'intel')}
             >
               <div className="ws-pstory__layer-in">
-                <p className="ws-pstory__layer-name">Intelligence</p>
+                <p className="ws-pstory__layer-name">{text.layerIntelligence}</p>
                 <div className="ws-pstory__intel">
                   <div className="ws-pstory__cell">
                     <span className="rv-tag rv-tag--ai rv-tag--s ws-pstory__cell-name">
                       <Icon name="ai" size={16} />
-                      Informs
+                      {text.informs}
                     </span>
                     <span className="ws-pstory__cell-text">Call Maya before Thursday.</span>
                   </div>
                   <div className="ws-pstory__cell">
                     <span className="rv-tag rv-tag--ai rv-tag--s ws-pstory__cell-name">
                       <Icon name="ai" size={16} />
-                      Acts
+                      {text.acts}
                     </span>
                     <span className="ws-pstory__cell-text">Meeting brief sent, by rule.</span>
                   </div>
@@ -373,7 +374,7 @@ export function PlatformStory(): ReactElement {
 
             <div className="ws-pstory__layer" data-on={on(phase >= 4)}>
               <div className="ws-pstory__layer-in">
-                <p className="ws-pstory__layer-name">Capabilities</p>
+                <p className="ws-pstory__layer-name">{text.layerCapabilities}</p>
                 <div className="ws-pstory__caps-wrap">
                   <ul className="ws-pstory__caps">
                     {BLOCKS.map((b, k) => (
@@ -421,7 +422,7 @@ export function PlatformStory(): ReactElement {
 
             <div className="ws-pstory__layer" data-on={on(phase >= 3)} data-active={on(mark === 'rec')}>
               <div className="ws-pstory__layer-in">
-                <p className="ws-pstory__layer-name">Shared record</p>
+                <p className="ws-pstory__layer-name">{text.layerRecord}</p>
                 <p className="ws-pstory__record">
                   <Icon name="accounts" size={16} />
                   <span>Northwind Logistics</span>
@@ -440,7 +441,7 @@ export function PlatformStory(): ReactElement {
 
             <div className="ws-pstory__layer" data-on={on(phase >= 2)} data-active={on(mark === 'int')}>
               <div className="ws-pstory__layer-in">
-                <p className="ws-pstory__layer-name">Integration</p>
+                <p className="ws-pstory__layer-name">{text.layerIntegration}</p>
                 <ul className="ws-pstory__ints">
                   {INTEGRATIONS.map((x) => (
                     <li key={x.name} className="ws-pstory__int" data-on={on(phase >= x.phase)}>
@@ -454,8 +455,8 @@ export function PlatformStory(): ReactElement {
 
             <div className="ws-pstory__hub">
               <Logo kind="symbol" height={88} label={null} />
-              <p className="ws-pstory__hub-name">Revnator</p>
-              <p className="ws-pstory__hub-text">Four teams, one platform, one record</p>
+              <p className="ws-pstory__hub-name">{text.hubName}</p>
+              <p className="ws-pstory__hub-text">{text.hubText}</p>
             </div>
           </div>
         </div>
@@ -469,11 +470,11 @@ export function PlatformStory(): ReactElement {
           data-on={on(scene > 0 || ms >= REV_IN)}
           data-open={on(scene === LAST)}
         >
-          <RevenueBody scene={scene} />
+          <RevenueBody scene={scene} text={text} />
         </div>
         {/* Phones and tablets: holds Revenue's tallest size so nothing below jumps. */}
         <div className="ws-pstory__rev ws-pstory__rev--ghost" data-open="">
-          <RevenueBody scene={LAST} />
+          <RevenueBody scene={LAST} text={text} />
         </div>
       </div>
 
@@ -508,7 +509,7 @@ export function PlatformStory(): ReactElement {
         </ol>
       </div>
       <p className="ws-pstory__caption" aria-hidden="true">
-        {done ? DONE_CAPTION : SCENES[scene].caption}
+        {done ? text.doneCaption : SCENES[scene].caption}
       </p>
 
       <figcaption className="rv-visually-hidden">
@@ -517,7 +518,7 @@ export function PlatformStory(): ReactElement {
         Calendar, enrichment providers, your CRM and your own systems through the API and webhooks. A shared data model and workflow engine keep one record
         for every team. The capabilities do the work: Data scores the lead, Operations runs the follow-up and books the
         meeting, Whiteboard adds your own approval step, and Analytics updates the forecast. Intelligence reads every layer,
-        informs people and acts within your rules. {DONE_CAPTION}
+        informs people and acts within your rules. {text.doneCaption}
       </figcaption>
     </figure>
   );

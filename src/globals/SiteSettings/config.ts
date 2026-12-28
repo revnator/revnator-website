@@ -1,7 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { revalidateSiteSettings } from './hooks/revalidateSiteSettings'
-import { closingTab, errorPagesTab, formsTab } from './textFields'
+import { closingTab, diagramsTab, errorPagesTab, formsTab } from './textFields'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -102,6 +102,7 @@ export const SiteSettings: GlobalConfig = {
         closingTab,
         formsTab,
         errorPagesTab,
+        diagramsTab,
         {
           label: 'Social',
           description:

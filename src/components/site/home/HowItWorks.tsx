@@ -2,9 +2,11 @@
 
 import { useEffect, useRef } from 'react';
 import type { IconName } from '@/design-system/icons';
+import type { BlockText } from '@/lib/v2/blockText';
 import { Icon } from '../Icon';
 
 export type HowStep = { n: string; title: string; text: string; tags: { label: string; href: string }[] };
+type HowText = BlockText['howDiagram'];
 
 // How it works: three stage cards, stacked.
 //   01 Connect      sources come in and become one scored record
@@ -39,7 +41,9 @@ const WORK: [IconName, string, string, 'success' | 'info' | 'brand'][] = [
   ['price-quote', 'Quote, 12% off', 'Approved', 'brand'],
 ];
 
-const STAGES = ['Lead', 'Qualified', 'Proposal', 'Won'];
+// The words in the drawings (step badge, panel titles, stage names) come from
+// the block's "Drawing text" group. The sample record, figures and the
+// suggestion text below stay here.
 
 // Text alternatives for the three diagrams. Each stage is role="img", so its
 // drawn contents are presentational and these are read instead.
@@ -62,7 +66,7 @@ export function HowMarks() {
   );
 }
 
-export function HowItWorks({ steps }: { steps: HowStep[] }) {
+export function HowItWorks({ steps, text }: { steps: HowStep[]; text: HowText }) {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -142,7 +146,7 @@ export function HowItWorks({ steps }: { steps: HowStep[] }) {
                 <span className="ws-how__badge-icon" aria-hidden="true">
                   <Icon name={STAGE_ICONS[i]} size={16} />
                 </span>
-                Step {s.n}
+                {text.step.replace('{n}', s.n)}
               </p>
               <h3 className="ws-how__title">{s.title}</h3>
               <p className="ws-body">{s.text}</p>
@@ -157,9 +161,9 @@ export function HowItWorks({ steps }: { steps: HowStep[] }) {
               )}
             </div>
             <div className="ws-how__stage ws-illo__stage" role="img" aria-label={STAGE_DESCRIPTIONS[i]}>
-              {i === 0 && <ConnectArt />}
-              {i === 1 && <OrchestrateArt />}
-              {i === 2 && <AccelerateArt />}
+              {i === 0 && <ConnectArt text={text} />}
+              {i === 1 && <OrchestrateArt text={text} />}
+              {i === 2 && <AccelerateArt text={text} />}
             </div>
           </li>
         ))}
@@ -180,9 +184,9 @@ function Panel({ icon, title, children }: { icon: IconName; title: string; child
   );
 }
 
-function ConnectArt() {
+function ConnectArt({ text }: { text: HowText }) {
   return (
-    <Panel icon="plug" title="Sources">
+    <Panel icon="plug" title={text.sourcesTitle}>
       <ul className="ws-how__sources">
         {SOURCES.map(([icon, name], k) => (
           <li key={name} style={{ ['--k' as string]: k }}>
@@ -193,7 +197,7 @@ function ConnectArt() {
       </ul>
       <p className="ws-how__join">
         <span />
-        Matched, merged and scored
+        {text.join}
         <span />
       </p>
       <div className="ws-how__record">
@@ -202,10 +206,10 @@ function ConnectArt() {
           <strong>Priya Raman</strong>
           <span>Northwind Logistics</span>
         </span>
-        <span className="ws-how__one">1 record</span>
+        <span className="ws-how__one">{text.oneRecord}</span>
       </div>
       <div className="ws-how__score">
-        <span>Lead score</span>
+        <span>{text.leadScore}</span>
         <span className="ws-how__score-track">
           <i />
         </span>
@@ -215,39 +219,40 @@ function ConnectArt() {
   );
 }
 
-function OrchestrateArt() {
+function OrchestrateArt({ text }: { text: HowText }) {
+  const stages = [text.stage1, text.stage2, text.stage3, text.stage4];
   return (
-    <Panel icon="workflow" title="New enquiry follow-up">
+    <Panel icon="workflow" title={text.workTitle}>
       <ol className="ws-how__work">
-        {WORK.map(([icon, text, status, tone], k) => (
-          <li key={text} style={{ ['--k' as string]: k }}>
+        {WORK.map(([icon, item, status, tone], k) => (
+          <li key={item} style={{ ['--k' as string]: k }}>
             <span className="ws-how__work-icon">
               <Icon name={icon} size={16} />
             </span>
-            <span className="ws-how__work-text">{text}</span>
+            <span className="ws-how__work-text">{item}</span>
             <span className="ws-how__swap">
-              <span className="rv-tag rv-tag--s">Queued</span>
+              <span className="rv-tag rv-tag--s">{text.queued}</span>
               <span className={`rv-tag rv-tag--s rv-tag--${tone}`}>{status}</span>
             </span>
           </li>
         ))}
       </ol>
       <div className="ws-how__stages">
-        {STAGES.map((s) => (
-          <span key={s}>
+        {stages.map((s, k) => (
+          <span key={k}>
             <b>{s}</b>
           </span>
         ))}
         <i className="ws-how__deal" />
-        <em className="ws-how__stage-note">Deal moved from Lead to Proposal</em>
+        <em className="ws-how__stage-note">{text.stageNote}</em>
       </div>
     </Panel>
   );
 }
 
-function AccelerateArt() {
+function AccelerateArt({ text }: { text: HowText }) {
   return (
-    <Panel icon="forecast" title="Q3 forecast">
+    <Panel icon="forecast" title={text.forecastTitle}>
       <div className="ws-how__kpi">
         <span className="ws-how__kpi-value">
           <span>$1.37M</span>
@@ -268,7 +273,7 @@ function AccelerateArt() {
           <span className="rv-ai-mark">
             <Icon name="ai" size={16} />
           </span>
-          Next best action
+          {text.nextAction}
         </p>
         <p className="ws-how__ai-text">Call Priya before Thursday. Procurement opened the proposal twice.</p>
         <p className="ws-how__ai-act">

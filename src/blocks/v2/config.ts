@@ -3,7 +3,7 @@ import type { Block, Field } from 'payload'
 import { designIcon } from '../../fields/designIcon'
 import { actionsField, faqItems, plainLink, pointSections, textList } from '../../fields/v2'
 import { SITE_TEXT } from '../../lib/v2/siteText'
-import { BLOCK_TEXT, BLOCK_TEXT_LABELS, type BlockTextKind } from '../../lib/v2/blockText'
+import { BLOCK_TEXT, BLOCK_TEXT_LABELS, BLOCK_TEXT_LONG, type BlockTextKind } from '../../lib/v2/blockText'
 
 /**
  * Page blocks for the v2 design. An editor builds a page by stacking these in
@@ -92,24 +92,27 @@ const labels = (
   kind: BlockTextKind,
   description?: string,
   condition?: (data: unknown, siblingData: Record<string, unknown>) => boolean,
-): Field => {
+  opts: { name?: string; label?: string } = {},
+): Field => ({
+  name: opts.name ?? 'labels',
+  label: opts.label ?? 'Labels',
+  type: 'group',
+  admin: {
+    description: description ?? 'Optional. Empty fields use the wording shown in grey.',
+    ...(condition ? { condition } : {}),
+  },
+  fields: blockTextFields(kind),
+})
+
+/** One optional field per default in BLOCK_TEXT[kind], with the default as placeholder. */
+export const blockTextFields = (kind: BlockTextKind): Field[] => {
   const defaults = BLOCK_TEXT[kind] as Record<string, string>
   const names = BLOCK_TEXT_LABELS[kind] as Record<string, string>
-  return {
-    name: 'labels',
-    label: 'Labels',
-    type: 'group',
-    admin: {
-      description: description ?? 'Optional. Empty fields use the wording shown in grey.',
-      ...(condition ? { condition } : {}),
-    },
-    fields: Object.keys(defaults).map((k) => ({
-      name: k,
-      label: names[k],
-      type: 'text' as const,
-      admin: { placeholder: defaults[k] },
-    })),
-  }
+  return Object.keys(defaults).map((k): Field =>
+    BLOCK_TEXT_LONG.has(k)
+      ? { name: k, label: names[k], type: 'textarea', admin: { placeholder: defaults[k], rows: 2 } }
+      : { name: k, label: names[k], type: 'text', admin: { placeholder: defaults[k] } },
+  )
 }
 
 // ── Heroes and closings ─────────────────────────────────────────────────
@@ -144,6 +147,12 @@ export const PageHeroBlock = block({
       defaultValue: true,
       admin: { description: 'Show the stepped-columns pattern on inner pages.' },
     },
+    labels(
+      'story',
+      'Optional. The captions, tab names and labels in the platform animation. The sample account, names and figures stay as they are. Empty fields use the wording shown in grey.',
+      (_, s) => s?.variant === 'cover',
+      { name: 'storyText', label: 'Animation text' },
+    ),
   ],
 })
 
@@ -184,6 +193,12 @@ export const StatementBlock = block({
       'revenueEquation',
       'Optional. The three words of the revenue equation. Empty fields use the wording shown in grey.',
       (_, s) => s?.art === 'revenueEquation',
+    ),
+    labels(
+      'twin',
+      'Optional. The words in the two intelligences diagram. Empty fields use the wording shown in grey.',
+      (_, s) => !s?.art || s.art === 'twoIntelligences',
+      { name: 'twinText', label: 'Diagram text' },
     ),
   ],
 })
@@ -418,6 +433,12 @@ export const HowItWorksBlock = block({
         },
       ],
     },
+    labels(
+      'howDiagram',
+      'Optional. The step badge and the words in the three drawings. The sample names and figures stay as they are. Empty fields use the wording shown in grey.',
+      (_, s) => s?.display !== 'numbered',
+      { name: 'diagramText', label: 'Drawing text' },
+    ),
   ],
 })
 
