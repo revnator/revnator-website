@@ -5,7 +5,7 @@ import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 
 import { getCapabilities, getSolutions } from './data'
 import { getResources, getUseCases } from './pages'
-import { RESOURCE_TYPE_ORDER, RESOURCE_TYPES } from './resources'
+import { RESOURCE_TYPE_ORDER, getResourceTypes } from './resources'
 
 // The site header and footer, read from Settings → Header and Settings →
 // Footer. A menu group or footer column with an automatic source lists the
@@ -87,12 +87,13 @@ function autoLinks() {
       case 'resourceTypes': {
         // Only types with at least one published item, so the menu never
         // links to an empty list.
-        const used = new Set((await getResources()).map((r) => r.type))
+        const [all, types] = await Promise.all([getResources(), getResourceTypes()])
+        const used = new Set(all.map((r) => r.type))
         return RESOURCE_TYPE_ORDER.filter((t) => used.has(t)).map((t) => ({
-          label: RESOURCE_TYPES[t].label,
+          label: types[t].label,
           href: `/resources/${t}`,
-          text: RESOURCE_TYPES[t].lead,
-          icon: RESOURCE_TYPES[t].icon,
+          text: types[t].lead,
+          icon: types[t].icon,
         }))
       }
       default:

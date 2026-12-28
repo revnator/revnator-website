@@ -200,6 +200,38 @@ export const PAGE_TEXT = {
     navHome: { label: 'Sidebar: home link', text: 'Documentation home' },
     navFold: { label: 'Sidebar: button on small screens', text: 'Browse the documentation' },
   },
+  // Resources → Resources page: the hub, the type pages and the item pages.
+  // The type names themselves are on the Types tab.
+  resources: {
+    eyebrow: { label: 'Hub and type pages: label above the title', text: 'Resources' },
+    allLabel: { label: 'Type tabs: "all" link', text: 'All' },
+    blogLabel: { label: 'Type tabs: blog link', text: 'Blog' },
+    featuredLabel: {
+      label: 'Featured item: label',
+      text: 'Featured',
+      note: 'Shown before the type, as in "Featured · Ebook".',
+    },
+    emptyText: { label: 'Text when a list is empty', text: 'Nothing here yet. New material is on the way.' },
+    latestTitle: { label: 'Hub: blog posts heading', text: 'Latest from the blog' },
+    allArticlesLabel: { label: 'Hub: link to the blog', text: 'All articles' },
+    crumbLabel: { label: 'Item: breadcrumb label', text: 'Resources' },
+    bestForLabel: { label: 'Item: "Best for" label', text: 'Best for:' },
+    findingsTitle: { label: 'Item: findings heading', text: 'Key findings' },
+    insideTitle: { label: 'Item: contents heading', text: 'What’s inside' },
+    learnTitle: { label: 'Webinar: contents heading', text: 'What you’ll learn' },
+    coversTitle: { label: 'Report: chapters heading', text: 'What the report covers' },
+    speakerOne: { label: 'Webinar: one speaker', text: 'Speaker' },
+    speakerMany: { label: 'Webinar: several speakers', text: 'Speakers' },
+    previewCaption: {
+      label: 'Template: preview caption',
+      text: 'Preview. The full template comes with the download.',
+    },
+    industryLabel: { label: 'Customer story: industry label', text: 'Industry' },
+    sizeLabel: { label: 'Customer story: team size label', text: 'Team size' },
+    storyClosingTitle: { label: 'Customer story: closing heading', text: 'Run your revenue process on one platform' },
+    moreTitle: { label: 'Item: related heading', text: 'More resources' },
+    allResourcesLabel: { label: 'Item: link to the hub', text: 'All resources' },
+  },
   docsSeo: {
     title: { label: 'Home: page title', text: 'Documentation' },
     description: {

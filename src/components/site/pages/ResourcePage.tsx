@@ -2,7 +2,8 @@ import Link from 'next/link'
 
 import type { Resource } from '@/payload-types'
 import { Media } from '@/components/Media'
-import { RESOURCE_TYPES, isGated } from '@/lib/v2/resources'
+import type { PageText } from '@/lib/v2/pageText'
+import { getResourcesText, isGated, type ResourceTypeInfo } from '@/lib/v2/resources'
 import { getSiteText } from '@/lib/v2/site'
 import type { FormText } from '@/lib/v2/siteText'
 
@@ -13,9 +14,9 @@ import { ResourceForm } from '../resources/ResourceForm'
 
 /** /resources/<type>/<slug>: a gated download, or a customer story. */
 export async function ResourcePage({ resource: r, more }: { resource: Resource; more: Resource[] }) {
-  const t = RESOURCE_TYPES[r.type]
+  const [{ forms }, { types, text }] = await Promise.all([getSiteText(), getResourcesText()])
+  const t = types[r.type]
   const gated = isGated(r)
-  const { forms } = await getSiteText()
   return (
     <>
       <article>
@@ -24,17 +25,17 @@ export async function ResourcePage({ resource: r, more }: { resource: Resource; 
             <nav className="ws-crumbs" aria-label="Breadcrumb">
               <ol>
                 <li>
-                  <Link href="/resources">Resources</Link>
+                  <Link href="/resources">{text.crumbLabel}</Link>
                 </li>
                 <li>
                   <Link href={`/resources/${r.type}`}>{t.label}</Link>
                 </li>
               </ol>
             </nav>
-            {gated ? <GatedHead r={r} /> : <StoryHead r={r} />}
+            {gated ? <GatedHead r={r} t={t} text={text} /> : <StoryHead r={r} text={text} />}
           </div>
         </header>
-        {gated ? <GatedBody r={r} forms={forms} /> : <StoryBody r={r} />}
+        {gated ? <GatedBody r={r} t={t} text={text} forms={forms} /> : <StoryBody r={r} />}
       </article>
 
       {more.length > 0 && (
@@ -42,35 +43,39 @@ export async function ResourcePage({ resource: r, more }: { resource: Resource; 
           <div className="ws-wrap">
             <div className="ws-head ws-head--split">
               <h2 id="more-title" className="ws-h2">
-                More resources
+                {text.moreTitle}
               </h2>
               <Link className="ws-more" href="/resources">
-                All resources <Icon name="arrow-right" size={16} />
+                {text.allResourcesLabel} <Icon name="arrow-right" size={16} />
               </Link>
             </div>
             <div className="ws-posts ws-res-grid">
               {more.map((o) => (
-                <ResourceCard key={o.id} r={o} level={3} />
+                <ResourceCard key={o.id} r={o} t={types[o.type]} level={3} />
               ))}
             </div>
           </div>
         </section>
       )}
-      {!gated && <Closing title="Run your revenue process on one platform" />}
+      {!gated && <Closing title={text.storyClosingTitle} />}
     </>
   )
 }
 
-function GatedHead({ r }: { r: Resource }) {
+type T = PageText<'resources'>
+
+function GatedHead({ r, t, text }: { r: Resource; t: ResourceTypeInfo; text: T }) {
   const details = (r.details ?? []).map((d) => d.text)
   return (
     <>
-      <p className="ws-eyebrow">{RESOURCE_TYPES[r.type].singular}</p>
+      <p className="ws-eyebrow">{t.singular}</p>
       <h1 className="ws-h1">{r.title}</h1>
       <p className="ws-lead">{r.intro || r.summary}</p>
       {(details.length > 0 || r.bestFor) && (
         <p className="ws-article__meta">
-          {r.bestFor && <span>Best for: {r.bestFor}</span>}
+          {r.bestFor && <span>
+              {text.bestForLabel} {r.bestFor}
+            </span>}
           {details.map((m, i) => (
             <span key={m} className="ws-res__meta">
               {(i > 0 || r.bestFor) && <span aria-hidden="true">·</span>}
@@ -83,8 +88,7 @@ function GatedHead({ r }: { r: Resource }) {
   )
 }
 
-function GatedBody({ r, forms }: { r: Resource; forms: FormText }) {
-  const t = RESOURCE_TYPES[r.type]
+function GatedBody({ r, t, text, forms }: { r: Resource; t: ResourceTypeInfo; text: T; forms: FormText }) {
   const cover = r.cover && typeof r.cover === 'object' ? r.cover : null
   const inside = r.inside ?? []
   const findings = r.findings ?? []
@@ -96,18 +100,18 @@ function GatedBody({ r, forms }: { r: Resource; forms: FormText }) {
         {r.type === 'templates' && r.preview ? (
           <figure className="ws-preview">
             <pre>{r.preview}</pre>
-            <figcaption className="ws-small">Preview. The full template comes with the download.</figcaption>
+            <figcaption className="ws-small">{text.previewCaption}</figcaption>
           </figure>
         ) : cover ? (
           <Media resource={cover} />
         ) : (
-          <ResourceCover r={r} shape={r.type === 'webinars' ? 'wide' : 'portrait'} />
+          <ResourceCover r={r} t={t} shape={r.type === 'webinars' ? 'wide' : 'portrait'} />
         )}
 
         {findings.length > 0 && (
           <section aria-labelledby="findings-title">
             <h2 id="findings-title" className="ws-h3">
-              Key findings
+              {text.findingsTitle}
             </h2>
             <ul className="ws-cells ws-cols-3 ws-findings">
               {findings.map((f) => (
@@ -123,7 +127,7 @@ function GatedBody({ r, forms }: { r: Resource; forms: FormText }) {
         {inside.length > 0 && (
           <section aria-labelledby="inside-title">
             <h2 id="inside-title" className="ws-h3">
-              {r.type === 'webinars' ? 'What you’ll learn' : 'What’s inside'}
+              {r.type === 'webinars' ? text.learnTitle : text.insideTitle}
             </h2>
             <ul className="ws-checks">
               {inside.map((x) => (
@@ -139,7 +143,7 @@ function GatedBody({ r, forms }: { r: Resource; forms: FormText }) {
         {contents.length > 0 && (
           <section aria-labelledby="contents-title">
             <h2 id="contents-title" className="ws-h3">
-              What the report covers
+              {text.coversTitle}
             </h2>
             <ol className="ws-contents">
               {contents.map((c) => (
@@ -152,7 +156,7 @@ function GatedBody({ r, forms }: { r: Resource; forms: FormText }) {
         {hosts.length > 0 && (
           <section aria-labelledby="hosts-title">
             <h2 id="hosts-title" className="ws-h3">
-              {hosts.length > 1 ? 'Speakers' : 'Speaker'}
+              {hosts.length > 1 ? text.speakerMany : text.speakerOne}
             </h2>
             <ul className="ws-hosts">
               {hosts.map((h) => (
@@ -191,11 +195,11 @@ function GatedBody({ r, forms }: { r: Resource; forms: FormText }) {
   )
 }
 
-function StoryHead({ r }: { r: Resource }) {
+function StoryHead({ r, text }: { r: Resource; text: T }) {
   const c = r.customer ?? {}
   const facts = [
-    ['Industry', c.industry],
-    ['Team size', c.size],
+    [text.industryLabel, c.industry],
+    [text.sizeLabel, c.size],
   ].filter((f): f is [string, string] => Boolean(f[1]))
   return (
     <>

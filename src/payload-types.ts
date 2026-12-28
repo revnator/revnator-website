@@ -9093,6 +9093,8 @@ export interface LegalPage {
   createdAt?: string | null;
 }
 /**
+ * The resources hub, the name and description of each resource type, and the labels on resource pages. Leave a field empty to use the wording shown in grey.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "resources-page".
  */
@@ -9100,6 +9102,172 @@ export interface ResourcesPage {
   id: number;
   heading?: string | null;
   subheading?: string | null;
+  types?: {
+    /**
+     * /resources/ebooks
+     */
+    ebooks?: {
+      /**
+       * The menu, the resource tabs, the breadcrumb and the title of this type’s page.
+       */
+      label?: string | null;
+      /**
+       * The label on cards, covers and item pages.
+       */
+      singular?: string | null;
+      /**
+       * The intro on this type’s page and the line under it in the menu.
+       */
+      lead?: string | null;
+      action?: string | null;
+      formTitle?: string | null;
+      submit?: string | null;
+      /**
+       * Empty: the name, then "| Resources". "| Revnator" is added after it.
+       */
+      seoTitle?: string | null;
+      /**
+       * Empty: the description.
+       */
+      seoDescription?: string | null;
+    };
+    /**
+     * /resources/whitepapers
+     */
+    whitepapers?: {
+      /**
+       * The menu, the resource tabs, the breadcrumb and the title of this type’s page.
+       */
+      label?: string | null;
+      /**
+       * The label on cards, covers and item pages.
+       */
+      singular?: string | null;
+      /**
+       * The intro on this type’s page and the line under it in the menu.
+       */
+      lead?: string | null;
+      action?: string | null;
+      formTitle?: string | null;
+      submit?: string | null;
+      /**
+       * Empty: the name, then "| Resources". "| Revnator" is added after it.
+       */
+      seoTitle?: string | null;
+      /**
+       * Empty: the description.
+       */
+      seoDescription?: string | null;
+    };
+    /**
+     * /resources/templates
+     */
+    templates?: {
+      /**
+       * The menu, the resource tabs, the breadcrumb and the title of this type’s page.
+       */
+      label?: string | null;
+      /**
+       * The label on cards, covers and item pages.
+       */
+      singular?: string | null;
+      /**
+       * The intro on this type’s page and the line under it in the menu.
+       */
+      lead?: string | null;
+      action?: string | null;
+      formTitle?: string | null;
+      submit?: string | null;
+      /**
+       * Empty: the name, then "| Resources". "| Revnator" is added after it.
+       */
+      seoTitle?: string | null;
+      /**
+       * Empty: the description.
+       */
+      seoDescription?: string | null;
+    };
+    /**
+     * /resources/webinars
+     */
+    webinars?: {
+      /**
+       * The menu, the resource tabs, the breadcrumb and the title of this type’s page.
+       */
+      label?: string | null;
+      /**
+       * The label on cards, covers and item pages.
+       */
+      singular?: string | null;
+      /**
+       * The intro on this type’s page and the line under it in the menu.
+       */
+      lead?: string | null;
+      action?: string | null;
+      formTitle?: string | null;
+      submit?: string | null;
+      /**
+       * Empty: the name, then "| Resources". "| Revnator" is added after it.
+       */
+      seoTitle?: string | null;
+      /**
+       * Empty: the description.
+       */
+      seoDescription?: string | null;
+    };
+    /**
+     * /resources/case-studies
+     */
+    caseStudies?: {
+      /**
+       * The menu, the resource tabs, the breadcrumb and the title of this type’s page.
+       */
+      label?: string | null;
+      /**
+       * The label on cards, covers and item pages.
+       */
+      singular?: string | null;
+      /**
+       * The intro on this type’s page and the line under it in the menu.
+       */
+      lead?: string | null;
+      action?: string | null;
+      /**
+       * Empty: the name, then "| Resources". "| Revnator" is added after it.
+       */
+      seoTitle?: string | null;
+      /**
+       * Empty: the description.
+       */
+      seoDescription?: string | null;
+    };
+  };
+  text?: {
+    eyebrow?: string | null;
+    allLabel?: string | null;
+    blogLabel?: string | null;
+    /**
+     * Shown before the type, as in "Featured · Ebook".
+     */
+    featuredLabel?: string | null;
+    emptyText?: string | null;
+    latestTitle?: string | null;
+    allArticlesLabel?: string | null;
+    crumbLabel?: string | null;
+    bestForLabel?: string | null;
+    findingsTitle?: string | null;
+    insideTitle?: string | null;
+    learnTitle?: string | null;
+    coversTitle?: string | null;
+    speakerOne?: string | null;
+    speakerMany?: string | null;
+    previewCaption?: string | null;
+    industryLabel?: string | null;
+    sizeLabel?: string | null;
+    storyClosingTitle?: string | null;
+    moreTitle?: string | null;
+    allResourcesLabel?: string | null;
+  };
   meta?: {
     title?: string | null;
     /**
@@ -10139,6 +10307,93 @@ export interface LegalPageSelect<T extends boolean = true> {
 export interface ResourcesPageSelect<T extends boolean = true> {
   heading?: T;
   subheading?: T;
+  types?:
+    | T
+    | {
+        ebooks?:
+          | T
+          | {
+              label?: T;
+              singular?: T;
+              lead?: T;
+              action?: T;
+              formTitle?: T;
+              submit?: T;
+              seoTitle?: T;
+              seoDescription?: T;
+            };
+        whitepapers?:
+          | T
+          | {
+              label?: T;
+              singular?: T;
+              lead?: T;
+              action?: T;
+              formTitle?: T;
+              submit?: T;
+              seoTitle?: T;
+              seoDescription?: T;
+            };
+        templates?:
+          | T
+          | {
+              label?: T;
+              singular?: T;
+              lead?: T;
+              action?: T;
+              formTitle?: T;
+              submit?: T;
+              seoTitle?: T;
+              seoDescription?: T;
+            };
+        webinars?:
+          | T
+          | {
+              label?: T;
+              singular?: T;
+              lead?: T;
+              action?: T;
+              formTitle?: T;
+              submit?: T;
+              seoTitle?: T;
+              seoDescription?: T;
+            };
+        caseStudies?:
+          | T
+          | {
+              label?: T;
+              singular?: T;
+              lead?: T;
+              action?: T;
+              seoTitle?: T;
+              seoDescription?: T;
+            };
+      };
+  text?:
+    | T
+    | {
+        eyebrow?: T;
+        allLabel?: T;
+        blogLabel?: T;
+        featuredLabel?: T;
+        emptyText?: T;
+        latestTitle?: T;
+        allArticlesLabel?: T;
+        crumbLabel?: T;
+        bestForLabel?: T;
+        findingsTitle?: T;
+        insideTitle?: T;
+        learnTitle?: T;
+        coversTitle?: T;
+        speakerOne?: T;
+        speakerMany?: T;
+        previewCaption?: T;
+        industryLabel?: T;
+        sizeLabel?: T;
+        storyClosingTitle?: T;
+        moreTitle?: T;
+        allResourcesLabel?: T;
+      };
   meta?:
     | T
     | {

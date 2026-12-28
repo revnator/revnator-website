@@ -6,6 +6,7 @@ import * as migration_20261228_153500_rename_ai_sdr_module from './20261228_1535
 import * as migration_20261228_154318_page_headings_text from './20261228_154318_page_headings_text';
 import * as migration_20261228_155805_blog_docs_page_text from './20261228_155805_blog_docs_page_text';
 import * as migration_20261228_161525_signup_confirmation_blocks from './20261228_161525_signup_confirmation_blocks';
+import * as migration_20261228_212910_resource_type_text from './20261228_212910_resource_type_text';
 
 export const migrations = [
   {
@@ -46,6 +47,11 @@ export const migrations = [
   {
     up: migration_20261228_161525_signup_confirmation_blocks.up,
     down: migration_20261228_161525_signup_confirmation_blocks.down,
-    name: '20261228_161525_signup_confirmation_blocks'
+    name: '20261228_161525_signup_confirmation_blocks',
+  },
+  {
+    up: migration_20261228_212910_resource_type_text.up,
+    down: migration_20261228_212910_resource_type_text.down,
+    name: '20261228_212910_resource_type_text'
   },
 ];

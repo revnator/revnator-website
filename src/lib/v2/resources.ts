@@ -2,76 +2,53 @@ import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 
-import type { IconName } from '@/design-system/icons'
-import type { Resource } from '@/payload-types'
+import type { Resource, ResourcesPage } from '@/payload-types'
 import { resourceTypeOptions, type ResourceType } from '@/collections/Resources'
+import { getCachedGlobal } from '@/utilities/getGlobals'
+import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 
-// Display settings for each resource type. The type value is the URL segment,
-// so it is fixed in the collection config; these are the words around it.
-export const RESOURCE_TYPES: Record<
-  ResourceType,
-  {
-    label: string
-    singular: string
-    icon: IconName
-    lead: string
-    action: string
-    formTitle: string
-    submit: string
-    /** formType accepted by /api/submit-form. */
-    formType?: 'ebook' | 'whitepaper' | 'template' | 'webinar'
-  }
-> = {
-  ebooks: {
-    label: 'Ebooks',
-    singular: 'Ebook',
-    icon: 'book-open',
-    lead: 'Long-form guides to one part of the revenue process, from first email to forecast.',
-    action: 'Download free',
-    formTitle: 'Get your free copy',
-    submit: 'Get the ebook',
-    formType: 'ebook',
-  },
-  whitepapers: {
-    label: 'Reports',
-    singular: 'Report',
-    icon: 'chart-columns',
-    lead: 'Research on how revenue teams buy, use and get value from their tools.',
-    action: 'Download the report',
-    formTitle: 'Download the full report',
-    submit: 'Get the report',
-    formType: 'whitepaper',
-  },
-  templates: {
-    label: 'Templates',
-    singular: 'Template',
-    icon: 'forms',
-    lead: 'Scripts and sequences to copy, adapt and use today.',
-    action: 'Get the template',
-    formTitle: 'Get this template free',
-    submit: 'Get the template',
-    formType: 'template',
-  },
-  webinars: {
-    label: 'Webinars',
-    singular: 'Webinar',
-    icon: 'play',
-    lead: 'Recorded sessions with the Revnator team.',
-    action: 'Watch the recording',
-    formTitle: 'Watch the recording',
-    submit: 'Get the recording',
-    formType: 'webinar',
-  },
-  'case-studies': {
-    label: 'Customer stories',
-    singular: 'Customer story',
-    icon: 'trend-up',
-    lead: 'How revenue teams run on Revnator, in their own words.',
-    action: 'Read the story',
-    formTitle: '',
-    submit: '',
-  },
+import { pageText, type PageText } from './pageText'
+import { HUB_DEFAULTS, TYPE_FIELD, resolveTypeText, type ResourceTypeInfo } from './resourceTypes'
+
+export type { ResourceTypeInfo } from './resourceTypes'
+export type ResourceTypes = Record<ResourceType, ResourceTypeInfo>
+
+export type ResourcesText = {
+  types: ResourceTypes
+  text: PageText<'resources'>
+  hub: { heading: string; subheading: string }
+  /** The global as stored, for the hub's SEO fields and image. */
+  page: ResourcesPage | null
 }
+
+/**
+ * The resource type names and the resources labels from Resources →
+ * Resources page. Every empty field, and a missing database (CI builds),
+ * gives the default wording. Depth 1 everywhere: the cache key is the slug.
+ */
+export async function getResourcesText(): Promise<ResourcesText> {
+  let page: ResourcesPage | null = null
+  try {
+    page = await getCachedGlobal('resources-page', 1)()
+  } catch (error) {
+    rethrowRenderError(error)
+  }
+  const saved = (page?.types ?? {}) as Record<string, unknown>
+  const types = Object.fromEntries(
+    RESOURCE_TYPE_ORDER.map((t) => [t, resolveTypeText(t, saved[TYPE_FIELD[t]])]),
+  ) as ResourceTypes
+  return {
+    types,
+    text: pageText('resources', page?.text, {}),
+    hub: {
+      heading: page?.heading?.trim() || HUB_DEFAULTS.heading,
+      subheading: page?.subheading?.trim() || HUB_DEFAULTS.subheading,
+    },
+    page,
+  }
+}
+
+export const getResourceTypes = async (): Promise<ResourceTypes> => (await getResourcesText()).types
 
 export const RESOURCE_TYPE_ORDER: ResourceType[] = resourceTypeOptions.map((o) => o.value)
 

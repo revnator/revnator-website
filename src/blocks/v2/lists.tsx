@@ -17,6 +17,7 @@ import { icons } from '@/design-system/icons'
 import { ContactForm } from '@/components/site/contact/ContactForm'
 import { SignupForm } from '@/components/site/forms/SignupForm'
 import { getSiteEmails, getSiteText } from '@/lib/v2/site'
+import { getResourceTypes } from '@/lib/v2/resources'
 import { type FormText, withDefaults } from '@/lib/v2/siteText'
 import { Icon } from '@/components/site/Icon'
 import { Plans } from '@/components/site/pricing/Plans'
@@ -131,21 +132,6 @@ type Item = {
   more?: string
 }
 
-const RESOURCE_LABEL: Record<string, string> = {
-  ebooks: 'E-book',
-  whitepapers: 'Whitepaper',
-  templates: 'Template',
-  webinars: 'Webinar',
-  'case-studies': 'Customer story',
-}
-const RESOURCE_ICON: Record<string, keyof typeof icons> = {
-  ebooks: 'book-open',
-  whitepapers: 'file-text',
-  templates: 'layers',
-  webinars: 'play',
-  'case-studies': 'team',
-}
-
 const safeIcon = (name: unknown, fallback: keyof typeof icons): keyof typeof icons =>
   typeof name === 'string' && name in icons ? (name as keyof typeof icons) : fallback
 
@@ -160,15 +146,18 @@ async function listItems(source: CollectionListBlock['source'], limit: number): 
         title: u.shortName || u.name,
         text: u.pageTitle || u.lead,
       }))
-    case 'resources':
-      return (await getResources()).slice(0, limit).map((r) => ({
+    case 'resources': {
+      // Same names and icons as the menu and the resource pages (Resources page → Types).
+      const [all, types] = await Promise.all([getResources(), getResourceTypes()])
+      return all.slice(0, limit).map((r) => ({
         key: `${r.type}-${r.slug}`,
         href: `/resources/${r.type}/${r.slug}`,
-        icon: RESOURCE_ICON[r.type] ?? 'file-text',
-        label: RESOURCE_LABEL[r.type] ?? 'Resource',
+        icon: safeIcon(types[r.type]?.icon, 'file-text'),
+        label: types[r.type]?.singular ?? 'Resource',
         title: r.title,
         text: r.summary,
       }))
+    }
     case 'blog':
       return (await getLatestBlogPosts()).slice(0, limit).map((p) => ({
         key: p.slug,

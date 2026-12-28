@@ -2,16 +2,16 @@ import Link from 'next/link'
 
 import type { Resource } from '@/payload-types'
 import type { ResourceType } from '@/collections/Resources'
-import { RESOURCE_TYPES, RESOURCE_TYPE_ORDER, resourceHref } from '@/lib/v2/resources'
+import type { PageText } from '@/lib/v2/pageText'
+import { RESOURCE_TYPE_ORDER, resourceHref, type ResourceTypeInfo, type ResourceTypes } from '@/lib/v2/resources'
 
 import { PostCard, type PostSummary } from '../blog/PostCard'
 import { Icon } from '../Icon'
 import { Logo } from '../Logo'
 import { Steps } from '../Steps'
 
-export function ResourceCard({ r, level = 2 }: { r: Resource; level?: 2 | 3 }) {
+export function ResourceCard({ r, t, level = 2 }: { r: Resource; t: ResourceTypeInfo; level?: 2 | 3 }) {
   const H = `h${level}` as 'h2' | 'h3'
-  const t = RESOURCE_TYPES[r.type]
   return (
     <article className="ws-res">
       <Link href={resourceHref(r)} className="ws-res__link">
@@ -35,12 +35,20 @@ export function ResourceCard({ r, level = 2 }: { r: Resource; level?: 2 | 3 }) {
  * A generated cover: the grain field with the reversed logo, the type and
  * title on the dark side and the stepped columns on the lit side.
  */
-export function ResourceCover({ r, shape = 'portrait' }: { r: Resource; shape?: 'portrait' | 'wide' }) {
+export function ResourceCover({
+  r,
+  t,
+  shape = 'portrait',
+}: {
+  r: Resource
+  t: ResourceTypeInfo
+  shape?: 'portrait' | 'wide'
+}) {
   return (
     <div className={`ws-cover ws-cover--${shape} ws-field ws-field--section`} aria-hidden="true">
       <Logo tone="reversed" height={18} label={null} />
       <div className="ws-cover__text">
-        <span className="ws-eyebrow ws-eyebrow--on-dark">{RESOURCE_TYPES[r.type].singular}</span>
+        <span className="ws-eyebrow ws-eyebrow--on-dark">{t.singular}</span>
         <span className="ws-cover__title">{r.title}</span>
       </div>
       {r.type === 'webinars' ? (
@@ -59,6 +67,8 @@ export function ResourceCover({ r, shape = 'portrait' }: { r: Resource; shape?: 
 type Props = {
   resources: Resource[]
   type?: ResourceType
+  types: ResourceTypes
+  text: PageText<'resources'>
   heading: string
   lead: string
   posts?: PostSummary[]
@@ -68,18 +78,18 @@ type Props = {
  * The hub (/resources) and each type page (/resources/ebooks and so on):
  * type tabs, and on the hub a featured item and the latest blog posts.
  */
-export function ResourceIndex({ resources, type, heading, lead, posts = [] }: Props) {
-  const types = RESOURCE_TYPE_ORDER.filter((k) => resources.some((r) => r.type === k))
+export function ResourceIndex({ resources, type, types, text, heading, lead, posts = [] }: Props) {
+  const shown = RESOURCE_TYPE_ORDER.filter((k) => resources.some((r) => r.type === k))
   const featured = type ? null : (resources.find((r) => r.featured) ?? null)
   const list = type ? resources.filter((r) => r.type === type) : resources.filter((r) => r !== featured)
-  const t = type ? RESOURCE_TYPES[type] : null
+  const t = type ? types[type] : null
 
   return (
     <>
       <section className="ws-section ws-blog ws-resources">
         <div className="ws-wrap">
           <div className="ws-head">
-            <p className="ws-eyebrow">Resources</p>
+            <p className="ws-eyebrow">{text.eyebrow}</p>
             <h1 className="ws-h1">{t ? t.label : heading}</h1>
             <p className="ws-lead">{t ? t.lead : lead}</p>
           </div>
@@ -88,18 +98,18 @@ export function ResourceIndex({ resources, type, heading, lead, posts = [] }: Pr
             <ul>
               <li>
                 <Link href="/resources" aria-current={!type ? 'page' : undefined}>
-                  All
+                  {text.allLabel}
                 </Link>
               </li>
-              {types.map((k) => (
+              {shown.map((k) => (
                 <li key={k}>
                   <Link href={`/resources/${k}`} aria-current={type === k ? 'page' : undefined}>
-                    {RESOURCE_TYPES[k].label}
+                    {types[k].label}
                   </Link>
                 </li>
               ))}
               <li>
-                <Link href="/blog">Blog</Link>
+                <Link href="/blog">{text.blogLabel}</Link>
               </li>
             </ul>
           </nav>
@@ -108,13 +118,13 @@ export function ResourceIndex({ resources, type, heading, lead, posts = [] }: Pr
             <article className="ws-featured ws-field ws-field--section ws-res-featured">
               <Link href={resourceHref(featured)} className="ws-featured__link">
                 <span className="ws-eyebrow ws-eyebrow--on-dark">
-                  Featured · {RESOURCE_TYPES[featured.type].singular}
+                  {text.featuredLabel} · {types[featured.type].singular}
                 </span>
                 <h2 className="ws-h2">{featured.title}</h2>
                 <p className="ws-lead">{featured.summary}</p>
                 <p className="ws-featured__meta">
                   <span className="ws-featured__go">
-                    {RESOURCE_TYPES[featured.type].action} <Icon name="arrow-right" size={16} />
+                    {types[featured.type].action} <Icon name="arrow-right" size={16} />
                   </span>
                 </p>
               </Link>
@@ -127,11 +137,11 @@ export function ResourceIndex({ resources, type, heading, lead, posts = [] }: Pr
           {list.length > 0 ? (
             <div className="ws-posts ws-res-grid">
               {list.map((r) => (
-                <ResourceCard key={r.id} r={r} />
+                <ResourceCard key={r.id} r={r} t={types[r.type]} />
               ))}
             </div>
           ) : (
-            <p className="ws-body">Nothing here yet. New material is on the way.</p>
+            <p className="ws-body">{text.emptyText}</p>
           )}
         </div>
       </section>
@@ -141,10 +151,10 @@ export function ResourceIndex({ resources, type, heading, lead, posts = [] }: Pr
           <div className="ws-wrap">
             <div className="ws-head ws-head--split">
               <h2 id="latest-title" className="ws-h2">
-                Latest from the blog
+                {text.latestTitle}
               </h2>
               <Link className="ws-more" href="/blog">
-                All articles <Icon name="arrow-right" size={16} />
+                {text.allArticlesLabel} <Icon name="arrow-right" size={16} />
               </Link>
             </div>
             <div className="ws-posts">

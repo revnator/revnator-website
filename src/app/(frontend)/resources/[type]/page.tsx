@@ -7,7 +7,7 @@ import type { Resource } from '@/payload-types'
 import { ResourceIndex } from '@/components/site/resources/ResourceIndex'
 import { Unavailable } from '@/components/site/pages/BlockPage'
 import { getResources } from '@/lib/v2/pages'
-import { RESOURCE_TYPES, isResourceType } from '@/lib/v2/resources'
+import { getResourcesText, isResourceType } from '@/lib/v2/resources'
 import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 
 type Params = { params: Promise<{ type: string }> }
@@ -21,8 +21,8 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { type } = await params
   if (!isResourceType(type)) return NOT_FOUND_METADATA
-  const t = RESOURCE_TYPES[type]
-  return pageMetadata({ title: `${t.label} | Resources`, description: t.lead, path: `/resources/${type}` })
+  const t = (await getResourcesText()).types[type]
+  return pageMetadata({ title: t.seoTitle, description: t.seoDescription, path: `/resources/${type}` })
 }
 
 export default async function Page({ params }: Params) {
@@ -38,5 +38,6 @@ export default async function Page({ params }: Params) {
   }
   // A type with nothing published has no page, so its tab is hidden too.
   if (!resources.some((r) => r.type === type)) notFound()
-  return <ResourceIndex resources={resources} type={type} heading="" lead="" />
+  const { types, text } = await getResourcesText()
+  return <ResourceIndex resources={resources} type={type} types={types} text={text} heading="" lead="" />
 }
