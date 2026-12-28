@@ -3,6 +3,7 @@ import type { Block, Field } from 'payload'
 import { designIcon } from '../../fields/designIcon'
 import { actionsField, faqItems, plainLink, pointSections, textList } from '../../fields/v2'
 import { SITE_TEXT } from '../../lib/v2/siteText'
+import { BLOCK_TEXT, BLOCK_TEXT_LABELS, type BlockTextKind } from '../../lib/v2/blockText'
 
 /**
  * Page blocks for the v2 design. An editor builds a page by stacking these in
@@ -82,6 +83,35 @@ const settings: Field = {
 
 const block = (b: Block): Block => ({ ...b, fields: [...b.fields, settings] })
 
+/**
+ * The optional "Labels" group: the fixed words a section shows, such as
+ * "Monthly" on the pricing switch. Empty fields use the default, which the
+ * admin shows in grey.
+ */
+const labels = (
+  kind: BlockTextKind,
+  description?: string,
+  condition?: (data: unknown, siblingData: Record<string, unknown>) => boolean,
+): Field => {
+  const defaults = BLOCK_TEXT[kind] as Record<string, string>
+  const names = BLOCK_TEXT_LABELS[kind] as Record<string, string>
+  return {
+    name: 'labels',
+    label: 'Labels',
+    type: 'group',
+    admin: {
+      description: description ?? 'Optional. Empty fields use the wording shown in grey.',
+      ...(condition ? { condition } : {}),
+    },
+    fields: Object.keys(defaults).map((k) => ({
+      name: k,
+      label: names[k],
+      type: 'text' as const,
+      admin: { placeholder: defaults[k] },
+    })),
+  }
+}
+
 // ── Heroes and closings ─────────────────────────────────────────────────
 
 export const PageHeroBlock = block({
@@ -150,6 +180,11 @@ export const StatementBlock = block({
         { label: 'None', value: 'none' },
       ],
     },
+    labels(
+      'revenueEquation',
+      'Optional. The three words of the revenue equation. Empty fields use the wording shown in grey.',
+      (_, s) => s?.art === 'revenueEquation',
+    ),
   ],
 })
 
@@ -214,6 +249,11 @@ export const CardsBlock = block({
         },
       ],
     },
+    labels(
+      'timeline',
+      'Optional. The tag on the highlighted card in the timeline style. Empty uses the wording shown in grey.',
+      (_, s) => s?.style === 'timeline',
+    ),
   ],
 })
 
@@ -304,6 +344,7 @@ export const RoadmapBlock = block({
         { name: 'current', type: 'checkbox', admin: { description: 'Where Revnator is today.' } },
       ],
     },
+    labels('roadmap', 'Optional. The status tag wording. Empty fields use the wording shown in grey.'),
   ],
 })
 
@@ -340,6 +381,7 @@ export const FlowBlock = block({
         { name: 'text', type: 'textarea', required: true },
       ],
     },
+    labels('flow'),
   ],
 })
 
@@ -434,6 +476,7 @@ export const ArchitectureBlock = block({
     },
     { name: 'outcomeLabel', type: 'text', defaultValue: 'Outcome' },
     { name: 'outcome', type: 'text', admin: { description: 'The right-hand column.' } },
+    labels('architecture', 'Optional. The column labels. Empty fields use the wording shown in grey.'),
   ],
 })
 
@@ -603,6 +646,7 @@ export const PricingPlansBlock = block({
       ],
     },
     { name: 'note', type: 'text', admin: { description: 'Small print under the plans.' } },
+    labels('pricingPlans', 'Optional. The billing switch and price wording. Empty fields use the wording shown in grey.'),
   ],
 })
 

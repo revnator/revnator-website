@@ -21,6 +21,7 @@ import { getResourceTypes } from '@/lib/v2/resources'
 import { type FormText, withDefaults } from '@/lib/v2/siteText'
 import { Icon } from '@/components/site/Icon'
 import { Plans } from '@/components/site/pricing/Plans'
+import { blockText } from '@/lib/v2/blockText'
 import { CapabilityTiles, ModuleIndex, ModuleTiles } from '@/components/site/sections'
 import { getCapabilities, getSolutions } from '@/lib/v2/data'
 import { sectionIcon } from '@/lib/v2/docs'
@@ -281,7 +282,12 @@ export function PricingPlansSection({ block: b, ctx }: P<PricingPlansBlock>) {
   return (
     <Section settings={b.settings} className="ws-pricing-head" labelledBy={labelId(b.head, ctx)}>
       <Head head={b.head} ctx={ctx} center />
-      <Plans plans={plans} annualDiscount={b.annualDiscount ?? 0} heading={itemHeading(b.head, ctx)} />
+      <Plans
+        plans={plans}
+        annualDiscount={b.annualDiscount ?? 0}
+        text={blockText('pricingPlans', b.labels)}
+        heading={itemHeading(b.head, ctx)}
+      />
       {b.note && <p className="ws-small ws-plans__note">{b.note}</p>}
     </Section>
   )

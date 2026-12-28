@@ -668,6 +668,14 @@ export interface StatementBlock {
   statement: string;
   text?: string | null;
   art?: ('twoIntelligences' | 'revenueEquation' | 'none') | null;
+  /**
+   * Optional. The three words of the revenue equation. Empty fields use the wording shown in grey.
+   */
+  labels?: {
+    revenue?: string | null;
+    volume?: string | null;
+    pricing?: string | null;
+  };
   settings?: {
     /**
      * Alternate backgrounds between sections.
@@ -818,6 +826,12 @@ export interface CardsBlock {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Optional. The tag on the highlighted card in the timeline style. Empty uses the wording shown in grey.
+   */
+  labels?: {
+    current?: string | null;
+  };
   settings?: {
     /**
      * Alternate backgrounds between sections.
@@ -2043,6 +2057,15 @@ export interface FlowBlock {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Optional. Empty fields use the wording shown in grey.
+   */
+  labels?: {
+    step?: string | null;
+    buyer?: string | null;
+    automatic?: string | null;
+    team?: string | null;
+  };
   settings?: {
     /**
      * Alternate backgrounds between sections.
@@ -2345,6 +2368,13 @@ export interface ArchitectureBlock {
    * The right-hand column.
    */
   outcome?: string | null;
+  /**
+   * Optional. The column labels. Empty fields use the wording shown in grey.
+   */
+  labels?: {
+    sources?: string | null;
+    platform?: string | null;
+  };
   settings?: {
     /**
      * Alternate backgrounds between sections.
@@ -2580,6 +2610,15 @@ export interface RoadmapBlock {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Optional. The status tag wording. Empty fields use the wording shown in grey.
+   */
+  labels?: {
+    live?: string | null;
+    beta?: string | null;
+    next?: string | null;
+    planned?: string | null;
+  };
   settings?: {
     /**
      * Alternate backgrounds between sections.
@@ -2655,6 +2694,19 @@ export interface PricingPlansBlock {
    * Small print under the plans.
    */
   note?: string | null;
+  /**
+   * Optional. The billing switch and price wording. Empty fields use the wording shown in grey.
+   */
+  labels?: {
+    monthly?: string | null;
+    annual?: string | null;
+    annualSaves?: string | null;
+    currency?: string | null;
+    perUser?: string | null;
+    billedYearly?: string | null;
+    freePrice?: string | null;
+    freeNote?: string | null;
+  };
   settings?: {
     /**
      * Alternate backgrounds between sections.
@@ -5234,6 +5286,13 @@ export interface StatementBlockSelect<T extends boolean = true> {
   statement?: T;
   text?: T;
   art?: T;
+  labels?:
+    | T
+    | {
+        revenue?: T;
+        volume?: T;
+        pricing?: T;
+      };
   settings?:
     | T
     | {
@@ -5286,6 +5345,11 @@ export interface CardsBlockSelect<T extends boolean = true> {
             };
         current?: T;
         id?: T;
+      };
+  labels?:
+    | T
+    | {
+        current?: T;
       };
   settings?:
     | T
@@ -5404,6 +5468,14 @@ export interface FlowBlockSelect<T extends boolean = true> {
         text?: T;
         id?: T;
       };
+  labels?:
+    | T
+    | {
+        step?: T;
+        buyer?: T;
+        automatic?: T;
+        team?: T;
+      };
   settings?:
     | T
     | {
@@ -5462,6 +5534,12 @@ export interface ArchitectureBlockSelect<T extends boolean = true> {
       };
   outcomeLabel?: T;
   outcome?: T;
+  labels?:
+    | T
+    | {
+        sources?: T;
+        platform?: T;
+      };
   settings?:
     | T
     | {
@@ -5626,6 +5704,14 @@ export interface RoadmapBlockSelect<T extends boolean = true> {
         current?: T;
         id?: T;
       };
+  labels?:
+    | T
+    | {
+        live?: T;
+        beta?: T;
+        next?: T;
+        planned?: T;
+      };
   settings?:
     | T
     | {
@@ -5678,6 +5764,18 @@ export interface PricingPlansBlockSelect<T extends boolean = true> {
         id?: T;
       };
   note?: T;
+  labels?:
+    | T
+    | {
+        monthly?: T;
+        annual?: T;
+        annualSaves?: T;
+        currency?: T;
+        perUser?: T;
+        billedYearly?: T;
+        freePrice?: T;
+        freeNote?: T;
+      };
   settings?:
     | T
     | {

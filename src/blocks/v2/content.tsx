@@ -18,6 +18,8 @@ import { TwoIntelligences } from '@/components/site/home/TwoIntelligences'
 import { Icon } from '@/components/site/Icon'
 import { JsonLd, faqPageLd } from '@/components/site/JsonLd'
 import { Steps } from '@/components/site/Steps'
+import { blockText } from '@/lib/v2/blockText'
+import { fill } from '@/lib/v2/siteText'
 
 import {
   Actions,
@@ -184,17 +186,7 @@ export function Statement({ block: b, ctx }: P<StatementBlock>) {
         <div className="ws-about__text">
           <p className="ws-lead">{b.statement}</p>
           {b.text && <p className="ws-body">{b.text}</p>}
-          {b.art === 'revenueEquation' && (
-            <p className="ws-revenue">
-              <span>Revenue</span>
-              <b aria-hidden="true">=</b>
-              <span className="rv-visually-hidden"> equals </span>
-              <span>Sales volume</span>
-              <b aria-hidden="true">×</b>
-              <span className="rv-visually-hidden"> times </span>
-              <span>Pricing</span>
-            </p>
-          )}
+          {b.art === 'revenueEquation' && <RevenueEquation labels={b.labels} />}
         </div>
       </Split>
     </Section>
@@ -202,6 +194,21 @@ export function Statement({ block: b, ctx }: P<StatementBlock>) {
 }
 
 type Card = NonNullable<CardsBlock['items']>[number]
+
+function RevenueEquation({ labels }: { labels: unknown }) {
+  const t = blockText('revenueEquation', labels)
+  return (
+    <p className="ws-revenue">
+      <span>{t.revenue}</span>
+      <b aria-hidden="true">=</b>
+      <span className="rv-visually-hidden"> equals </span>
+      <span>{t.volume}</span>
+      <b aria-hidden="true">×</b>
+      <span className="rv-visually-hidden"> times </span>
+      <span>{t.pricing}</span>
+    </p>
+  )
+}
 
 function Points({ points }: { points?: Card['points'] }) {
   if (!points?.length) return null
@@ -297,6 +304,7 @@ export function Cards({ block: b, ctx }: P<CardsBlock>) {
 
   if (style === 'timeline') {
     const H = itemHeading(b.head, ctx)
+    const now = blockText('timeline', b.labels).current
     return (
       <Section settings={b.settings} labelledBy={labelledBy}>
         <Head head={b.head} ctx={ctx} />
@@ -310,7 +318,7 @@ export function Cards({ block: b, ctx }: P<CardsBlock>) {
             >
               <p className="ws-milestones__when">
                 {c.kicker}
-                {c.current && <span className="rv-tag rv-tag--s rv-tag--brand">Now</span>}
+                {c.current && <span className="rv-tag rv-tag--s rv-tag--brand">{now}</span>}
               </p>
               <H className="ws-h4">{c.title}</H>
               {c.text && <p className="ws-small">{c.text}</p>}
@@ -521,21 +529,22 @@ export function ComparisonTable({ block: b, ctx }: P<ComparisonTableBlock>) {
   )
 }
 
-const STATUS: Record<string, { label: string; cls: string }> = {
-  live: { label: 'Live', cls: ' rv-tag--success' },
-  beta: { label: 'In beta', cls: ' rv-tag--ai' },
-  next: { label: 'Next', cls: '' },
-  planned: { label: 'Planned', cls: '' },
+const STATUS: Record<string, string> = {
+  live: ' rv-tag--success',
+  beta: ' rv-tag--ai',
+  next: '',
+  planned: '',
 }
 
 export function Roadmap({ block: b, ctx }: P<RoadmapBlock>) {
   const stages = b.stages ?? []
+  const t: Record<string, string> = blockText('roadmap', b.labels)
   return (
     <Section settings={b.settings} labelledBy={labelId(b.head, ctx)}>
       <Head head={b.head} ctx={ctx} />
       <ol className={`ws-roadmap ws-cells ${colsClass(String(Math.min(Math.max(stages.length, 2), 4)))}`}>
         {stages.map((r) => {
-          const s = STATUS[r.status] ?? STATUS.next
+          const key = r.status in STATUS ? r.status : 'next'
           return (
             <li
               key={r.id ?? r.title}
@@ -544,7 +553,7 @@ export function Roadmap({ block: b, ctx }: P<RoadmapBlock>) {
             >
               <p className="ws-roadmap__meta">
                 <span>{r.stage}</span>
-                <span className={`rv-tag rv-tag--s${s.cls}`}>{s.label}</span>
+                <span className={`rv-tag rv-tag--s${STATUS[key]}`}>{t[key]}</span>
               </p>
               <h3 className="ws-h4">{r.title}</h3>
               {r.text && <p className="ws-small">{r.text}</p>}
@@ -558,31 +567,33 @@ export function Roadmap({ block: b, ctx }: P<RoadmapBlock>) {
 }
 
 const WHO = {
-  buyer: { label: 'Buyer', icon: 'user', brand: false },
-  automatic: { label: 'Automatic', icon: 'automation', brand: true },
-  team: { label: 'Team', icon: 'team', brand: false },
+  buyer: { icon: 'user', brand: false },
+  automatic: { icon: 'automation', brand: true },
+  team: { icon: 'team', brand: false },
 } as const
 
 export function Flow({ block: b, ctx }: P<FlowBlock>) {
   const steps = b.steps ?? []
+  const t = blockText('flow', b.labels)
   return (
     <Section settings={b.settings} labelledBy={labelId(b.head, ctx)}>
       <Head head={b.head} ctx={ctx} />
       {/* A wire (the list's ::before) runs through the steps and wipes in once; the text never moves. */}
       <ol className="ws-process" data-art="">
         {steps.map((s, i) => {
-          const who = WHO[s.who ?? 'automatic']
+          const key = s.who ?? 'automatic'
+          const who = WHO[key]
           return (
             <li key={s.id ?? s.title} className="ws-process__step" style={{ ['--i' as string]: i }}>
               <span className="ws-process__marker" aria-hidden="true">
                 <Icon name={icon(s.icon, 'check')} size={20} />
               </span>
-              <p className="ws-process__n">Step {i + 1}</p>
+              <p className="ws-process__n">{fill(t.step, { n: String(i + 1) })}</p>
               <h3 className="ws-h4">{s.title}</h3>
               <p className="ws-small">{s.text}</p>
               <span className={`rv-tag rv-tag--s${who.brand ? ' rv-tag--brand' : ''}`}>
                 <Icon name={who.icon} size={16} />
-                {who.label}
+                {t[key]}
               </span>
             </li>
           )
@@ -633,12 +644,13 @@ export function HowItWorksSection({ block: b, ctx }: P<HowItWorksBlock>) {
 }
 
 export function Architecture({ block: b, ctx }: P<ArchitectureBlock>) {
+  const t = blockText('architecture', b.labels)
   return (
     <Section settings={b.settings} labelledBy={labelId(b.head, ctx)}>
       <Head head={b.head} ctx={ctx} />
       <div className="ws-arch">
         <div className="ws-arch__col">
-          <p className="ws-arch__label">Sources</p>
+          <p className="ws-arch__label">{t.sources}</p>
           <ul>
             {(b.sources ?? []).map((s) => (
               <li key={s.id ?? s.label} className="ws-arch__chip">
@@ -652,7 +664,7 @@ export function Architecture({ block: b, ctx }: P<ArchitectureBlock>) {
           <Icon name="arrow-right" size={24} />
         </span>
         <div className="ws-arch__platform">
-          <p className="ws-arch__label">Revnator platform</p>
+          <p className="ws-arch__label">{t.platform}</p>
           <div className="ws-arch__layers">
             {(b.layers ?? []).map((l) => (
               <div key={l.id ?? l.name} className="ws-arch__layer">

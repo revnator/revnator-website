@@ -2,6 +2,9 @@
 
 import { useState } from 'react'
 
+import type { BlockText } from '@/lib/v2/blockText'
+import { fill } from '@/lib/v2/siteText'
+
 import { Cta } from '../Cta'
 import { Icon } from '../Icon'
 
@@ -21,10 +24,12 @@ export type Plan = {
 export function Plans({
   plans,
   annualDiscount,
+  text: t,
   heading: H = 'h3',
 }: {
   plans: Plan[]
   annualDiscount: number
+  text: BlockText['pricingPlans']
   /** The plan name's heading level, one below the section title. */
   heading?: 'h2' | 'h3'
 }) {
@@ -42,7 +47,7 @@ export function Plans({
               aria-pressed={!annual}
               onClick={() => setAnnual(false)}
             >
-              Monthly
+              {t.monthly}
             </button>
             <button
               type="button"
@@ -50,10 +55,10 @@ export function Plans({
               aria-pressed={annual}
               onClick={() => setAnnual(true)}
             >
-              Annual
+              {t.annual}
             </button>
           </div>
-          <span className="rv-tag rv-tag--brand">Annual saves {Math.round(rate * 100)}%</span>
+          <span className="rv-tag rv-tag--brand">{fill(t.annualSaves, { percent: String(Math.round(rate * 100)) })}</span>
         </div>
       )}
       <ul className="ws-plans">
@@ -66,13 +71,19 @@ export function Plans({
             <p className="ws-plan__price" aria-live="polite">
               {p.monthly === null ? (
                 <>
-                  <span className="ws-plan__amount">$0</span>
-                  <span className="ws-small">free, with no time limit</span>
+                  <span className="ws-plan__amount">{t.freePrice}</span>
+                  <span className="ws-small">{t.freeNote}</span>
                 </>
               ) : (
                 <>
-                  <span className="ws-plan__amount">${price(p.monthly)}</span>
-                  <span className="ws-small">per user a month{annual ? ', billed yearly' : ''}</span>
+                  <span className="ws-plan__amount">
+                    {t.currency}
+                    {price(p.monthly)}
+                  </span>
+                  <span className="ws-small">
+                    {t.perUser}
+                    {annual ? t.billedYearly : ''}
+                  </span>
                 </>
               )}
             </p>
