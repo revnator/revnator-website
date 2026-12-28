@@ -101,5 +101,14 @@ ul, ol { margin: 0; padding: 0; }
 .ws-prose th { font: var(--rv-type-label-m); background: var(--rv-bg-surface-sunken); }
 .ws-prose code { font: var(--rv-type-code); background: var(--rv-bg-surface-sunken); padding: 1px 4px; }
 .ws-prose pre { font: var(--rv-type-code); background: var(--rv-bg-surface-sunken); padding: var(--rv-space-400); overflow-x: auto; }
+/* Rich-text code and banner blocks (blocks/Code, blocks/Banner). */
+.ws-code { position: relative; border: 1px solid var(--rv-border-default); background: var(--rv-bg-surface-sunken); }
+.ws-code__copy { position: absolute; top: var(--rv-space-200); right: var(--rv-space-200); }
+.ws-code__pre { margin: 0; padding: var(--rv-space-400); padding-top: var(--rv-space-1000); font: var(--rv-type-code); background: transparent; overflow-x: auto; }
+.ws-code__line { display: grid; grid-template-columns: 2.5em minmax(0, 1fr); gap: var(--rv-space-300); }
+.ws-code__n { text-align: end; color: var(--rv-text-tertiary); user-select: none; }
+.ws-banner { margin-block: var(--rv-space-600); }
+.ws-banner .rv-alert { grid-template-columns: auto minmax(0, 1fr); }
+.ws-banner .rv-alert p { margin: 0; }
 .ws-prose hr { border: 0; border-top: 1px solid var(--rv-border-default); }
 .ws-prose strong { color: var(--rv-text-primary); }

@@ -22,15 +22,18 @@ export function PageHero({
   lead,
   children,
   art = true,
+  aside,
 }: {
   eyebrow: string
   title: string
   lead?: string | null
   children?: ReactNode
   art?: boolean
+  /** Page-specific content on the lit side, in place of the stepped columns. */
+  aside?: ReactNode
 }) {
   return (
-    <section className="ws-pagehero ws-field ws-field--section">
+    <section className={`ws-pagehero ws-field ws-field--section${aside ? ' ws-pagehero--aside' : ''}`}>
       <div className="ws-wrap ws-pagehero__inner">
         <div className="ws-pagehero__text">
           <p className="ws-eyebrow ws-eyebrow--on-dark">{eyebrow}</p>
@@ -38,8 +41,9 @@ export function PageHero({
           {lead && <p className="ws-lead">{lead}</p>}
           {children && <div className="ws-actions">{children}</div>}
         </div>
+        {aside && <div className="ws-pagehero__aside">{aside}</div>}
       </div>
-      {art && (
+      {art && !aside && (
         <div className="ws-pagehero__art">
           <Steps data-art="" />
         </div>
@@ -48,13 +52,13 @@ export function PageHero({
   )
 }
 
-export function HeroActions() {
+export function HeroActions({ surface = 'dark' }: { surface?: 'dark' | 'light' }) {
   return (
     <>
-      <Cta href={links.beta} kind="light">
+      <Cta href={links.beta} kind={surface === 'dark' ? 'light' : 'primary'}>
         Sign up for beta
       </Cta>
-      <Cta href={links.demo} kind="outline-light">
+      <Cta href={links.demo} kind={surface === 'dark' ? 'outline-light' : 'secondary'}>
         Book a demo
       </Cta>
     </>
@@ -154,6 +158,63 @@ export function ModuleTiles({ items, headingLevel = 3 }: { items: Module[]; head
   )
 }
 
+/** The first sentence of a lead, for one-line rows. */
+const firstSentence = (text?: string | null): string => (text ?? '').split(/(?<=\.)\s/)[0]?.trim() ?? ''
+
+/**
+ * Every module, grouped under its capability: the capability names the row,
+ * its modules are a list of links beside it. Used where the whole platform is
+ * listed, so the Capability > Module hierarchy is visible at a glance.
+ */
+export function ModuleIndex({
+  groups,
+  heading = 'h3',
+}: {
+  groups: { capability: Capability; modules: Module[] }[]
+  heading?: 'h2' | 'h3'
+}) {
+  const H = heading
+  return (
+    <div className="ws-modlist">
+      {groups.map(({ capability: c, modules }) => (
+        <section key={c.slug} className="ws-modlist__row" aria-labelledby={`cap-${c.slug}`}>
+          <div className="ws-modlist__cap">
+            <Icon name={c.icon} size={24} />
+            <H id={`cap-${c.slug}`} className="ws-h3">
+              <Link href={`/platform/${c.slug}`}>{c.name}</Link>
+              {c.status === 'beta' && <span className="rv-tag rv-tag--s rv-tag--ai">Beta</span>}
+            </H>
+            <p className="ws-small">{c.summary}</p>
+          </div>
+          <ul className="ws-modlist__mods">
+            {modules.map((m) => (
+              <li key={m.slug}>
+                <Link href={`/platform/${m.slug}`}>
+                  <Icon name={m.designIcon ?? c.icon} size={20} />
+                  <span className="ws-modlist__name">{m.shortName || m.name}</span>
+                  <span className="ws-modlist__text">{firstSentence(m.lead) || m.shortDescription}</span>
+                  <Icon name="arrow-right" size={16} />
+                </Link>
+              </li>
+            ))}
+            {/* A capability with no modules of its own (Whiteboard) still gets its row. */}
+            {modules.length === 0 && (
+              <li>
+                <Link href={`/platform/${c.slug}`}>
+                  <Icon name={c.icon} size={20} />
+                  <span className="ws-modlist__name">{c.name}</span>
+                  <span className="ws-modlist__text">{firstSentence(c.lead)}</span>
+                  <Icon name="arrow-right" size={16} />
+                </Link>
+              </li>
+            )}
+          </ul>
+        </section>
+      ))}
+    </div>
+  )
+}
+
 /** Cards for capabilities, in the same tile style as modules. */
 export function CapabilityTiles({ items, headingLevel = 3 }: { items: Capability[]; headingLevel?: 2 | 3 }) {
   const H = `h${headingLevel}` as 'h2' | 'h3'
@@ -185,23 +246,73 @@ export function CapabilityTiles({ items, headingLevel = 3 }: { items: Capability
   )
 }
 
+const OFFER = [
+  'Sign up for the beta',
+  'A 30-minute call to map your revenue process',
+  'Your workspace, set up with your own data',
+]
+
 /**
- * The closing band on collection pages (capabilities, modules, solutions,
- * use cases). Pages pass a title and lead that follow from what they said;
- * the early-access steps are the same everywhere because the offer is.
+ * The closing on collection pages. Each page type uses its own variant so
+ * the end of a page doesn't repeat the end of the last one:
+ * - cover: the dark field with the early-access steps (solutions, use cases).
+ * - band: a light band with the steps in a row (modules).
+ * - strip: one dark row, heading and actions only (capabilities).
  */
 export function Closing({
   title = 'Run your revenue on one platform',
   lead = 'Revnator is in early access. Sign up and we set up your workspace with you.',
+  variant = 'cover',
 }: {
   title?: string
   lead?: string
+  variant?: 'cover' | 'band' | 'strip'
 }) {
-  const offer = [
-    'Sign up for the beta',
-    'A 30-minute call to map your revenue process',
-    'Your workspace, set up with your own data',
-  ]
+  if (variant === 'band') {
+    return (
+      <section className="ws-section ws-endband" aria-labelledby="closing-title">
+        <div className="ws-wrap">
+          <div className="ws-endband__head">
+            <div className="ws-head">
+              <h2 id="closing-title" className="ws-h2">
+                {title}
+              </h2>
+              <p className="ws-lead">{lead}</p>
+            </div>
+            <div className="ws-actions">
+              <HeroActions surface="light" />
+            </div>
+          </div>
+          <ol className="ws-endband__steps">
+            {OFFER.map((o, i) => (
+              <li key={o}>
+                <span className="ws-endband__n">{String(i + 1).padStart(2, '0')}</span>
+                {o}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )
+  }
+  if (variant === 'strip') {
+    return (
+      <section className="ws-endstrip ws-field ws-field--section" aria-labelledby="closing-title">
+        <div className="ws-wrap ws-endstrip__inner">
+          <div>
+            <h2 id="closing-title" className="ws-h2">
+              {title}
+            </h2>
+            <p className="ws-lead">{lead}</p>
+          </div>
+          <div className="ws-actions">
+            <HeroActions />
+          </div>
+        </div>
+      </section>
+    )
+  }
+  const offer = OFFER
   return (
     <section className="ws-closing ws-field ws-field--cover" aria-labelledby="closing-title">
       <div className="ws-wrap ws-closing__inner">

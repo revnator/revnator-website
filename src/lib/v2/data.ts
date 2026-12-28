@@ -53,7 +53,8 @@ export const getModulesForCapability = (capabilityId: number) =>
         where: { and: [{ capability: { equals: capabilityId } }, published] },
         sort: 'order',
         limit: 50,
-        depth: 0,
+        // depth 1 so each module's screenshot arrives as a media document.
+        depth: 1,
       })
       return docs
     },

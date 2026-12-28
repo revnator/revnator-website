@@ -4,6 +4,9 @@
    ========================================================================== */
 
 /* ---------- Header ---------- */
+/* Payload admin bar, shown only to signed-in editors: the deep Lagoon field, not pure black. */
+.ws-adminbar { background: var(--rv-lagoon-900); color: var(--rv-text-inverse); }
+
 .ws-header { position: sticky; top: 0; z-index: var(--rv-z-nav); background: var(--rv-bg-canvas); border-bottom: 1px solid var(--rv-border-default); }
 .ws-header__bar { display: flex; align-items: center; gap: var(--rv-space-800); height: var(--ws-header-h); }
 .ws-header__brand { display: inline-flex; align-items: center; height: 44px; flex: none; }
@@ -14,6 +17,8 @@
 /* The beta button stays in the bar down to 24rem; below that it would push the page sideways, so it lives in the drawer only. */
 @media (max-width: 63.99rem) { .ws-header__bar { gap: var(--rv-space-400); } .ws-header__cta { min-height: 44px; } }
 @media (max-width: 23.99rem) { .ws-header__cta { display: none; } }
+/* Phones: logo, beta button and menu button run 2px over at 390px with the 16px gap. */
+@media (max-width: 29.99rem) { .ws-header__bar { gap: var(--rv-space-300); } }
 /* From 64rem to 72rem the full nav, Book a demo and the beta button do not fit
    in one row. Book a demo drops out; the contact page, which opens on the demo request,
    stays one click away in the nav and footer. */
@@ -115,11 +120,8 @@ a.rv-tile:is(:hover, :active, :focus-visible) .rv-tile__go .rv-icon[data-icon='a
 .ws-more:hover { text-decoration: underline; }
 
 /* ---------- Grain fields ----------
-   The only gradients the brand allows, from the master deck.
-   Cover and closing: Lagoon 900 base; Growth Green, Lagoon 500 and
-   Transformation Green light from the right. Section: the same greens lit
-   from the bottom-right. Product views sit on the plain page, with no field.
-   Text sits on the dark side; the light stays away from it. */
+   Lagoon 900 with grain. Closings and sections are flat; only the home
+   cover carries a soft light (below). */
 .ws-field { position: relative; isolation: isolate; overflow: clip; }
 .ws-field::after {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -128,6 +130,15 @@ a.rv-tile:is(:hover, :active, :focus-visible) .rv-tile__go .rv-icon[data-icon='a
 }
 .ws-field--cover, .ws-field--section { color: #FFFFFF; background-color: var(--rv-lagoon-900); }
 .ws-field--cover .ws-lead, .ws-field--section .ws-lead, .ws-field--cover .ws-body, .ws-field--section .ws-body { color: var(--rv-lagoon-100); }
+/* Home cover only: a soft green light from the right, under the grain, per
+   Sabareesh (28 Dec 2026). Kept low so the hero text keeps its contrast. */
+.ws-hero.ws-field--cover {
+  background-image:
+    radial-gradient(60% 80% at 100% 15%, color-mix(in oklab, var(--rv-lagoon-500) 30%, transparent), transparent 70%),
+    radial-gradient(50% 70% at 85% 100%, color-mix(in oklab, var(--rv-lagoon-700) 45%, transparent), transparent 75%),
+    radial-gradient(35% 45% at 95% 50%, color-mix(in oklab, var(--rv-lagoon-200) 10%, transparent), transparent 70%);
+}
+@media (forced-colors: active) { .ws-hero.ws-field--cover { background-image: none; } }
 .ws-field--cover a:not(.rv-btn), .ws-field--section a:not(.rv-btn) { color: #FFFFFF; }
 .ws-field--cover :focus-visible, .ws-field--section :focus-visible { outline-color: #FFFFFF; }
 

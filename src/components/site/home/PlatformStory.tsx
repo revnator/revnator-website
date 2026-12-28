@@ -1,118 +1,154 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type CSSProperties, type ReactElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { IconName } from '@/design-system/icons';
 import { Icon } from '../Icon';
 import { Logo } from '../Logo';
 
-// The home hero explainer. The Revnator platform card sits in the centre with
-// its four layers (intelligence, capabilities, the shared data model and
-// workflow engine, integrations). The four team panels come into focus around
-// it one chapter at a time, and the platform lights up as each team's work
-// lands in it. Once something lights it stays lit, so the platform fills up.
+// The home hero explainer. One stage, and the same pieces move between
+// scenes: the gold Revenue box, four team cards and the Revnator platform.
+// Revenue starts alone, the teams scatter around it with four numbers, they
+// dock onto one platform, the work flows up through the platform's layers
+// (the six capabilities), and Revenue opens into its three outcomes.
 //
-// One timer value `t` (ms) drives everything. Each element's state is a
-// threshold on `t` (see `at`), written to data attributes; CSS does the
-// motion. Because the thresholds are on `t`, pausing freezes the story.
+// One timer `t` (ms) drives everything. Every state below is derived from
+// it and written to data attributes; CSS does all the motion (transform and
+// opacity). The story loops: the stage fades out over the last FADE ms,
+// holds hidden for HOLD ms with motion off so the pieces snap back unseen,
+// then fades in again.
 //
-// Plays once and stops. Server render, no-JS and reduced motion show the
-// finished state. Northwind Logistics and its figures are an example.
+// Server render, no-JS and reduced motion show the finished state.
+// Northwind Logistics and its figures are an example.
 //
-// To change the content, edit CHAPTERS, INTEGRATIONS and CAPABILITIES below.
-// To change the pacing, edit STEP (ms per chapter) and the thresholds in T.
+// To change pacing: edit `ms` in SCENES (the loop length is their sum) and
+// the PHASES thresholds (ms into the capabilities scene). To change copy:
+// SCENES (tab names and captions), TEAMS, BLOCKS, INTEGRATIONS, OUTCOMES,
+// NOTES and DONE_CAPTION. Delays inside a scene (event text, outcome
+// stagger) are CSS transition delays in sections.css.
 
-type Team = 'marketing' | 'sales' | 'operations' | 'leadership';
+type Scene = { name: string; ms: number; caption: string };
 
-type Chapter = { name: string; caption: string };
-
-const CHAPTERS: Chapter[] = [
-  { name: 'Marketing', caption: 'Marketing brings in the lead. It lands in the data layer as one shared record, already scored.' },
-  { name: 'Sales', caption: 'Sales works the same record. Orchestration runs the email and WhatsApp steps and books the meeting.' },
-  { name: 'Operations', caption: 'Operations prices it by rule. The workflow engine applies the discount and records the approval.' },
-  { name: 'Leadership', caption: 'Analytics reads the platform live, so the forecast moves the moment the deal does.' },
-  { name: 'Intelligence', caption: 'Intelligence reads every layer and names the next step. Approved actions run on their own, and people review them.' },
-];
-
-const DONE_CAPTION = 'One platform under every revenue team: shared data, the work itself, and intelligence across all of it.';
-
-type Panel = {
-  team: Team;
-  ch: number;
-  name: string;
-  icon: IconName;
-  sub: string;
-  row?: [string, string];
-  live?: { name: string; tag: string; success?: boolean };
-};
-
-const PANELS: Panel[] = [
+const SCENES: Scene[] = [
+  { name: 'Revenue', ms: 2400, caption: 'Every business runs on revenue.' },
+  { name: 'Scattered', ms: 3800, caption: 'Today it is scattered across four teams, each with its own tools and its own number.' },
+  { name: 'One platform', ms: 4200, caption: 'Revnator brings marketing, sales, operations and leadership into one platform, working from one record.' },
   {
-    team: 'marketing', ch: 0, name: 'Marketing', icon: 'megaphone', sub: 'Campaigns',
-    row: ['Logistics webinar', '214 form fills'],
-    live: { name: 'Priya Raman, Northwind', tag: 'New lead' },
+    name: 'Capabilities',
+    ms: 8400,
+    caption: 'The platform is built from six capabilities, and the work flows through them: captured, scored, followed up, approved and forecast.',
   },
-  {
-    team: 'sales', ch: 1, name: 'Sales', icon: 'pipeline', sub: 'Pipeline',
-    row: ['Proposal stage', '12 deals'],
-    live: { name: 'Northwind renewal', tag: '$48,000' },
-  },
-  {
-    team: 'operations', ch: 2, name: 'Operations', icon: 'price-quote', sub: 'Price rules',
-    row: ['Volume, 50+ seats', '12% off'],
-    live: { name: 'Northwind quote', tag: 'Approved', success: true },
-  },
-  { team: 'leadership', ch: 3, name: 'Leadership', icon: 'forecast', sub: 'Q3 forecast' },
+  { name: 'Amplified', ms: 6400, caption: 'Intelligence reads every layer and acts within your rules, so revenue runs faster with less manual work.' },
 ];
 
-// Integrations light when the chapter's data reaches the platform.
-const INTEGRATIONS: { name: string; icon: IconName; ch: number }[] = [
-  { name: 'Forms', icon: 'forms', ch: 0 },
-  { name: 'Social', icon: 'social', ch: 0 },
-  { name: 'Email', icon: 'mail', ch: 1 },
-  { name: 'WhatsApp', icon: 'messages', ch: 1 },
-  { name: 'Calendar', icon: 'calendar', ch: 1 },
-  { name: 'Your systems', icon: 'plug', ch: 2 },
-];
+const DONE_CAPTION = 'One platform under every revenue team. Revenue that is autonomous, accelerated and amplified.';
 
-const CAPABILITIES: { name: string; icon: IconName; event: string; ch: number }[] = [
-  { name: 'Data', icon: 'database', event: 'Lead scored 82', ch: 0 },
-  { name: 'Orchestration', icon: 'workflow', event: 'Meeting booked', ch: 1 },
-  { name: 'Operations', icon: 'automation', event: 'Quote approved', ch: 2 },
-  { name: 'Analytics', icon: 'chart-line', event: 'Forecast +$48k', ch: 3 },
-];
-
-const STEP = 3200; // ms per chapter; 5 chapters = 16s
+const STARTS = SCENES.map((_, i) => SCENES.slice(0, i).reduce((n, s) => n + s.ms, 0));
+const LOOP = SCENES.reduce((n, s) => n + s.ms, 0); // 25.2s
+const LAST = SCENES.length - 1;
+const CAPS = 3; // the scene in which the platform layers build up
 const TICK = 100;
-const END = CHAPTERS.length * STEP;
-const INTEL = CHAPTERS.length - 1; // the intelligence chapter has no team panel
+const FADE = 400;
+const HOLD = 200;
 
-// Thresholds, in ms from the start of a chapter.
-const T = {
-  integration: 500, // the dot is nearly at the platform
-  lit: 700, // the capability tile lights
-  event: 900, // its event text fades in
-  forecast: 1200, // leadership: the dot has carried the update out
-  informs: 600,
-  acts: 1400,
-};
+// Phases of the capabilities scene, in ms from its start. `phase` is how
+// many have passed: 1 stack opens, 2 Integration, 3 shared record,
+// 4 Data, 5 Operations, 6 Whiteboard, 7 Analytics, 8 Intelligence.
+const PHASES = [500, 1200, 2100, 3000, 4100, 5200, 6200, 7200];
+const FULL = PHASES.length;
+// Which piece carries the square mark at each phase.
+const PHASE_MARK = ['platform', 'platform', 'int', 'rec', 'c0', 'c1', 'c2', 'c3', 'intel'];
 
-const on = (v: boolean) => (v ? '' : undefined);
+type Team = { id: string; name: string; icon: IconName; tool: string; label: string; value: string; unsure?: boolean };
 
-export function PlatformStory() {
+const TEAMS: Team[] = [
+  { id: 'marketing', name: 'Marketing', icon: 'megaphone', tool: 'Marketing automation', label: 'Pipeline sourced', value: '$2.1M' },
+  { id: 'sales', name: 'Sales', icon: 'pipeline', tool: 'CRM', label: 'Forecast', value: '$1.8M' },
+  { id: 'operations', name: 'Operations', icon: 'grid', tool: 'Spreadsheets', label: 'Booked', value: '$1.6M' },
+  { id: 'leadership', name: 'Leadership', icon: 'kpi', tool: 'Board deck', label: 'Q3 revenue', value: 'Which one?', unsure: true },
+];
+
+// The capability blocks, left to right. Block k lights at phase 4 + k.
+const BLOCKS: { name: string; icon: IconName; event: string; steps?: IconName[] }[] = [
+  { name: 'Data', icon: 'database', event: 'Lead scored 82' },
+  { name: 'Operations', icon: 'workflow', event: 'Meeting booked', steps: ['mail', 'messages', 'calendar'] },
+  { name: 'Whiteboard', icon: 'component', event: 'Custom approval passed' },
+  { name: 'Analytics', icon: 'chart-columns', event: 'Forecast +$48k' },
+];
+
+// What the Integration capability connects (seed/v2/modules.ts). Each one
+// lights when the work first uses it.
+const INTEGRATIONS: { name: string; icon: IconName; phase: number }[] = [
+  { name: 'Gmail', icon: 'mail', phase: 2 },
+  { name: 'Outlook', icon: 'mail', phase: 2 },
+  { name: 'Enrichment', icon: 'database', phase: 4 },
+  { name: 'Google Calendar', icon: 'calendar', phase: 5 },
+  { name: 'API', icon: 'webhook', phase: 6 },
+  { name: 'CRM sync', icon: 'sync', phase: 7 },
+];
+
+const OUTCOMES: { word: string; icon: IconName; text: string }[] = [
+  { word: 'Autonomous', icon: 'automation', text: 'Routine steps run by rule' },
+  { word: 'Accelerated', icon: 'accelerate', text: 'Every team moves on one record' },
+  { word: 'Amplified', icon: 'ai-insight', text: 'Intelligence names the next step' },
+];
+
+const on = (v: boolean): '' | undefined => (v ? '' : undefined);
+const vars = (v: Record<string, number>): CSSProperties => v as CSSProperties;
+
+function Packets({ show }: { show: boolean }): ReactElement | null {
+  if (!show) return null;
+  return (
+    <>
+      {[0, 1, 2].map((k) => (
+        <i key={k} className="ws-pstory__pk" style={vars({ '--k': k })} />
+      ))}
+    </>
+  );
+}
+
+function RevenueBody({ scene }: { scene: number }): ReactElement {
+  return (
+    <>
+      <p className="ws-pstory__rev-name">Revenue</p>
+      <p className="ws-pstory__rev-notes">
+        <span data-show={on(scene === 0)}>What every team works toward</span>
+        <span data-show={on(scene === 1)}>Four teams, four numbers</span>
+        <span data-show={on(scene === 2 || scene === 3)}>
+          One number: <b>$1.42M</b>
+        </span>
+      </p>
+      <ul className="ws-pstory__outcomes">
+        {OUTCOMES.map((o, k) => (
+          <li key={o.word} className="ws-pstory__outcome" style={vars({ '--k': k })}>
+            <Icon name={o.icon} size={16} className="ws-pstory__outcome-icon" />
+            <span className="ws-pstory__outcome-word">{o.word}</span>
+            <span className="ws-pstory__outcome-text">{o.text}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+export function PlatformStory(): ReactElement {
   // Server render and no-JS: the finished state.
-  const [t, setT] = useState(END);
+  const [done, setDone] = useState(true);
+  const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
-  // Bumped on every jump so one-shot keyframes (dot, sweep) restart.
+  // Bumped on every jump so the timer restarts from the new `t`.
   const [run, setRun] = useState(0);
-  const reduced = useRef(false);
-  // The clock only runs while the figure is on screen and the tab is visible.
-  const root = useRef<HTMLElement>(null);
   const [inView, setInView] = useState(true);
+  // Stage width in px, for the Revenue box's scale in the first two scenes.
+  const [sw, setSw] = useState<number | null>(null);
+  const reduced = useRef(false);
+  const root = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
 
   // Before first paint, rewind so the finished state never flashes.
   useLayoutEffect(() => {
     reduced.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced.current) return;
+    setDone(false);
     setT(0);
     // On first load, wait for the intro loader (html[data-intro], about
     // 1.5s). After a client-side navigation, start after 300ms.
@@ -127,22 +163,23 @@ export function PlatformStory() {
   // Turning on reduced motion mid-story jumps to the finished state.
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onChange = () => {
+    const onChange = (): void => {
       reduced.current = mq.matches;
       if (mq.matches) {
         setPlaying(false);
-        setT(END);
+        setDone(true);
       }
     };
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
+  // The clock only runs while the figure is on screen and the tab is visible.
   useEffect(() => {
     const el = root.current;
     if (!el) return;
     let onScreen = true;
-    const update = () => setInView(onScreen && document.visibilityState === 'visible');
+    const update = (): void => setInView(onScreen && document.visibilityState === 'visible');
     const io = new IntersectionObserver(([e]) => {
       onScreen = e.isIntersecting;
       update();
@@ -155,8 +192,16 @@ export function PlatformStory() {
     };
   }, []);
 
-  // `t` follows the clock in 100ms steps, measured from when play started, so
-  // late or throttled ticks never stretch the story.
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setSw(Math.round(e.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // `t` follows the clock in 100ms steps, measured from when play started,
+  // so late or throttled ticks never stretch the story.
   const tRef = useRef(t);
   useEffect(() => {
     tRef.current = t;
@@ -166,206 +211,268 @@ export function PlatformStory() {
     const from = tRef.current;
     const start = performance.now();
     const id = window.setInterval(() => {
-      const n = from + Math.floor((performance.now() - start) / TICK) * TICK;
-      if (n >= END) {
-        setT(END);
-        setPlaying(false);
-      } else {
-        setT(n);
-      }
+      setT(from + Math.floor((performance.now() - start) / TICK) * TICK);
     }, TICK);
     return () => window.clearInterval(id);
   }, [playing, run, inView]);
 
-  const done = t >= END;
-  const step = done ? INTEL : Math.floor(t / STEP);
-  // Has chapter `ch` reached `ms`? Later chapters imply earlier ones.
-  const at = (ch: number, ms = 0) => done || t >= ch * STEP + ms;
-  const active = (ch: number) => !done && step === ch;
-  const paused = !playing && !done;
+  // Everything below is derived from `t`.
+  const lt = t % LOOP;
+  let scene = LAST;
+  if (!done) {
+    for (let i = LAST; i >= 0; i--) {
+      if (lt >= STARTS[i]) {
+        scene = i;
+        break;
+      }
+    }
+  }
+  const ms = done ? SCENES[LAST].ms : lt - STARTS[scene];
+  const phase = scene > CAPS ? FULL : scene < CAPS ? 0 : PHASES.filter((p) => ms >= p).length;
+  const joined = scene >= 2;
+  const fade = !done && lt >= LOOP - FADE;
+  const reset = !done && t >= LOOP && lt < HOLD;
+  const paused = !done && (!playing || !inView);
+  // Platform and capability blocks carry the Lagoon current square. The gold
+  // Revenue box and the team cards carry their own squares (owner decision,
+  // 28 December 2026), set in sections.css.
+  const mark = scene === 2 ? 'platform' : scene === CAPS ? PHASE_MARK[phase] : '';
+  const deal = Math.min(3, Math.max(0, phase - 4));
+  const feeding = !done && (scene === 2 || scene === CAPS);
+  const out = !done && scene === LAST;
 
-  const jump = (i: number) => {
-    setT(reduced.current ? (i + 1) * STEP - TICK : i * STEP);
+  const jump = (i: number): void => {
+    setDone(false);
+    if (reduced.current) {
+      // No motion: show the scene's end state, before the loop fade.
+      setT(STARTS[i] + SCENES[i].ms - 500);
+      setPlaying(false);
+    } else {
+      setT(STARTS[i]);
+      setPlaying(true);
+    }
     setRun((r) => r + 1);
-    setPlaying(!reduced.current);
   };
-  const toggle = () => {
-    if (done) jump(0);
-    else setPlaying((p) => !p);
-  };
-  const control: [IconName, string] = done ? ['rotate-ccw', 'Replay'] : playing ? ['pause', 'Pause'] : ['play', 'Play'];
+  const control: [IconName, string] = playing ? ['pause', 'Pause'] : ['play', 'Play'];
+  const stageVars = sw ? vars({ '--sw': sw }) : undefined;
 
   return (
     <figure
       ref={root}
       className="ws-pstory"
-      data-step={done ? 'done' : step}
+      data-scene={scene}
+      data-joined={on(joined)}
       data-done={on(done)}
       data-paused={on(paused)}
+      data-fade={on(fade)}
+      data-reset={on(reset)}
     >
-      <div className="ws-pstory__stage" aria-hidden="true">
-        {PANELS.map((p) => (
-          <div
-            key={p.team}
-            className={`ws-pstory__panel ws-pstory__panel--${p.team}`}
-            data-on={on(at(p.ch))}
-            data-active={on(active(p.ch))}
-          >
-            <div className="ws-pstory__body">
-              <div className="ws-pstory__head">
-                <span className="ws-pstory__icon">
-                  <Icon name={p.icon} size={16} />
+      <div ref={stage} className="ws-pstory__stage" style={stageVars} aria-hidden="true">
+        {TEAMS.map((tm, i) => (
+          <div key={tm.id} className={`ws-pstory__team ws-pstory__team--${tm.id}`} style={vars({ '--i': i })}>
+            <div className="ws-pstory__team-head">
+              <Icon name={tm.icon} size={16} className="ws-pstory__icon" />
+              <span className="ws-pstory__team-text">
+                <span className="ws-pstory__team-name">{tm.name}</span>
+                <span className="ws-pstory__swap ws-pstory__team-tool">
+                  <span data-show={on(!joined)}>{tm.tool}</span>
+                  <span data-show={on(joined)}>On Revnator</span>
                 </span>
-                <span className="ws-pstory__name">{p.name}</span>
-                <span className="ws-pstory__sub">{p.sub}</span>
-              </div>
-
-              {p.team === 'leadership' ? (
-                <>
-                  <p className="ws-pstory__number" data-on={on(at(p.ch, T.forecast))}>
-                    {at(p.ch, T.forecast) ? '$1.42M' : '$1.37M'}
-                  </p>
-                  <span className="ws-pstory__bars" data-on={on(at(p.ch, T.forecast))}>
-                    <i /><i /><i /><i /><i />
-                  </span>
-                  <p className="ws-pstory__row">
-                    <span>Target</span>
-                    <span>$1.50M</span>
-                  </p>
-                </>
-              ) : (
-                <>
-                  {p.row && (
-                    <p className="ws-pstory__row">
-                      <span>{p.row[0]}</span>
-                      <span>{p.row[1]}</span>
-                    </p>
-                  )}
-                  {p.live && (
-                    <p className="ws-pstory__live">
-                      <span className="ws-pstory__live-name">{p.live.name}</span>
-                      <span className="ws-pstory__tag" data-success={on(Boolean(p.live.success))}>
-                        {p.live.tag}
-                      </span>
-                    </p>
-                  )}
-                </>
-              )}
+              </span>
             </div>
-            <span className="ws-pstory__wire">
-              {active(p.ch) && <i key={run} className="ws-pstory__dot" />}
-            </span>
+            <p className="ws-pstory__team-row">
+              <span className="ws-pstory__swap">
+                <span data-show={on(!joined)}>{tm.label}</span>
+                <span data-show={on(joined)}>Q3 revenue</span>
+              </span>
+              <span className="ws-pstory__swap ws-pstory__val">
+                <span data-show={on(!joined)} data-unsure={on(Boolean(tm.unsure))}>
+                  {tm.value}
+                </span>
+                <span data-show={on(joined)}>$1.42M</span>
+              </span>
+            </p>
           </div>
         ))}
 
-        {/* The platform: one card, four layers. */}
-        <div className="ws-pstory__platform">
+        {/* Desktop: one wire per docked card. Phones and tablets: one feeder. */}
+        {TEAMS.map((tm, i) => (
+          <span key={tm.id} className="ws-pstory__wire" style={vars({ '--i': i })}>
+            <Packets show={feeding} />
+          </span>
+        ))}
+        <span className="ws-pstory__feed">
+          <Packets show={feeding} />
+        </span>
+
+        <div
+          className="ws-pstory__platform"
+          data-on={on(joined)}
+          data-open={on(phase >= 1)}
+          data-active={on(mark === 'platform')}
+        >
           <div className="ws-pstory__platform-head">
             <Logo kind="symbol" height={20} label={null} />
             <span className="ws-pstory__platform-name">Revnator platform</span>
-            <span className="ws-pstory__platform-sub">One revenue platform, four layers</span>
+            <span className="ws-pstory__platform-sub">Built from six capabilities</span>
           </div>
 
-          <div
-            className="ws-pstory__layer ws-pstory__layer--intel"
-            data-on={on(at(INTEL))}
-            data-active={on(active(INTEL))}
-          >
-            <p className="ws-pstory__layer-name">Intelligence</p>
-            <div className="ws-pstory__intel">
-              <div className="ws-pstory__cell">
-                <span className="ws-pstory__mark ws-pstory__mark--ai">
-                  <Icon name="ai" size={16} />
-                </span>
-                <span className="ws-pstory__cell-name">Informs</span>
-                <span className="ws-pstory__cell-text" data-on={on(at(INTEL, T.informs))}>
-                  Call Priya before Thursday. Procurement opened the proposal twice.
-                </span>
-              </div>
-              <div className="ws-pstory__cell">
-                <span className="ws-pstory__mark">
-                  <Icon name="automation" size={16} />
-                </span>
-                <span className="ws-pstory__cell-name">Acts</span>
-                <span className="ws-pstory__cell-text" data-on={on(at(INTEL, T.acts))}>
-                  Meeting brief sent to the account team, by rule.
-                </span>
+          <div className="ws-pstory__stack" style={vars({ '--p': Math.max(0, (phase - 1) / 7) })}>
+            <span className="ws-pstory__spine">
+              <i className="ws-pstory__spine-fill" />
+            </span>
+
+            <div
+              className="ws-pstory__layer ws-pstory__layer--intel"
+              data-on={on(phase >= 8)}
+              data-active={on(mark === 'intel')}
+            >
+              <div className="ws-pstory__layer-in">
+                <p className="ws-pstory__layer-name">Intelligence</p>
+                <div className="ws-pstory__intel">
+                  <div className="ws-pstory__cell">
+                    <span className="rv-tag rv-tag--ai rv-tag--s ws-pstory__cell-name">
+                      <Icon name="ai" size={16} />
+                      Informs
+                    </span>
+                    <span className="ws-pstory__cell-text">Call Maya before Thursday.</span>
+                  </div>
+                  <div className="ws-pstory__cell">
+                    <span className="rv-tag rv-tag--ai rv-tag--s ws-pstory__cell-name">
+                      <Icon name="ai" size={16} />
+                      Acts
+                    </span>
+                    <span className="ws-pstory__cell-text">Meeting brief sent, by rule.</span>
+                  </div>
+                </div>
               </div>
             </div>
-            {active(INTEL) ? (
-              <span key={run} className="ws-pstory__sweep" data-run="" />
-            ) : (
-              <span className="ws-pstory__sweep" />
-            )}
-          </div>
 
-          <div className="ws-pstory__layer">
-            <p className="ws-pstory__layer-name">Capabilities</p>
-            <ul className="ws-pstory__caps">
-              {CAPABILITIES.map((c) => (
-                <li key={c.name} className="ws-pstory__cap" data-on={on(at(c.ch, T.lit))}>
-                  <span className="ws-pstory__cap-name">
-                    <Icon name={c.icon} size={16} />
-                    {c.name}
+            <div className="ws-pstory__layer" data-on={on(phase >= 4)}>
+              <div className="ws-pstory__layer-in">
+                <p className="ws-pstory__layer-name">Capabilities</p>
+                <div className="ws-pstory__caps-wrap">
+                  <ul className="ws-pstory__caps">
+                    {BLOCKS.map((b, k) => (
+                      <li
+                        key={b.name}
+                        className="ws-pstory__cap"
+                        data-on={on(phase >= 4 + k)}
+                        data-active={on(mark === `c${k}`)}
+                        data-steps={on(Boolean(b.steps))}
+                      >
+                        <span className="ws-pstory__cap-name">
+                          <Icon name={b.icon} size={16} />
+                          {b.name}
+                        </span>
+                        {b.steps && (
+                          <span className="ws-pstory__steps">
+                            {b.steps.map((s) => (
+                              <i key={s}>
+                                <Icon name={s} size={16} />
+                              </i>
+                            ))}
+                          </span>
+                        )}
+                        <span className="ws-pstory__cap-event">{b.event}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {[1, 2, 3].map((a) => (
+                    <span key={a} className="ws-pstory__arrow" style={vars({ '--a': a })} data-on={on(phase >= 4 + a)}>
+                      <Icon name="arrow-right" size={16} />
+                    </span>
+                  ))}
+                </div>
+                <div className="ws-pstory__track" style={vars({ '--k': deal })}>
+                  <i className="ws-pstory__track-fill" />
+                  <span className="ws-pstory__ride">
+                    <span className="ws-pstory__deal">
+                      <Icon name="deal" size={16} />
+                      Northwind deal
+                    </span>
                   </span>
-                  <span className="ws-pstory__cap-event" data-on={on(at(c.ch, T.event))}>
-                    {c.event}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
+                </div>
+              </div>
+            </div>
 
-          <div className="ws-pstory__layer">
-            <p className="ws-pstory__layer-name">Shared data model and workflow engine</p>
-            <p className="ws-pstory__record">
-              <Icon name="database" size={16} />
-              <span className="ws-pstory__record-name">Northwind Logistics</span>
-              <span className="ws-pstory__record-note">· one record</span>
-            </p>
-            <ul className="ws-pstory__chips">
-              {PANELS.map((p) => (
-                <li key={p.team} className="ws-pstory__chip" data-on={on(at(p.ch + 1))}>
-                  <Icon name="check" size={16} />
-                  {p.name}
-                </li>
-              ))}
-            </ul>
-          </div>
+            <div className="ws-pstory__layer" data-on={on(phase >= 3)} data-active={on(mark === 'rec')}>
+              <div className="ws-pstory__layer-in">
+                <p className="ws-pstory__layer-name">Shared record</p>
+                <p className="ws-pstory__record">
+                  <Icon name="accounts" size={16} />
+                  <span>Northwind Logistics</span>
+                  <span className="ws-pstory__record-note">· one record</span>
+                </p>
+                <ul className="ws-pstory__tags">
+                  {TEAMS.map((tm) => (
+                    <li key={tm.id} className="rv-tag rv-tag--brand rv-tag--s">
+                      <Icon name="check" size={16} />
+                      {tm.name}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
 
-          <div className="ws-pstory__layer">
-            <p className="ws-pstory__layer-name">Integrations</p>
-            <ul className="ws-pstory__ints">
-              {INTEGRATIONS.map((x) => (
-                <li key={x.name} className="ws-pstory__int" data-on={on(at(x.ch, T.integration))}>
-                  <Icon name={x.icon} size={16} />
-                  {x.name}
-                </li>
-              ))}
-            </ul>
+            <div className="ws-pstory__layer" data-on={on(phase >= 2)} data-active={on(mark === 'int')}>
+              <div className="ws-pstory__layer-in">
+                <p className="ws-pstory__layer-name">Integration</p>
+                <ul className="ws-pstory__ints">
+                  {INTEGRATIONS.map((x) => (
+                    <li key={x.name} className="ws-pstory__int" data-on={on(phase >= x.phase)}>
+                      <Icon name={x.icon} size={16} />
+                      {x.name}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="ws-pstory__hub">
+              <Logo kind="symbol" height={88} label={null} />
+              <p className="ws-pstory__hub-name">Revnator</p>
+              <p className="ws-pstory__hub-text">Four teams, one platform, one record</p>
+            </div>
           </div>
+        </div>
+
+        <span className="ws-pstory__out">
+          <Packets show={out} />
+        </span>
+
+        <div
+          className="ws-pstory__rev"
+          data-on={on(scene > 0 || ms >= 300)}
+          data-open={on(scene === LAST)}
+        >
+          <RevenueBody scene={scene} />
+        </div>
+        {/* Phones and tablets: holds Revenue's tallest size so nothing below jumps. */}
+        <div className="ws-pstory__rev ws-pstory__rev--ghost" data-open="">
+          <RevenueBody scene={LAST} />
         </div>
       </div>
 
       <div className="ws-pstory__controls">
-        <button type="button" className="ws-pstory__play" onClick={toggle}>
+        <button type="button" className="ws-pstory__play" onClick={() => setPlaying((p) => !p)}>
           <Icon name={control[0]} size={16} />
           {control[1]}
         </button>
-        <ol className="ws-pstory__tabs" aria-label="Explainer chapters">
-          {CHAPTERS.map((c, i) => {
-            const p = Math.min(1, Math.max(0, (t - i * STEP) / STEP));
+        <ol className="ws-pstory__tabs" aria-label="Explainer scenes">
+          {SCENES.map((s, i) => {
+            const p = done || i < scene ? 1 : i > scene ? 0 : ms / s.ms;
             return (
-              <li key={c.name}>
+              <li key={s.name}>
                 <button
                   type="button"
                   className="ws-pstory__tab"
-                  aria-current={!done && i === step ? 'step' : undefined}
+                  aria-current={i === scene ? 'step' : undefined}
                   onClick={() => jump(i)}
                 >
-                  <span className="ws-pstory__tab-name">{c.name}</span>
+                  <span className="ws-pstory__tab-name">{s.name}</span>
                   <span className="ws-pstory__tab-bar" aria-hidden="true">
-                    <i style={{ transform: `scaleX(${p})` }} />
+                    <i style={vars({ '--p': Math.min(1, p) })} />
                   </span>
                 </button>
               </li>
@@ -374,14 +481,16 @@ export function PlatformStory() {
         </ol>
       </div>
       <p className="ws-pstory__caption" aria-hidden="true">
-        {done ? DONE_CAPTION : CHAPTERS[step].caption}
+        {done ? DONE_CAPTION : SCENES[scene].caption}
       </p>
 
       <figcaption className="rv-visually-hidden">
-        How the Revnator platform works, following an example account, Northwind Logistics. The platform has four
-        layers: integrations bring data in; a shared data model and workflow engine keep one record for every team;
-        capabilities (data, orchestration, operations and analytics) do the work; and intelligence reads across all of
-        it. {CHAPTERS.map((c) => `${c.name}: ${c.caption}`).join(' ')} {DONE_CAPTION}
+        How Revnator works, following an example account, Northwind Logistics.{' '}
+        {SCENES.map((s) => s.caption).join(' ')} The platform has four layers. Integration connects Gmail, Outlook, Google
+        Calendar, enrichment providers, your CRM and your own systems through the API and webhooks. A shared data model and workflow engine keep one record
+        for every team. The capabilities do the work: Data scores the lead, Operations runs the follow-up and books the
+        meeting, Whiteboard adds your own approval step, and Analytics updates the forecast. Intelligence reads every layer,
+        informs people and acts within your rules. {DONE_CAPTION}
       </figcaption>
     </figure>
   );

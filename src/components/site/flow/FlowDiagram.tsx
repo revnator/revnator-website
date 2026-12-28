@@ -71,13 +71,14 @@ export function FlowDiagram({ stage, focus, tone = 'on-dark' }: Props) {
         <ol className="ws-flow__lanes">
           {LANES.map((lane) => (
             <li key={lane.key} className="ws-flow__lane" data-on={at(lane.stage) || undefined}>
-              <span className="ws-flow__wire" />
               <p className="ws-flow__label">{lane.label}</p>
               <ul className="ws-flow__nodes">
-                {lane.nodes.map((k) => {
+                {lane.nodes.map((k, i) => {
                   const n = node(k)
                   return (
                     <li key={k} className="ws-flow__node" data-own={k === 'own-data' || undefined} {...state(k, lane.stage)}>
+                      {/* The wire from the previous lane meets the middle of this lane's first box. */}
+                      {i === 0 && <span className="ws-flow__wire" />}
                       <span className="ws-flow__node-name">
                         <Icon name={n.icon} size={16} />
                         {n.label}
@@ -87,6 +88,8 @@ export function FlowDiagram({ stage, focus, tone = 'on-dark' }: Props) {
                   )
                 })}
               </ul>
+              {/* Each lane drops a line from its last box into Reports. */}
+              <span className="ws-flow__drop" />
             </li>
           ))}
         </ol>
@@ -122,7 +125,9 @@ export function FlowDiagram({ stage, focus, tone = 'on-dark' }: Props) {
       <p className="ws-flow__result" data-on={at(intel) || undefined}>
         <Icon name="accelerate" size={20} />
         <span>
-          <strong>Revenue</strong> · autonomous, accelerated, amplified
+          <strong>Revenue</strong>
+          <span className="ws-flow__result-sep"> · </span>
+          <span className="ws-flow__result-gold">autonomous, accelerated, amplified</span>
         </span>
       </p>
     </div>

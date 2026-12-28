@@ -282,7 +282,8 @@ async function seedCollections(payload: Payload) {
       storySections: r.sections?.map((s: { eyebrow?: string; title: string; text: string }) => ({ ...s, points: [] })),
       quote: r.quote,
       downloadUrl: r.file ?? undefined,
-      // Customer stories are unverified drafts in v2, so they stay hidden.
+      // Customer stories and the two research reports carry unverified
+      // figures, so they stay hidden until real numbers replace them.
       isPublished: !r.draft,
       publishedAt: new Date('2026-01-15').toISOString(),
     })
@@ -497,19 +498,28 @@ const hero = (title: string, lead: string, actions = betaDemo, eyebrow?: string)
   settings: set(),
 })
 
-/** The early-access steps. Every closing offers the same thing, because the offer is the same. */
+/** The early-access steps. Shown only where signing up is the page's main job. */
 const BETA_STEPS = list([
   'Sign up for the beta',
   'A 30-minute call to map your revenue process',
   'Your workspace, set up with your own data',
 ])
 
-const closing = (title: string, lead = 'Revnator is in early access. Sign up and we set up your workspace with you.'): Block => ({
+/**
+ * A closing with `steps` renders as the dark field with the numbered steps
+ * (home, pricing). Without steps it renders as the light end band, so the
+ * dark closing keeps its weight where it matters.
+ */
+const closing = (
+  title: string,
+  lead = 'Revnator is in early access. Sign up and we set up your workspace with you.',
+  steps = false,
+): Block => ({
   blockType: 'closing',
   title,
   lead,
   actions: betaDemo,
-  offer: BETA_STEPS,
+  offer: steps ? BETA_STEPS : [],
   settings: set(),
 })
 
@@ -633,7 +643,7 @@ function pages(
           },
           'sunken',
         ),
-        closing('Run your revenue on one platform'),
+        closing('Run your revenue on one platform', undefined, true),
       ],
     },
     {
@@ -759,27 +769,15 @@ function pages(
       title: 'About',
       description: 'Revnator is the revenue accelerator platform for lean teams. We build for the people who generate revenue.',
       layout: [
-        hero(
-          'Every business runs on revenue',
-          'Profit and loss follow from it. So we build for the people who generate it: marketing, sales, partnerships, operations and customer success.',
-          [],
-        ),
-        {
-          blockType: 'statement',
-          head: head({ title: 'Revenue software for lean teams' }),
-          statement:
-            'Revnator helps lean teams grow revenue by putting data, operations and analytics in one platform, with intelligence that works alongside people.',
-          text: 'Revenue is sales volume multiplied by price. Volume comes from marketing, sales, partnerships and customer success. It rises with operational efficiency, which shortens the sales cycle, and with better support, which brings retention, upsell and referrals. Revnator gives each of those teams the same record to work from, so the effort of one adds to the others.',
-          art: 'revenueEquation',
-          settings: set(),
-        },
+        // No dark hero here: the story is the page, so the timeline opens it
+        // and its heading becomes the h1.
         {
           blockType: 'cards',
           style: 'timeline',
           columns: '3',
           head: head({
-            title: 'Why we started Revnator, and where it is going',
-            lead: 'The revenue tools we used were bloated, expensive and built for IT departments, not for the people closing deals.',
+            title: 'Every business runs on revenue, so we build for the people who generate it',
+            lead: 'The revenue tools we used were bloated, expensive and built for IT departments, not for the people closing deals. This is how Revnator started, and where it is going.',
           }),
           items: [...story.slice(0, 2), ...milestones.slice(3)].map((m) => ({
             kicker: m.when,
@@ -787,7 +785,16 @@ function pages(
             text: m.text,
             current: Boolean((m as { current?: boolean }).current),
           })),
-          settings: set('sunken', 'story'),
+          settings: set('default', 'story'),
+        },
+        {
+          blockType: 'statement',
+          head: head({ title: 'Revenue software for lean teams' }),
+          statement:
+            'Revnator helps lean teams grow revenue by putting data, operations and analytics in one platform, with intelligence that works alongside people.',
+          text: 'Revenue is sales volume multiplied by price. Volume comes from marketing, sales, partnerships and customer success. It rises with operational efficiency, which shortens the sales cycle, and with better support, which brings retention, upsell and referrals. Revnator gives each of those teams the same record to work from, so the effort of one adds to the others.',
+          art: 'revenueEquation',
+          settings: set('sunken'),
         },
         {
           blockType: 'cards',
@@ -818,15 +825,14 @@ function pages(
     {
       slug: 'pricing',
       title: 'Pricing',
-      metaTitle: 'Planned pricing',
-      description: 'Revnator is in early access. These are the plans we plan to offer at general availability, from free for one user to $55 per user a month.',
+      metaTitle: 'Pricing',
+      description: 'Revnator plans, from Free for one user to Pro at $55 per user a month. Priced per user, with 20% off annual billing.',
       layout: [
         {
           blockType: 'pricingPlans',
           head: head({
-            eyebrow: 'Planned pricing',
             title: 'Pay as the team grows',
-            lead: 'Revnator is in early access. These are the plans we expect to offer at general availability. Sign up for the beta to use it now.',
+            lead: 'Priced per user, per month. Move up a plan when the team grows, and keep the same records.',
           }),
           annualDiscount: annualDiscount * 100,
           plans: plans.map((p) => ({
@@ -838,7 +844,7 @@ function pages(
             features: list(p.features),
             cta: { label: p.cta.label, href: p.cta.href === 'beta' ? BETA : DEMO },
           })),
-          note: 'Planned prices in USD, per user per month.',
+          note: 'Prices in USD, per user per month.',
           settings: set(),
         },
         {
@@ -868,7 +874,7 @@ function pages(
           settings: set(),
         },
         faq('Questions', `Something else? Write to ${EMAIL.sales}.`, pricingFaq, 'sunken'),
-        closing('Use Revnator before the plans start', 'Beta teams shape the product and get set up with our help.'),
+        closing('Pick a plan, and we set it up with you', 'A call to map your revenue process, then your workspace with your own data in it.', true),
       ],
     },
     {
@@ -912,6 +918,8 @@ function pages(
       title: agencies.title,
       description: agencies.lead,
       layout: [
+        // Agencies get their own shape: a plain hero, the three workflows as
+        // alternating rows, then the client lifecycle as a process flow.
         {
           ...hero(
             'The revenue platform for client-first agencies',
@@ -919,29 +927,19 @@ function pages(
             [btn('Sign up for beta', BETA), btn('Talk to our team', DEMO, 'outline')],
             'Solutions · Agencies',
           ),
+          showArt: false,
           highlights: list(agencies.kinds),
         } as Block,
         {
-          blockType: 'cards',
-          style: 'icon',
-          columns: '3',
+          blockType: 'pointRows',
           head: head({ title: 'Three workflows, one workspace', lead: `Built for ${agencies.kinds.join(', ').toLowerCase()}.` }),
-          items: agencies.workflows.map((w) => ({ icon: w.icon, title: w.title, text: w.text, tag: w.tag })),
+          rows: agencies.workflows.map((w) => ({ eyebrow: w.tag, title: w.title, text: w.text, points: list(w.points) })),
           settings: set(),
         },
         {
-          blockType: 'cards',
-          style: 'numbered',
-          columns: '5',
+          blockType: 'flow',
           head: head({ title: 'From first email to renewal', lead: 'One workspace handles every stage of a client relationship.' }),
-          items: agencies.steps.map((s) => {
-            const f = features.find((x) => x.slug === s.feature)
-            return {
-              title: s.title,
-              text: s.text,
-              link: f ? { label: f.name, href: `/platform/${moduleSlug(f.slug)}` } : undefined,
-            }
-          }),
+          steps: agencies.steps.map((s) => ({ title: s.title, text: s.text, icon: s.icon, who: s.who })),
           settings: set('sunken'),
         },
         {

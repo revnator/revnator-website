@@ -61,7 +61,7 @@ export const story = [
 export const beliefs = [
   { title: 'Speed over scope', text: 'We would rather ship ten great features than a hundred average ones. Every feature has to earn its place.' },
   { title: 'Built for users, not buyers', text: 'Many CRMs are designed to win over procurement. We design for the person who opens the app every morning.' },
-  { title: 'Honest about where we are', text: 'Revnator is in early access. We publish the prices we plan to charge, and we say what is live and what is not.' },
+  { title: 'Honest about where we are', text: 'Revnator is in early access. We say what is live and what is not, and we publish our prices.' },
 ];
 
 export const founder = {

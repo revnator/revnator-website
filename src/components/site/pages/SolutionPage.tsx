@@ -1,39 +1,99 @@
 import Link from 'next/link'
 
 import type { Solution } from '@/payload-types'
-import { listText } from '@/lib/v2/data'
 
 import { Icon } from '../Icon'
+import { Illustration, shotFor } from '../Illustration'
 import { Closing, HeroActions, PageHero } from '../sections'
 
 type Props = { solution: Solution; others: Solution[] }
 
-/** /solutions/<team>: what one team gets from Revnator. */
-export function SolutionPage({ solution: t, others }: Props) {
+/**
+ * /solutions/<team>: what one team gets from Revnator.
+ * Its own structure: the hero shows what the team brings into the shared
+ * record, then the team's jobs as one connected track with its main screen,
+ * the before and after, and a compact list of the other teams.
+ */
+export function SolutionPage({ solution: t, others }: Props): React.ReactElement {
   const team = t.name.toLowerCase()
-  const brings = (t.brings ?? []).map((b) => b.text.toLowerCase())
+  const brings = t.brings ?? []
   const problems = t.problems ?? []
   const jobs = t.jobs ?? []
+  const jobCaps = jobs
+    .map((j) => (typeof j.capability === 'object' && j.capability ? j.capability : null))
+    .filter((cap, i, all): cap is NonNullable<typeof cap> => cap !== null && all.findIndex((x) => x?.slug === cap.slug) === i)
+
+  const flow =
+    brings.length > 0 ? (
+      <figure className="ws-brings">
+        <figcaption className="ws-brings__label">What {team} brings in</figcaption>
+        <ul>
+          {brings.map((b) => (
+            <li key={b.id ?? b.text}>{b.text}</li>
+          ))}
+        </ul>
+        <span className="ws-brings__arrow" aria-hidden="true">
+          <Icon name="arrow-right" size={20} />
+        </span>
+        <p className="ws-brings__record">
+          <Icon name="database" size={20} />
+          One shared record
+          <span>
+            {others.length ? `Seen by ${others.map((o) => o.name.toLowerCase()).join(', ')}` : 'Seen by every team'}
+          </span>
+        </p>
+      </figure>
+    ) : undefined
 
   return (
     <>
-      <PageHero eyebrow={`Solutions · ${t.name}`} title={t.gets} lead={t.lead}>
+      <PageHero eyebrow={`For ${team}`} title={t.gets} lead={t.lead} aside={flow}>
         <HeroActions />
       </PageHero>
 
+      {jobs.length > 0 && (
+        <section className="ws-section" aria-labelledby="jobs-title">
+          <div className="ws-wrap">
+            <div className="ws-head">
+              <h2 id="jobs-title" className="ws-h2">
+                How {team} works in Revnator
+              </h2>
+            </div>
+            <ol className="ws-track" style={{ '--n': jobs.length } as React.CSSProperties}>
+              {jobs.map((j, i) => (
+                <li key={j.id ?? j.name}>
+                  <span className="ws-track__n" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <h3 className="ws-h4">{j.name}</h3>
+                  <p className="ws-small">{j.text}</p>
+                </li>
+              ))}
+            </ol>
+            {/* One link per capability: several jobs often share one, and the
+                same link under each step didn't tell them apart. */}
+            {jobCaps.length > 0 && (
+              <p className="ws-track__caps">
+                <span>Runs on</span>
+                {jobCaps.map((cap) => (
+                  <Link key={cap.slug} className="ws-more" href={`/platform/${cap.slug}`}>
+                    {cap.name} <Icon name="arrow-right" size={16} />
+                  </Link>
+                ))}
+              </p>
+            )}
+            <Illustration className="ws-track__shot" shot={shotFor('team', t.slug)} />
+          </div>
+        </section>
+      )}
+
       {problems.length > 0 && (
-        <section className="ws-section" aria-labelledby="ba-title">
+        <section className="ws-section ws-section--sunken" aria-labelledby="ba-title">
           <div className="ws-wrap ws-split">
             <div className="ws-head">
               <h2 id="ba-title" className="ws-h2">
                 What changes for {team}
               </h2>
-              {brings.length > 0 && (
-                <p className="ws-lead">
-                  {t.name} brings {listText(brings)} into Revnator. Every other team sees it on the same
-                  record.
-                </p>
-              )}
             </div>
             <div
               className="ws-compare ws-compare--stack"
@@ -70,62 +130,22 @@ export function SolutionPage({ solution: t, others }: Props) {
         </section>
       )}
 
-      {jobs.length > 0 && (
-        <section className="ws-section ws-section--sunken" aria-labelledby="jobs-title">
-          <div className="ws-wrap">
-            <div className="ws-head">
-              <h2 id="jobs-title" className="ws-h2">
-                {jobs.length === 4 ? 'Four jobs, one platform' : 'The jobs, on one platform'}
-              </h2>
-            </div>
-            <ol className={`ws-cells ws-cols-${Math.min(Math.max(jobs.length, 2), 4)} ws-numbered`}>
-              {jobs.map((j, i) => {
-                const cap = typeof j.capability === 'object' && j.capability ? j.capability : null
-                return (
-                  <li key={j.id ?? j.name}>
-                    <p className="ws-how__n">{String(i + 1).padStart(2, '0')}</p>
-                    <h3 className="ws-h3">{j.name}</h3>
-                    <p className="ws-body">{j.text}</p>
-                    {cap && (
-                      <Link className="ws-more" href={`/platform/${cap.slug}`}>
-                        {cap.name} <Icon name="arrow-right" size={16} />
-                      </Link>
-                    )}
-                  </li>
-                )
-              })}
-            </ol>
-          </div>
-        </section>
-      )}
-
       {others.length > 0 && (
-        <section className="ws-section" aria-labelledby="other-title">
-          <div className="ws-wrap">
-            <div className="ws-head">
-              <h2 id="other-title" className="ws-h2">
-                The teams you work with use it too
-              </h2>
-            </div>
-            <ul className="ws-cells ws-cols-3 ws-others">
+        <nav className="ws-related ws-wrap" aria-label="Other teams">
+          <div className="ws-related__group">
+            <p className="ws-related__label">The teams you work with use it too</p>
+            <ul>
               {others.map((o) => (
                 <li key={o.slug}>
-                  <Link href={`/solutions/${o.slug}`} className="ws-team">
-                    <span className="ws-team__icon">
-                      <Icon name={o.icon} size={24} />
-                    </span>
-                    <span className="ws-team__role">{o.role}</span>
-                    <h3 className="ws-h3">{o.name}</h3>
-                    <p className="ws-small">{o.gets}</p>
-                    <span className="ws-more">
-                      For {o.name.toLowerCase()} <Icon name="arrow-right" size={16} />
-                    </span>
+                  <Link href={`/solutions/${o.slug}`}>
+                    <Icon name={o.icon} size={16} />
+                    {o.name}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
-        </section>
+        </nav>
       )}
 
       <Closing title={`Put ${team} on the same revenue platform`} />

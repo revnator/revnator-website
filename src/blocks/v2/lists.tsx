@@ -15,7 +15,7 @@ import { icons } from '@/design-system/icons'
 import { ContactForm } from '@/components/site/contact/ContactForm'
 import { Icon } from '@/components/site/Icon'
 import { Plans } from '@/components/site/pricing/Plans'
-import { CapabilityTiles, ModuleTiles } from '@/components/site/sections'
+import { CapabilityTiles, ModuleIndex, ModuleTiles } from '@/components/site/sections'
 import { getCapabilities, getSolutions } from '@/lib/v2/data'
 import { sectionIcon } from '@/lib/v2/docs'
 import { getLegalDocs, legalIcon } from '@/lib/v2/legal'
@@ -52,12 +52,24 @@ export async function CapabilityTilesSection({ block: b, ctx }: P<CapabilityTile
 
 export async function ModuleCardsSection({ block: b, ctx }: P<ModuleCardsBlock>) {
   const chosen = populated<Module>(b.modules).filter((m) => m.isPublished !== false)
-  const items = chosen.length ? chosen : await getModules()
-  if (!items.length) return null
+  if (chosen.length) {
+    return (
+      <Section settings={b.settings} labelledBy={labelId(b.head, ctx)}>
+        <Head head={b.head} ctx={ctx} />
+        <ModuleTiles items={chosen} />
+      </Section>
+    )
+  }
+  // The full list follows the platform's own hierarchy: one row per capability,
+  // its modules listed beside it, instead of twelve equal cards.
+  const [modules, capabilities] = await Promise.all([getModules(), getCapabilities()])
+  if (!modules.length) return null
+  const capId = (m: Module) => (typeof m.capability === 'object' && m.capability ? m.capability.id : m.capability)
+  const groups = capabilities.map((c) => ({ capability: c, modules: modules.filter((m) => capId(m) === c.id) }))
   return (
     <Section settings={b.settings} labelledBy={labelId(b.head, ctx)}>
       <Head head={b.head} ctx={ctx} />
-      <ModuleTiles items={items} />
+      <ModuleIndex groups={groups} heading={itemHeading(b.head, ctx)} />
     </Section>
   )
 }

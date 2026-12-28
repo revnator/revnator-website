@@ -8,25 +8,31 @@ type Props = {
   language?: string
 }
 
+// Light code surface on the sunken Stone neutral, matching `.ws-prose pre`.
+// The GitHub light theme keeps token colours above 4.5:1 on that surface.
 export const Code: React.FC<Props> = ({ code, language = '' }) => {
   if (!code) return null
 
   return (
-    <Highlight code={code} language={language} theme={themes.vsDark}>
+    <Highlight code={code} language={language} theme={themes.github}>
       {({ getLineProps, getTokenProps, tokens }) => (
-        <pre className="bg-black p-4 border text-xs border-border rounded overflow-x-auto">
-          {tokens.map((line, i) => (
-            <div key={i} {...getLineProps({ className: 'table-row', line })}>
-              <span className="table-cell select-none text-right text-white/25">{i + 1}</span>
-              <span className="table-cell pl-4">
-                {line.map((token, key) => (
-                  <span key={key} {...getTokenProps({ token })} />
-                ))}
-              </span>
-            </div>
-          ))}
+        <div className="ws-code">
           <CopyButton code={code} />
-        </pre>
+          <pre className="ws-code__pre">
+            {tokens.map((line, i) => (
+              <div key={i} {...getLineProps({ className: 'ws-code__line', line })}>
+                <span className="ws-code__n" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <span>
+                  {line.map((token, key) => (
+                    <span key={key} {...getTokenProps({ token })} />
+                  ))}
+                </span>
+              </div>
+            ))}
+          </pre>
+        </div>
       )}
     </Highlight>
   )

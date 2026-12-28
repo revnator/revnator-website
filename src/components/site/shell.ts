@@ -107,14 +107,11 @@ export const nav: NavItem[] = [
   {
     label: 'Resources',
     menu: [
+      // The blog has its own item in the bar, so this menu holds the library only.
       {
         title: 'Learn',
-        links: [
-          { label: 'Blog', href: '/blog', text: 'Practical guides on marketing, sales, pipeline and forecasting.', icon: 'file-text' },
-          typeLink('webinars'),
-        ],
+        links: [typeLink('ebooks'), typeLink('whitepapers'), typeLink('templates'), typeLink('webinars')],
       },
-      { title: 'Download', links: [typeLink('ebooks'), typeLink('whitepapers'), typeLink('templates')] },
       {
         title: 'Help',
         links: [
@@ -127,6 +124,7 @@ export const nav: NavItem[] = [
     feature: { eyebrow: 'Ebook', title: 'The 2026 cold email playbook', href: '/resources/ebooks/cold-email-playbook' },
     overview: { label: 'All resources', href: '/resources' },
   },
+  { label: 'Blog', href: '/blog' },
   {
     label: 'Company',
     menu: [
@@ -165,7 +163,6 @@ export const footer: FooterColumn[] = [
     title: 'Resources',
     links: [
       { label: 'All resources', href: '/resources' },
-      { label: 'Blog', href: '/blog' },
       ...(Object.keys(resourceTypes) as (keyof typeof resourceTypes)[]).map((t) => ({
         label: resourceTypes[t].label,
         href: `/resources/${t}`,
@@ -179,6 +176,8 @@ export const footer: FooterColumn[] = [
     links: [
       { label: 'About', href: '/about' },
       { label: 'Pricing', href: '/pricing' },
+      // The blog has its own header item, so it sits beside the newsroom here.
+      { label: 'Blog', href: '/blog' },
       { label: 'Newsroom', href: '/news' },
       { label: 'Contact', href: '/contact' },
     ],

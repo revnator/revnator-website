@@ -103,6 +103,27 @@ export function PageHero({ block: b, ctx }: P<PageHeroBlock>) {
 export function Closing({ block: b, ctx }: P<ClosingBlock>) {
   const titleId = `${ctx.id}-title`
   const offer = b.offer ?? []
+  const H = ctx.first ? 'h1' : 'h2'
+  // Without numbered steps the closing is a light end band. The dark field with
+  // the steps is kept for pages whose main job is the sign-up (home, pricing),
+  // so it still registers when a visitor reaches it.
+  if (offer.length === 0) {
+    return (
+      <section className="ws-section ws-endband" aria-labelledby={titleId}>
+        <div className="ws-wrap">
+          <div className="ws-endband__head">
+            <div className="ws-head">
+              <H id={titleId} className="ws-h2">
+                {b.title}
+              </H>
+              {b.lead && <p className="ws-lead">{b.lead}</p>}
+            </div>
+            <Actions actions={b.actions} />
+          </div>
+        </div>
+      </section>
+    )
+  }
   return (
     <section className="ws-closing ws-field ws-field--cover" aria-labelledby={titleId}>
       <div className="ws-wrap ws-closing__inner">
@@ -268,10 +289,11 @@ export function Cards({ block: b, ctx }: P<CardsBlock>) {
   }
 
   if (style === 'timeline') {
+    const H = itemHeading(b.head, ctx)
     return (
       <Section settings={b.settings} labelledBy={labelledBy}>
         <Head head={b.head} ctx={ctx} />
-        <ol className="ws-milestones">
+        <ol className="ws-milestones" style={{ ['--n' as string]: Math.min(items.length, 6) }}>
           {items.map((c, i) => (
             <li
               key={c.id ?? c.title}
@@ -283,7 +305,7 @@ export function Cards({ block: b, ctx }: P<CardsBlock>) {
                 {c.kicker}
                 {c.current && <span className="rv-tag rv-tag--s rv-tag--brand">Now</span>}
               </p>
-              <h3 className="ws-h4">{c.title}</h3>
+              <H className="ws-h4">{c.title}</H>
               {c.text && <p className="ws-small">{c.text}</p>}
             </li>
           ))}

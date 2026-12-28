@@ -4,8 +4,8 @@
     "type": "ebooks",
     "featured": true,
     "title": "The 2026 cold email playbook",
-    "summary": "How to write cold emails that get replies: templates, sequence structures and deliverability, as used by high-performing SDR teams.",
-    "intro": "Cold email is the cheapest way to build B2B pipeline when it is done well. This playbook covers the strategies, templates and tools that top SDR teams use to reach reply rates above 25%.",
+    "summary": "How to write cold emails that get replies: templates, sequence structures and deliverability for teams that run their own outbound.",
+    "intro": "Cold email is the cheapest way to build B2B pipeline when it is done well. This playbook covers the strategies, templates and settings that get cold email read and answered.",
     "meta": ["By the Revnator team", "45 pages", "20 min read"],
     "inside": [
       "Subject lines that get opened",
@@ -35,6 +35,7 @@
   {
     "slug": "state-of-sales-tools-2026",
     "type": "whitepapers",
+    "draft": true,
     "title": "The state of sales tools 2026",
     "summary": "A survey of 500 sales teams on how they buy, use and feel about their tools, and why the market is ready to consolidate.",
     "intro": "We surveyed 500 sales teams to understand how they buy, use and feel about their sales tools. The results show a market ready for consolidation.",
@@ -58,6 +59,7 @@
   {
     "slug": "ai-in-sales-report",
     "type": "whitepapers",
+    "draft": true,
     "title": "AI in sales: what actually works in 2026",
     "summary": "Which uses of AI move the numbers for B2B sales teams, and which ones don't.",
     "intro": "Most B2B sales teams have tried AI tools. Far fewer can show a return. This report separates the uses of AI that move the numbers from the ones that don't.",
@@ -98,7 +100,7 @@
     "title": "Cold email sequence: five-step follow-up",
     "summary": "A five-email sequence with subject line variants, personalisation notes and a sending schedule.",
     "intro": "A five-email sequence with subject line variants, notes on personalisation and a recommended sending schedule.",
-    "bestFor": "SDRs running outbound to mid-market SaaS companies",
+    "bestFor": "Sales reps running outbound to mid-market SaaS companies",
     "preview": "Subject: {{first_name}}, quick question about {{company}}\n\nHi {{first_name}},\n\nI noticed {{company}} is growing fast in {{industry}}. Teams like yours often struggle with [pain point].\n\nWe built Revnator to solve this: one platform for contacts, sequences, pipeline and analytics.\n\nWould a 15-minute call this week make sense?\n\nBest,\n{{sender_name}}",
     "inside": [
       "Five emails: introduction, follow-up, added value, social proof and break-up",
@@ -128,8 +130,8 @@
     "slug": "cold-email-masterclass",
     "type": "webinars",
     "title": "Cold email masterclass: from zero to pipeline",
-    "summary": "The frameworks top SDRs use to build pipeline from nothing, with a live teardown of real campaigns.",
-    "intro": "The frameworks top SDRs use to build pipeline from nothing. Recorded live, with audience questions.",
+    "summary": "Frameworks for building pipeline from nothing, with a live teardown of real campaigns.",
+    "intro": "Frameworks for building pipeline from nothing. Recorded live, with audience questions.",
     "meta": ["Recorded 24 April 2026", "45 minutes"],
     "hosts": [{ "name": "Sabareesh S R", "role": "Founder and CEO, Revnator" }],
     "inside": [
