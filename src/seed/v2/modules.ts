@@ -92,7 +92,6 @@ export const modules: Module[] = [
     ],
     outcomes: ['People decide, intelligence does the routine work', 'Every suggestion shows its reasons', 'Your data stays under your control'],
     teams: ['marketing', 'sales', 'operations', 'leadership'],
-    status: 'beta',
   },
   {
     slug: 'integration',
