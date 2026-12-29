@@ -6,7 +6,7 @@
  *   npm run media:copy -- apply   copies the files
  *
  * Settings come from .env.media-copy in the repo root (git-ignored). See
- * .env.media-copy.example for the variables.
+ * the media:copy section of .env.example for the variables.
  *
  * Safety:
  * - It only reads from the source bucket and only writes to the target bucket.
@@ -31,7 +31,7 @@ const apply = process.argv.slice(2).includes('apply')
 const required = (name: string): string => {
   const value = process.env[name]?.trim()
   if (!value) {
-    console.error(`Missing ${name}. Copy .env.media-copy.example to .env.media-copy and fill it in.`)
+    console.error(`Missing ${name}. Add it to .env.media-copy (see the media:copy section of .env.example).`)
     process.exit(1)
   }
   return value

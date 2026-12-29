@@ -9,6 +9,11 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    # Major versions (Next 16, @types/node beyond the Node 20 runtime, graphql 17)
+    # need deliberate upgrade work, so they are done by hand in their own PR.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
     groups:
       # All Payload packages must stay on the same version, so update them together.
       payload:

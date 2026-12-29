@@ -4,6 +4,10 @@
   # fails on schema drift, so a bad migration stops the deploy before anything is published.
   command = "npm ci && npm run migrate && npm run build"
   publish = ".next"
+  # Skip Netlify builds for Dependabot PRs. GitHub CI already lints, type-checks, builds
+  # and migrates a fresh database for them, so a preview would only spend build credits
+  # and run their migrations on the shared dev database. Exit 0 = skip, 1 = build.
+  ignore = "case \"$HEAD\" in dependabot/*) exit 0 ;; *) exit 1 ;; esac"
 
 [build.environment]
   NODE_VERSION = "20"

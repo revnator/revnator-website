@@ -27,7 +27,7 @@ Requires Node 20.9 or later.
 | Command | What it does |
 |---|---|
 | `npm run dev` | Dev server on port 3000. |
-| `npm run build` | Production build, then the sitemap. |
+| `npm run build` | Production build. |
 | `npm run lint` | ESLint. |
 | `npx tsc --noEmit` | Type check. |
 | `npm run generate:types` | Regenerate `src/payload-types.ts` after a schema change. |
