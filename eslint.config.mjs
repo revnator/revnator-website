@@ -41,7 +41,7 @@ const eslintConfig = [
   {
     // revnator-design-system/ is a separate Astro project with its own build.
     // .scratch/ holds git-ignored local working files.
-    ignores: ['.next/', 'next-env.d.ts', 'src/payload-types.ts', 'src/payload-generated-schema.ts', 'revnator-design-system/', '.scratch/'],
+    ignores: ['.next/', 'next-env.d.ts', 'src/payload-types.ts', 'src/payload-generated-schema.ts', 'revnator-design-system/', '.scratch/', '.claude/', '.impeccable/'],
   },
 ]
 

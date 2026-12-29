@@ -171,7 +171,7 @@ Branches: `feature/*`, `fix/*`, `chore/*` → `dev` → `qual` → `main`, throu
 - Every page: title (60 characters), description (160), canonical URL, Open Graph image 1200 × 630, `summary_large_image` Twitter card.
 - Title template `%s | Revnator`; the home page sets its own full title.
 - Structured data: Organization on all pages, Article on blog posts, FAQPage where a FAQ block is present.
-- Sitemap by `next-sitemap` after build. Robots: dev and qual blocked, production open.
+- Sitemap from `src/app/sitemap.ts` (built from Payload, refreshed hourly). Robots from `src/app/robots.ts`: dev, qual and previews blocked, production open.
 - Images through `next/image` with alt text.
 
 ---
@@ -208,7 +208,7 @@ and load the changed pages from the dev server. Report what was checked and what
 
 ```bash
 npm run dev                         # dev server on :3000
-npm run build                       # production build (runs next-sitemap after)
+npm run build                       # production build
 npm run lint                        # ESLint
 npx tsc --noEmit                    # type check
 npm run generate:types              # regenerate src/payload-types.ts

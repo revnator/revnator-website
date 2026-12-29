@@ -16,7 +16,6 @@ import { SiteHeader } from '@/components/site/SiteHeader'
 import { getShell } from '@/lib/v2/shell'
 import { getSiteText } from '@/lib/v2/site'
 import { ErrorTextProvider } from '@/components/site/ErrorText'
-import { Providers } from '@/providers'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
 import { getCachedGlobal } from '@/utilities/getGlobals'
@@ -96,7 +95,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </Script>
           </>
         )}
-        <Providers>
           {/* Only in preview: the bar asks /api/users/me on load, which for ordinary
               visitors meant a serverless call and a database query on every page view. */}
           {isEnabled && <AdminBar adminBarProps={{ preview: true }} />}
@@ -124,7 +122,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </main>
           <SiteFooter footer={shell.footer} />
           <ArtObserver />
-        </Providers>
       </body>
     </html>
   )

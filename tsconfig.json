@@ -43,14 +43,10 @@
     "redirects.js",
     "next-env.d.ts",
     "next.config.js",
-    "next-sitemap.config.cjs",
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",
-    "revnator-design-system",
-    "tests",
-    "tests/**",
-    "playwright.config.ts"
+    "revnator-design-system"
   ]
 }
