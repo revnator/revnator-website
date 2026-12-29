@@ -226,6 +226,8 @@
 .ws-resdetail__form { position: sticky; top: calc(var(--ws-header-h) + var(--rv-space-600)); padding: var(--rv-space-800); background: var(--rv-bg-surface); border: 1px solid var(--rv-border-default); }
 .ws-resdetail__form .ws-form { gap: var(--rv-space-400); }
 .ws-form__submit { width: 100%; }
+/* Turnstile spam check. Its own box becomes the grid item, so a hidden check leaves no gap. */
+.ws-turnstile { display: contents; }
 @media (max-width: 63.99rem) {
   .ws-resdetail { grid-template-columns: minmax(0, 1fr); gap: var(--rv-space-1000); }
   .ws-resdetail__form { position: static; }

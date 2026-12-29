@@ -1,6 +1,6 @@
 'use client'
 
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useRef, useState } from 'react'
 
 import { postLead } from '@/lib/v2/lead'
 import { type FormText, fill } from '@/lib/v2/siteText'
@@ -8,6 +8,7 @@ import { type FormText, fill } from '@/lib/v2/siteText'
 import { Icon } from '../Icon'
 import { Field, PrivacyNote, SubmitButton, checkContact } from '../forms/fields'
 import { Sent } from '../forms/Sent'
+import { TURNSTILE_PENDING, Turnstile, type TurnstileHandle, turnstileEnabled } from '../forms/Turnstile'
 
 // Request form for a gated resource, ported from v2. Submissions go to
 // /api/submit-form, which validates, rate-limits and stores them in Lead
@@ -33,6 +34,8 @@ export function ResourceForm({ resource, formType, title, heading, submit, text 
   const [serverMessage, setServerMessage] = useState<string | null>(null)
   // The download link comes back from the API, so it is never in the page HTML.
   const [file, setFile] = useState<string | null>(null)
+  const [token, setToken] = useState<string | null>(null)
+  const turnstile = useRef<TurnstileHandle>(null)
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -46,6 +49,11 @@ export function ResourceForm({ resource, formType, title, heading, submit, text 
       form.querySelector<HTMLElement>(`[name="${Object.keys(next)[0]}"]`)?.focus()
       return
     }
+    if (turnstileEnabled && !token) {
+      setServerMessage(TURNSTILE_PENDING)
+      setState('error')
+      return
+    }
     setState('sending')
     const r = await postLead({
       formType,
@@ -56,7 +64,9 @@ export function ResourceForm({ resource, formType, title, heading, submit, text 
       teamSize: value('size'),
       subject: title,
       website: String(data.get('website') ?? ''),
+      turnstileToken: token ?? '',
     })
+    turnstile.current?.reset()
     if (!r.ok) {
       setServerMessage(r.message)
       setState('error')
@@ -121,6 +131,7 @@ export function ResourceForm({ resource, formType, title, heading, submit, text 
           ))}
         </select>
       </div>
+      <Turnstile action="resource" onToken={setToken} ref={turnstile} />
       {state === 'error' && (
         <p className="rv-error" role="alert">
           <Icon name="warning" size={16} />

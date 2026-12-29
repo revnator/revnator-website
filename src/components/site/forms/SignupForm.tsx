@@ -1,11 +1,17 @@
 'use client'
 
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useRef, useState } from 'react'
 import Link from 'next/link'
 
 import { Icon } from '@/components/site/Icon'
 import { Field, PrivacyNote, SubmitButton, checkContact } from '@/components/site/forms/fields'
 import { Sent } from '@/components/site/forms/Sent'
+import {
+  TURNSTILE_PENDING,
+  Turnstile,
+  type TurnstileHandle,
+  turnstileEnabled,
+} from '@/components/site/forms/Turnstile'
 import { postLead } from '@/lib/v2/lead'
 import { type FormText, fill, splitAt } from '@/lib/v2/siteText'
 
@@ -18,6 +24,8 @@ export function SignupForm({ text, salesEmail }: { text: FormText; salesEmail: s
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [email, setEmail] = useState('')
   const [serverMessage, setServerMessage] = useState<string | null>(null)
+  const [token, setToken] = useState<string | null>(null)
+  const turnstile = useRef<TurnstileHandle>(null)
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -31,6 +39,11 @@ export function SignupForm({ text, salesEmail }: { text: FormText; salesEmail: s
       form.querySelector<HTMLElement>(`[name="${Object.keys(next)[0]}"]`)?.focus()
       return
     }
+    if (turnstileEnabled && !token) {
+      setServerMessage(TURNSTILE_PENDING)
+      setState('error')
+      return
+    }
     setState('sending')
     const r = await postLead({
       formType: 'beta-signup',
@@ -39,7 +52,9 @@ export function SignupForm({ text, salesEmail }: { text: FormText; salesEmail: s
       lastName: value('lastName'),
       email: value('email'),
       website: value('website'),
+      turnstileToken: token ?? '',
     })
+    turnstile.current?.reset()
     if (!r.ok) {
       setServerMessage(r.message)
       setState('error')
@@ -96,6 +111,7 @@ export function SignupForm({ text, salesEmail }: { text: FormText; salesEmail: s
         error={errors.email}
         required
       />
+      <Turnstile action="signup" onToken={setToken} ref={turnstile} />
       {state === 'error' && (
         <p className="rv-error" role="alert">
           <Icon name="warning" size={16} />

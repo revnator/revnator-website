@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 
+import { verifyTurnstile } from '@/lib/turnstile'
+
 const VALID_FORM_TYPES = ['contact', 'ebook', 'whitepaper', 'template', 'webinar', 'beta-signup'] as const
 type FormType = (typeof VALID_FORM_TYPES)[number]
 
@@ -151,6 +153,16 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
   const source = typeof body.source === 'string' && SOURCE.test(body.source) ? body.source : 'unknown'
   const teamSize = typeof body.teamSize === 'string' && TEAM_SIZES.includes(body.teamSize) ? body.teamSize : ''
+
+  // Spam check last, so a typo in the email doesn't use up the visitor's token.
+  const action = body.formType === 'contact' ? 'contact' : body.formType === 'beta-signup' ? 'signup' : 'resource'
+  const ip = req.headers.get('x-nf-client-connection-ip')?.trim() || null
+  const check = await verifyTurnstile(body.turnstileToken, action, ip)
+  if (!check.ok) {
+    return check.reason === 'unavailable'
+      ? bad('We could not check the form just now. Please try again in a minute.', 429)
+      : bad('We could not confirm you are not a bot. Please try sending the form again.')
+  }
 
   try {
     const payload = await getPayload({ config })
