@@ -13,6 +13,7 @@ import * as migration_20261228_230000_media_prefix from './20261228_230000_media
 import * as migration_20261229_000000_load_v2_content from './20261229_000000_load_v2_content';
 import * as migration_20261229_120000_launch_content_cleanup from './20261229_120000_launch_content_cleanup';
 import * as migration_20261229_130000_media_folders from './20261229_130000_media_folders';
+import * as migration_20261229_145332_payload_3_97 from './20261229_145332_payload_3_97';
 
 export const migrations = [
   {
@@ -89,5 +90,10 @@ export const migrations = [
     up: migration_20261229_130000_media_folders.up,
     down: migration_20261229_130000_media_folders.down,
     name: '20261229_130000_media_folders',
+  },
+  {
+    up: migration_20261229_145332_payload_3_97.up,
+    down: migration_20261229_145332_payload_3_97.down,
+    name: '20261229_145332_payload_3_97'
   },
 ];
