@@ -43,7 +43,7 @@ export function SiteFooter({ footer }: { footer: FooterData }) {
       </div>
       <div className="ws-wrap ws-footer__base">
         <p>
-          © {new Date().getFullYear()} {footer.copyright}
+          © {new Date().getFullYear()} {footer.copyright.replace(/^\s*(©|\(c\))?\s*\d{4}\s*/i, '')}
         </p>
         {base.length > 0 && (
           <p>
