@@ -97,11 +97,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </>
         )}
         <Providers>
-          <AdminBar
-            adminBarProps={{
-              preview: isEnabled,
-            }}
-          />
+          {/* Only in preview: the bar asks /api/users/me on load, which for ordinary
+              visitors meant a serverless call and a database query on every page view. */}
+          {isEnabled && <AdminBar adminBarProps={{ preview: true }} />}
 
           <Intro />
           <JsonLd

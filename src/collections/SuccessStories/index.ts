@@ -12,6 +12,8 @@ export const SuccessStories: CollectionConfig = {
   slug: 'success-stories',
   admin: {
     group: 'Legacy (v1)',
+    // Replaced by the Resources collection; kept until a clean-up migration removes it.
+    hidden: true,
     useAsTitle: 'title',
     defaultColumns: ['title', 'company', 'status', 'updatedAt'],
   },

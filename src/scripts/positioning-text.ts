@@ -104,9 +104,9 @@ export const POSTS: Record<string, PostMeta> = {
     title: 'The true cost of not having a revenue operating system',
     metaTitle: 'The true cost of not having a revenue platform',
     metaDescription:
-      'The real cost of tool sprawl: subscriptions, lost productivity, slow follow-up and admin overhead. Why it costs a 10-person team $200,000+ a year.',
+      'The real cost of tool sprawl: subscriptions, lost productivity, slow follow-up and admin overhead, and why it adds up to more than the subscriptions.',
     excerpt:
-      "Tool sprawl costs the average 10-person team $43,000 a year in subscriptions alone. Add lost productivity and you're looking at $200,000+ in hidden costs.",
+      'Tool sprawl costs a team far more than its subscriptions. Add lost productivity and slow follow-up, and the hidden cost is larger than the bill.',
     tags: ['Revenue operating system', 'ROI', 'Cost', 'Tools'],
   },
 }

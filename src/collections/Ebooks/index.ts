@@ -12,6 +12,8 @@ export const Ebooks: CollectionConfig = {
   slug: 'ebooks',
   admin: {
     group: 'Legacy (v1)',
+    // Replaced by the Resources collection; kept until a clean-up migration removes it.
+    hidden: true,
     useAsTitle: 'title',
     defaultColumns: ['title', 'status', 'pages', 'updatedAt'],
   },

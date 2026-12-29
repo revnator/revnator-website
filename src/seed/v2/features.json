@@ -19,7 +19,7 @@
    { "vs": "Salesforce", "text": "Import your contacts and start scoring the same day, without an implementation project or an admin." },
    { "vs": "Apollo", "text": "Connect your own Apollo key and pay Apollo's price, with no reseller margin on top." }
   ],
-  "facts": [{ "value": "0–100", "label": "lead score on every contact" }, { "value": "5", "label": "enrichment providers you can connect" }, { "value": "4 steps", "label": "to import a spreadsheet" }],
+  "facts": [],
   "docs": ["contacts", "enrichment"]
  },
  {
@@ -42,7 +42,7 @@
    { "vs": "HubSpot", "text": "Beyond the company record, Revnator says which accounts are at risk and why, on every plan." },
    { "vs": "Spreadsheets", "text": "A target-account sheet never warns you that a relationship is cooling. Revnator flags it before the renewal call." }
   ],
-  "facts": [{ "value": "0–100", "label": "health score per account" }, { "value": "3", "label": "risk levels: low, medium and high" }, { "value": "60", "label": "standard industries" }],
+  "facts": [],
   "docs": ["accounts"]
  },
  {
@@ -65,7 +65,7 @@
    { "vs": "HubSpot Forms", "text": "Form leads are scored on every plan, without a separate marketing package." },
    { "vs": "Google Forms", "text": "A submission creates the contact and flags the hot lead. Nobody copies rows out of a sheet." }
   ],
-  "facts": [{ "value": "10", "label": "field types" }, { "value": "3 ways", "label": "to publish: hosted, embedded or API" }, { "value": "0", "label": "rows to copy by hand" }],
+  "facts": [],
   "docs": ["forms"]
  },
  {
@@ -88,7 +88,7 @@
    { "vs": "Mailshake and Lemlist", "text": "The whole email is rewritten per recipient, not just the first name swapped in." },
    { "vs": "Your CRM's email tool", "text": "Inbox rotation and reply sentiment are built in and included on every plan." }
   ],
-  "facts": [{ "value": "5", "label": "personalisation tones" }, { "value": "3", "label": "inbox rotation modes" }, { "value": "Auto", "label": "pause on reply" }],
+  "facts": [],
   "docs": ["email"]
  },
  {
@@ -111,7 +111,7 @@
    { "vs": "Salesforce Tasks", "text": "Instead of a flat list, you get a briefing and a clear first task each morning." },
    { "vs": "Separate tools", "text": "Tasks, scheduling and chat come in one workspace and one subscription." }
   ],
-  "facts": [{ "value": "5", "label": "mission templates" }, { "value": "Daily", "label": "written briefing" }, { "value": "3 views", "label": "list, board and calendar" }],
+  "facts": [],
   "docs": ["tasks", "workspace"]
  },
  {
@@ -134,7 +134,7 @@
    { "vs": "Chili Piper", "text": "Booking pages and meeting prep are on every plan." },
    { "vs": "Email back and forth", "text": "Share one link and let buyers pick a time that suits your availability." }
   ],
-  "facts": [{ "value": "/book", "label": "your public booking link" }, { "value": "2-way", "label": "Google and Outlook sync" }, { "value": "4 views", "label": "month, week, day and agenda" }],
+  "facts": [],
   "docs": ["calendar"]
  },
  {
@@ -157,7 +157,7 @@
    { "vs": "Microsoft Teams", "text": "Lightweight and connected to your revenue data." },
    { "vs": "Email threads", "text": "Internal deal discussion moves out of the inbox and into a channel." }
   ],
-  "facts": [{ "value": "Included", "label": "on every plan" }, { "value": "Real time", "label": "message delivery" }, { "value": "1 app", "label": "for chat and revenue data" }],
+  "facts": [],
   "docs": []
  },
  {
@@ -180,7 +180,7 @@
    { "vs": "A separate social tool", "text": "Engagement feeds the contact timeline, so you can see which prospects interact with your posts." },
    { "vs": "Writing every post by hand", "text": "Drafts are written for each platform from a short brief." }
   ],
-  "facts": [{ "value": "4", "label": "platforms" }, { "value": "Included", "label": "on every plan" }, { "value": "1", "label": "calendar for every post" }],
+  "facts": [],
   "docs": ["social-media"]
  },
  {
@@ -203,7 +203,7 @@
    { "vs": "Salesforce", "text": "Forecasting works from the start, without add-ons or an admin." },
    { "vs": "A spreadsheet", "text": "A sheet never tells you a deal went quiet 14 days ago. The daily check does." }
   ],
-  "facts": [{ "value": "0–100", "label": "win score per deal" }, { "value": "Daily", "label": "risk check" }, { "value": "6 months", "label": "revenue projection" }],
+  "facts": [],
   "docs": ["pipeline"]
  },
  {
@@ -226,7 +226,7 @@
    { "vs": "A BI tool", "text": "Reports run on your live data without anyone modelling it first." },
    { "vs": "Spreadsheet exports", "text": "A spreadsheet is out of date by the next morning. Reports are live and point out what changed." }
   ],
-  "facts": [{ "value": "4", "label": "built-in report suites" }, { "value": "6", "label": "headline KPIs" }, { "value": "CSV", "label": "export on every table" }],
+  "facts": [],
   "docs": ["reports"]
  },
  {
@@ -249,7 +249,7 @@
     { "vs": "A chatbot in another tab", "text": "It can see and act on your real records, within the rules you set." },
     { "vs": "Tools tied to one model", "text": "Bring your own key, or self-host. You are not locked into one model or one price." }
    ],
-   "facts": [{ "value": "Ctrl+K", "label": "ask or act, anywhere" }, { "value": "6", "label": "providers for your own key" }, { "value": "Ollama", "label": "for self-hosted models" }],
+   "facts": [],
    "docs": ["ai-features"]
  },
  {
@@ -272,7 +272,7 @@
    { "vs": "Closed CRMs", "text": "A public API and an MCP server mean your data stays yours." },
    { "vs": "Paying for middleware", "text": "Connect enrichment and AI keys directly and pay the provider, not a reseller." }
   ],
-  "facts": [{ "value": "v1", "label": "versioned REST API" }, { "value": "33", "label": "MCP tools for AI assistants" }, { "value": "0%", "label": "markup on your own keys" }],
+  "facts": [],
   "docs": ["integrations", "api", "mcp-server"]
  }
 ]

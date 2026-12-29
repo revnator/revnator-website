@@ -17,6 +17,7 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import { loadV2Content } from '../seed/v2/load'
+import { applyLaunchCleanup } from '../seed/v2/cleanup'
 
 if (process.env.PAYLOAD_DB_PUSH !== 'true' && !process.argv.includes('--allow-shared')) {
   console.error(
@@ -31,5 +32,8 @@ const mode = process.argv.includes('fill') ? 'fill' : 'overwrite'
 
 const payload = await getPayload({ config })
 await loadV2Content(payload, { mode, log: (m) => console.log(m) })
+// The launch clean-up runs as a migration on shared databases; run it here too so a
+// personal branch matches them. `dry` lists the changes without writing.
+await applyLaunchCleanup(payload, { log: (m) => console.log(m), dryRun: process.argv.includes('dry') })
 console.log('seed:v2 done')
 process.exit(0)

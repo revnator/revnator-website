@@ -376,11 +376,16 @@ export interface Post {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Images used across the site. Files are stored in Cloudflare R2 under uploads/<year>/<month>/.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
   id: number;
+  /**
+   * Describe the image for people who cannot see it. Leave empty only for decorative images.
+   */
   alt?: string | null;
   caption?: {
     root: {
@@ -397,6 +402,7 @@ export interface Media {
     };
     [k: string]: unknown;
   } | null;
+  prefix?: string | null;
   folder?: (number | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
@@ -6807,6 +6813,7 @@ export interface PostsSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
+  prefix?: T;
   folder?: T;
   updatedAt?: T;
   createdAt?: T;

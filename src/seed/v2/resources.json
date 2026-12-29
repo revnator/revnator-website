@@ -41,9 +41,6 @@
     "intro": "We surveyed 500 sales teams to understand how they buy, use and feel about their sales tools. The results show a market ready for consolidation.",
     "meta": ["Revnator research report", "Q1 2026", "32 pages"],
     "findings": [
-      { "value": "78%", "label": "of sales teams use five or more disconnected tools" },
-      { "value": "3.2×", "label": "higher close rate for teams on a unified platform" },
-      { "value": "47%", "label": "of rep time goes on work other than selling" }
     ],
     "contents": [
       "Executive summary",
@@ -65,9 +62,6 @@
     "intro": "Most B2B sales teams have tried AI tools. Far fewer can show a return. This report separates the uses of AI that move the numbers from the ones that don't.",
     "meta": ["Revnator research report", "Q2 2026", "28 pages"],
     "findings": [
-      { "value": "62%", "label": "of teams tried AI tools, but only 18% saw a measurable return" },
-      { "value": "4.7×", "label": "more effective when AI supports reps than when it replaces them" },
-      { "value": "23 min", "label": "saved per rep each day with targeted AI features" }
     ],
     "contents": [
       "Where AI is used in B2B sales today",

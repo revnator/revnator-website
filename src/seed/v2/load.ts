@@ -188,7 +188,7 @@ type Writer = ReturnType<typeof makeWriter>
 
 /** v2 feature slugs that differ from the module slugs already in the database. */
 const MODULE_SLUG: Record<string, string> = { 'apps-and-api': 'integrations' }
-const moduleSlug = (s: string) => MODULE_SLUG[s] ?? s
+export const moduleSlug = (s: string) => MODULE_SLUG[s] ?? s
 
 /**
  * Modules whose slug changed. The seed renames the existing document, so its
@@ -217,7 +217,7 @@ const SHORT_NAME: Record<string, string> = {
  * characters. When that leaves less than 100 (a short first sentence and a
  * long second), the next sentence is kept up to its last comma that fits.
  */
-function metaDescription(text: string): string {
+export function metaDescription(text: string): string {
   const sentences = text.match(/[^.!?]+[.!?]+/g) ?? [text]
   let out = ''
   for (const s of sentences) {

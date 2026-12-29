@@ -32,8 +32,16 @@ const eslintConfig = [
     },
   },
   {
+    // Generated migrations always receive { db, payload, req }, whether they use them or not.
+    files: ['src/migrations/**'],
+    rules: {
+      '@typescript-eslint/no-unused-vars': ['warn', { args: 'none' }],
+    },
+  },
+  {
     // revnator-design-system/ is a separate Astro project with its own build.
-    ignores: ['.next/', 'next-env.d.ts', 'src/payload-types.ts', 'src/payload-generated-schema.ts', 'revnator-design-system/'],
+    // .scratch/ holds git-ignored local working files.
+    ignores: ['.next/', 'next-env.d.ts', 'src/payload-types.ts', 'src/payload-generated-schema.ts', 'revnator-design-system/', '.scratch/'],
   },
 ]
 
