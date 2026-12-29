@@ -7,6 +7,7 @@ import { CallToAction } from '../../blocks/CallToAction/config'
 import { Content } from '../../blocks/Content/config'
 import { FormBlock } from '../../blocks/Form/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
+import { v2Blocks } from '../../blocks/v2/config'
 import { hero } from '@/heros/config'
 import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
@@ -37,9 +38,9 @@ export const Pages: CollectionConfig<'pages'> = {
     slug: true,
   },
   admin: {
-    hidden: true,
-    group: 'Legacy (to be removed)',
-    defaultColumns: ['title', 'slug', 'updatedAt'],
+    group: 'Pages',
+    defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
+    description: 'Marketing pages built from blocks. The page with the slug "home" is the home page.',
     livePreview: {
       url: ({ data, req }) =>
         generatePreviewPath({
@@ -66,15 +67,16 @@ export const Pages: CollectionConfig<'pages'> = {
       type: 'tabs',
       tabs: [
         {
-          fields: [hero],
-          label: 'Hero',
+          // v1 hero, hidden: v2 pages start with a Hero block instead.
+          fields: [{ ...hero, admin: { ...hero.admin, hidden: true } } as typeof hero],
+          label: 'Hero (v1)',
         },
         {
           fields: [
             {
               name: 'layout',
               type: 'blocks',
-              blocks: [CallToAction, Content, MediaBlock, Archive, FormBlock],
+              blocks: [...v2Blocks, Content, MediaBlock, FormBlock, CallToAction, Archive],
               required: true,
               admin: {
                 initCollapsed: true,
@@ -100,6 +102,14 @@ export const Pages: CollectionConfig<'pages'> = {
             }),
 
             MetaDescriptionField({}),
+            {
+              name: 'noIndex',
+              label: 'Hide from search engines',
+              type: 'checkbox',
+              admin: {
+                description: 'Tells search engines not to list this page. Use it for pages such as /contact/thanks.',
+              },
+            },
             PreviewField({
               // if the `generateUrl` function is configured
               hasGenerateFn: true,

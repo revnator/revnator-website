@@ -8,11 +8,14 @@ import {
 import { authenticated } from '../../access/authenticated'
 import { revalidateUseCase, revalidateUseCaseDelete } from './hooks/revalidateUseCase'
 import { lucideIconOptions } from '../../fields/iconOptions'
+import { designIcon } from '../../fields/designIcon'
+import { pointSections } from '../../fields/v2'
+import { pageTextTab } from '../../fields/pageText'
 
 export const UseCases: CollectionConfig = {
   slug: 'use-cases',
   admin: {
-    group: 'Sales OS',
+    group: 'Solutions',
     useAsTitle: 'name',
     defaultColumns: ['name', 'slug', 'order', 'isPublished', 'updatedAt'],
   },
@@ -34,6 +37,56 @@ export const UseCases: CollectionConfig = {
     {
       type: 'tabs',
       tabs: [
+        // ── v2 tab: what the rebranded use-case page reads ──
+        {
+          label: 'Page',
+          description: 'The use-case page in the v2 design.',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                designIcon({ name: 'designIcon', label: 'Icon', width: '50%' }),
+                {
+                  name: 'shortName',
+                  type: 'text',
+                  admin: { width: '50%', description: 'Name in menus, such as "Lead generation".' },
+                },
+              ],
+            },
+            { name: 'pageTitle', type: 'text', admin: { description: 'The page heading.' } },
+            { name: 'lead', type: 'textarea' },
+            { name: 'problemsTitle', type: 'text', admin: { description: 'Heading above the problem cards.' } },
+            {
+              name: 'problems',
+              type: 'array',
+              maxRows: 4,
+              labels: { singular: 'Problem', plural: 'Problems' },
+              admin: { initCollapsed: true },
+              fields: [
+                { name: 'title', type: 'text', required: true },
+                { name: 'text', type: 'textarea' },
+              ],
+            },
+            pointSections('sections'),
+            {
+              name: 'modules',
+              type: 'relationship',
+              relationTo: 'modules',
+              hasMany: true,
+              admin: { description: 'Modules shown under "Powered by".' },
+            },
+            {
+              name: 'closingTitle',
+              type: 'text',
+              admin: {
+                description: 'Title of the closing call to action. Empty: the default in Settings → Site settings → Closing.',
+              },
+            },
+          ],
+        },
+        pageTextTab('useCase'),
+
+        // ── v1 tabs: read by the old use-case page until phase 3 replaces it ──
         // ── Tab 1: Basic Info ──
         {
           label: 'Basic Info',

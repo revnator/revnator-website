@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { revalidateSiteSettings } from './hooks/revalidateSiteSettings'
+import { closingTab, diagramsTab, errorPagesTab, formsTab } from './textFields'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -21,11 +22,15 @@ export const SiteSettings: GlobalConfig = {
               name: 'siteName',
               type: 'text',
               defaultValue: 'Revnator',
+              admin: {
+                description:
+                  'Not used on the site. The brand name in page titles, share previews and the search-engine profile is fixed in code (src/lib/v2/brand.ts), so a typo here cannot reach every page.',
+              },
             },
             {
               name: 'tagline',
               type: 'text',
-              defaultValue: 'B2B Sales OS',
+              defaultValue: 'The revenue accelerator platform for lean teams',
             },
             {
               name: 'logo',
@@ -62,7 +67,7 @@ export const SiteSettings: GlobalConfig = {
             {
               name: 'defaultMetaTitle',
               type: 'text',
-              defaultValue: 'Revnator — B2B Sales OS',
+              defaultValue: 'Revnator: the revenue accelerator platform for lean teams',
               admin: {
                 description: 'Fallback meta title when pages don\'t specify one (max 60 chars)',
               },
@@ -70,7 +75,7 @@ export const SiteSettings: GlobalConfig = {
             {
               name: 'defaultMetaDescription',
               type: 'textarea',
-              defaultValue: 'Revnator is the all-in-one B2B Sales OS that unifies your contacts, accounts, email, pipeline, and revenue operations.',
+              defaultValue: 'Revnator is the revenue operating system for lean teams: data, outreach, pipeline and reports on one platform, with intelligence across it. Now in early access.',
               admin: {
                 description: 'Fallback meta description (max 160 chars)',
               },
@@ -94,8 +99,14 @@ export const SiteSettings: GlobalConfig = {
             },
           ],
         },
+        closingTab,
+        formsTab,
+        errorPagesTab,
+        diagramsTab,
         {
           label: 'Social',
+          description:
+            'Not shown on the site. The footer social links and the search-engine profile links come from Settings → Footer → Social links.',
           fields: [
             {
               name: 'socialLinks',

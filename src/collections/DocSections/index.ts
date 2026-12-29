@@ -1,9 +1,28 @@
 
-import type { CollectionConfig } from 'payload'
+import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig } from 'payload'
+import { revalidateTag } from 'next/cache'
+
 import { authenticated } from '../../access/authenticated'
+import { designIcon } from '../../fields/designIcon'
+
+function revalidateDocs() {
+  try {
+    revalidateTag('doc-sections')
+    revalidateTag('doc-pages')
+  } catch {
+    // Outside a Next.js request (seed, migrate scripts): nothing to clear.
+  }
+}
+
+const afterChange: CollectionAfterChangeHook = ({ doc }) => {
+  revalidateDocs()
+  return doc
+}
+const afterDelete: CollectionAfterDeleteHook = () => revalidateDocs()
 
 export const DocSections: CollectionConfig = {
   slug: 'doc-sections',
+  hooks: { afterChange: [afterChange], afterDelete: [afterDelete] },
   admin: {
     group: 'Documentation',
     useAsTitle: 'title',
@@ -60,10 +79,20 @@ export const DocSections: CollectionConfig = {
       defaultValue: true,
     },
     {
+      name: 'summary',
+      type: 'textarea',
+      admin: {
+        rows: 2,
+        description: 'One sentence shown under the section title on the documentation home.',
+      },
+    },
+    designIcon({ name: 'glyph', label: 'Icon', description: 'Shown on the documentation home.' }),
+    {
       name: 'icon',
+      label: 'v1 · Icon',
       type: 'select',
       admin: {
-        description: 'Optional icon shown in the sidebar next to the section title',
+        description: 'Used by the old docs layout only. The site uses "Icon" above.',
       },
       options: [
         { label: 'Rocket', value: 'Rocket' },

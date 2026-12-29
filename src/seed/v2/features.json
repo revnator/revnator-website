@@ -1,0 +1,278 @@
+[
+ {
+  "slug": "contacts",
+  "module": "data",
+  "legacy": "/platform/contacts",
+  "name": "Contact intelligence",
+  "icon": "contacts",
+  "title": "Every contact scored, ranked and ready to work",
+  "lead": "Each contact carries a live lead score from 0 to 100, a suggested next action and every signal from email, forms and activity. The list re-orders itself, so the people most likely to buy are at the top.",
+  "highlights": ["Lead score on every contact", "Next best action", "Engagement signals", "Bring-your-own enrichment", "Custom fields and lists"],
+  "sections": [
+   { "eyebrow": "Scoring", "title": "Work the most promising people first", "text": "The score comes from engagement, profile data and behaviour, and it updates with every interaction. An agent on each contact keeps the context as the relationship moves on.", "points": ["Live score that updates with every interaction", "A suggested next action on every contact", "Signals from email, forms and activity in one place", "Per-contact agents that remember the context"] },
+   { "eyebrow": "Enrichment", "title": "Fill gaps with your own data providers", "text": "Connect your own Apollo, Hunter, ZeroBounce, Clearbit or People Data Labs key. You pay the provider directly, and Revnator runs the enrichment.", "points": ["Five providers, with your own licence", "Enrich one contact or a whole list", "Fills phone, job title, LinkedIn URL and company", "Provider keys stored with AES-256-GCM encryption"] },
+   { "eyebrow": "Organise", "title": "Fields, lists and stages that match how you sell", "text": "Add your own fields, group contacts into lists, set your own lead statuses and import from any spreadsheet.", "points": ["Text, number, date, dropdown and other custom fields", "Lists for target accounts and campaign audiences", "Lead statuses with your own colours and order", "A four-step CSV import that maps columns and removes duplicates"] },
+   { "eyebrow": "Connected", "title": "One record that every module reads", "text": "A contact flows into sequences, shows on deals and accounts, routes form fills and feeds the suggestions queue.", "points": ["Linked to deals, accounts and sequences automatically", "One activity timeline across every module", "REST API access to contacts, deals and tasks", "An MCP server for assistants such as Claude Desktop and Cursor"] }
+  ],
+  "compare": [
+   { "vs": "HubSpot CRM", "text": "Lead scoring is part of every Revnator plan, including the free one, rather than a higher tier." },
+   { "vs": "Salesforce", "text": "Import your contacts and start scoring the same day, without an implementation project or an admin." },
+   { "vs": "Apollo", "text": "Connect your own Apollo key and pay Apollo's price, with no reseller margin on top." }
+  ],
+  "facts": [],
+  "docs": ["contacts", "enrichment"]
+ },
+ {
+  "slug": "accounts",
+  "module": "data",
+  "legacy": "/platform/accounts",
+  "name": "Account intelligence",
+  "icon": "accounts",
+  "title": "See which accounts are healthy and which are at risk",
+  "lead": "Every company gets a health score, a risk level and a short written summary of the relationship. Contacts, deals, tasks and notes roll up to the account automatically.",
+  "highlights": ["Account health score", "Risk level", "Written summaries", "Automatic roll-ups", "Account-based selling"],
+  "sections": [
+   { "eyebrow": "Health", "title": "A health score from everything you know", "text": "The score uses the account's contacts, deals, tasks and the email engagement of everyone at the company. A low, medium or high risk level makes problem accounts stand out.", "points": ["A 0–100 health score on every account", "Low, medium or high risk level", "Signals from contacts, deals, tasks and email", "Re-analyse any time after new activity"] },
+   { "eyebrow": "Summaries", "title": "The relationship in two or three sentences", "text": "A short written summary says where the relationship stands, so a pre-call review or an account check-in takes a minute.", "points": ["A plain-language summary on every account", "Refreshes as the account data changes", "Shown on the account page", "Built for quick reviews, not report building"] },
+   { "eyebrow": "Roll-ups", "title": "Everything about a company in one view", "text": "Add a contact with a company name and Revnator finds or creates the account and links them. The account page collects contacts, deals, activity, notes and tasks.", "points": ["Accounts created and linked automatically", "Every deal for the company in one list", "One activity timeline for the whole account", "Notes and tasks kept on the account"] },
+   { "eyebrow": "Account-based selling", "title": "Run target accounts in the platform, not a spreadsheet", "text": "A standard industry list, account fields and fast filters give account-based teams the structure they need.", "points": ["60 standard industries, plus your own", "Account fields for tiers, segments and territories", "Search with industry and country filters", "Bulk actions across the account list"] }
+  ],
+  "compare": [
+   { "vs": "Salesforce", "text": "Accounts build themselves from your contacts and get a health score on the first day, without an admin." },
+   { "vs": "HubSpot", "text": "Beyond the company record, Revnator says which accounts are at risk and why, on every plan." },
+   { "vs": "Spreadsheets", "text": "A target-account sheet never warns you that a relationship is cooling. Revnator flags it before the renewal call." }
+  ],
+  "facts": [],
+  "docs": ["accounts"]
+ },
+ {
+  "slug": "forms",
+  "module": "data",
+  "legacy": "/platform/forms",
+  "name": "Lead capture forms",
+  "icon": "forms",
+  "title": "Forms that create, score and route every lead",
+  "lead": "Build a form in the platform. Each submission becomes a contact, gets a lead score and can start a follow-up, so a hot lead reaches a seller while the interest is fresh.",
+  "highlights": ["Drag-and-drop builder", "Scoring on submit", "Contacts created automatically", "Hosted form pages", "Embed or API"],
+  "sections": [
+   { "eyebrow": "Scoring", "title": "Hot leads flagged the moment they submit", "text": "When a form creates a contact, Revnator scores it in the background. A strong score raises a high-priority suggestion and a notification.", "points": ["Lead scoring at submission", "A high-priority alert for hot leads", "Scoring runs in the background, so visitors never wait", "New leads go straight to the suggestions queue"] },
+   { "eyebrow": "Builder", "title": "Build a form in minutes", "text": "A three-panel builder with ten field types and a live preview. Describe what the form is for and it suggests the fields.", "points": ["Ten field types", "Field suggestions from the form's purpose", "A live preview of what visitors see", "Labels, help text and validation you control"] },
+   { "eyebrow": "Routing", "title": "Every submission becomes a contact", "text": "Submissions create or update a contact and can add it to a list, with no exports and no copying.", "points": ["Contacts created or updated automatically", "New contacts added to a list you choose", "An email notification on every submission", "A submissions table with CSV export"] },
+   { "eyebrow": "Publish", "title": "Host it, embed it or post to it", "text": "Use a hosted form page, embed the form on any site, or send submissions from your own code with the form's API key.", "points": ["A hosted page, no website needed", "Embed code for any site", "A per-form API key for submissions from code", "Works on any landing page"] }
+  ],
+  "compare": [
+   { "vs": "Typeform", "text": "Answers arrive as scored contacts, so you know which lead to call first." },
+   { "vs": "HubSpot Forms", "text": "Form leads are scored on every plan, without a separate marketing package." },
+   { "vs": "Google Forms", "text": "A submission creates the contact and flags the hot lead. Nobody copies rows out of a sheet." }
+  ],
+  "facts": [],
+  "docs": ["forms"]
+ },
+ {
+  "slug": "outreach",
+  "module": "operations",
+  "legacy": "/platform/outreach",
+  "name": "Sequences",
+  "icon": "sequences",
+  "title": "Sequences that write, personalise and stop themselves",
+  "lead": "Describe the goal and Revnator drafts the whole sequence. At send time each email can be rewritten for its recipient. Sends rotate across inboxes, and a reply stops the sequence for that contact.",
+  "highlights": ["Personalisation per recipient", "Sequence drafts from a brief", "Inbox rotation", "Reply detection", "Subject-line suggestions"],
+  "sections": [
+   { "eyebrow": "Personalisation", "title": "Each email rewritten for its reader", "text": "Turn on personalisation for a step and Revnator rewrites the email for each contact at send time, using their name, company, title, notes, status and earlier sends.", "points": ["Personalisation switched on per step", "Five tones: professional, friendly, casual, direct and consultative", "Your own instructions to steer each rewrite", "Falls back to the template, so a send never waits on AI"] },
+   { "eyebrow": "Drafting", "title": "Describe the goal, get the sequence", "text": "Give a goal, an audience and a tone, and Revnator drafts the steps, subject lines, bodies and delays. It also suggests sharper subject lines for any step.", "points": ["A full sequence from a short brief", "Alternative subject lines for every step", "Merge fields for name, company and custom fields", "Email, LinkedIn and call steps in one sequence"] },
+   { "eyebrow": "Deliverability", "title": "Rotation that protects your sender reputation", "text": "Send across several connected mailboxes by round robin, volume split or daily limit, from Gmail, Outlook or any SMTP provider.", "points": ["Sends rotated across connected inboxes", "Three rotation modes and per-inbox daily limits", "Gmail, Outlook and SMTP supported", "Domain authentication through SendGrid"] },
+   { "eyebrow": "Replies", "title": "A reply stops the sequence", "text": "Revnator detects replies, pauses that contact and reads the reply's sentiment and intent. Follow-ups can stay in the same thread.", "points": ["Automatic reply detection and pause", "Reply sentiment and intent", "Same-thread or new-thread follow-ups", "Pause on out-of-office or on a link click"] }
+  ],
+  "compare": [
+   { "vs": "Outreach.io", "text": "Sequences are drafted for you and personalised per recipient, rather than written by hand." },
+   { "vs": "Mailshake and Lemlist", "text": "The whole email is rewritten per recipient, not just the first name swapped in." },
+   { "vs": "Your CRM's email tool", "text": "Inbox rotation and reply sentiment are built in and included on every plan." }
+  ],
+  "facts": [],
+  "docs": ["email"]
+ },
+ {
+  "slug": "sales-ops",
+  "module": "operations",
+  "legacy": "/platform/sales-ops",
+  "name": "Tasks, missions and workspace",
+  "icon": "tasks",
+  "title": "A daily workspace that says what to do first",
+  "lead": "Tasks, missions, calendar and a workspace dashboard in one place. Tasks are ranked by the revenue they could move, and each morning starts with a written briefing.",
+  "highlights": ["Three task views", "Task priority ranking", "Mission playbooks", "Daily briefing", "Suggestions queue"],
+  "sections": [
+   { "eyebrow": "Priority", "title": "Tasks ranked by what they could move", "text": "Turn on priority ranking and pending tasks are re-ordered by the score of the linked contact and deal, with a short reason on each task.", "points": ["Tasks ranked by sales impact", "Uses linked lead and deal scores", "A reason on every ranking", "List, board and calendar views"] },
+   { "eyebrow": "Missions", "title": "Playbooks that bring their own task list", "text": "A mission turns a goal into a set of tasks. Five templates, including SDR outreach, BDR account penetration and ABM, each start with eight tasks, and you can see whether a mission is on track.", "points": ["Five mission templates for common plays", "Eight tasks created per template", "On track, at risk or blocked, at a glance", "Team members and progress per mission"] },
+   { "eyebrow": "Briefing", "title": "Open the day with a summary", "text": "The workspace opens with a written briefing: hot leads, overdue tasks, today's meetings and urgent actions, above a suggestions queue you can act on in one click.", "points": ["A written briefing every morning", "Snapshot cards for tasks, email, meetings and deals", "Accept, snooze or dismiss each suggestion", "An onboarding checklist for new sellers"] },
+   { "eyebrow": "In one place", "title": "Calendar, booking and chat alongside the work", "text": "The shared calendar, booking pages and team chat sit in the same workspace, so sellers don't switch between separate tools.", "points": ["Shared calendar with meeting prep", "Public booking pages", "Team chat channels", "Everything linked to contacts, deals and accounts"] }
+  ],
+  "compare": [
+   { "vs": "Asana and Monday", "text": "Tasks are ranked by the lead and deal they belong to, which a general task tool can't know." },
+   { "vs": "Salesforce Tasks", "text": "Instead of a flat list, you get a briefing and a clear first task each morning." },
+   { "vs": "Separate tools", "text": "Tasks, scheduling and chat come in one workspace and one subscription." }
+  ],
+  "facts": [],
+  "docs": ["tasks", "workspace"]
+ },
+ {
+  "slug": "calendar",
+  "module": "operations",
+  "legacy": "/platform/calendar",
+  "name": "Calendar and booking",
+  "icon": "calendar-check",
+  "title": "Booking pages and meeting prep, inside the platform",
+  "lead": "Share a booking page and let buyers pick a time. Every booking lands as a contact, and a prep brief is ready before each call. Google Calendar and Outlook stay in sync both ways.",
+  "highlights": ["Month, week, day and agenda views", "Public booking pages", "Meeting prep briefs", "Google and Outlook sync", "Availability and buffers"],
+  "sections": [
+   { "eyebrow": "Booking pages", "title": "Let buyers book without the back and forth", "text": "Publish a page at /book/your-name. Buyers choose a meeting type and a free slot without logging in, and each booking becomes a contact.", "points": ["A four-step page builder", "A public page that needs no visitor login", "Meeting types, availability, buffers and daily caps", "A calendar file sent on confirmation"] },
+   { "eyebrow": "Meeting prep", "title": "Walk into every call briefed", "text": "Choose Prepare on any meeting and Revnator writes a brief from the linked contact, deal and account: who you are meeting and where the deal stands.", "points": ["A prep brief in one click", "Built from the linked contact, deal and account", "Shown on the calendar event", "Ready before the call starts"] },
+   { "eyebrow": "Sync", "title": "Two-way sync with the calendars you use", "text": "Connect Google Calendar or Outlook and both calendars stay in step, so a slot booked in one is never double-booked in the other.", "points": ["Two-way Google Calendar sync", "Two-way Outlook sync", "Events linked to contacts, deals and accounts", "Month, week, day and agenda views"] },
+   { "eyebrow": "Scheduling", "title": "Controls a sales calendar needs", "text": "Recurring and all-day events, time zones per seller, buffers between meetings and daily booking caps.", "points": ["Recurring and all-day events", "Availability and time zone per seller", "Buffers between back-to-back meetings", "Daily caps that protect focus time"] }
+  ],
+  "compare": [
+   { "vs": "Calendly", "text": "Booking pages are included, and every booking arrives as a contact rather than a separate calendar entry." },
+   { "vs": "Chili Piper", "text": "Booking pages and meeting prep are on every plan." },
+   { "vs": "Email back and forth", "text": "Share one link and let buyers pick a time that suits your availability." }
+  ],
+  "facts": [],
+  "docs": ["calendar"]
+ },
+ {
+  "slug": "chat",
+  "module": "operations",
+  "legacy": "/platform/chat",
+  "name": "Team chat",
+  "icon": "message",
+  "title": "Team chat next to the pipeline",
+  "lead": "Channels, direct messages and typing indicators inside the workspace. Your team talks about live deals with the data a click away, without another app to pay for.",
+  "highlights": ["Real-time channels", "Instant delivery", "Channel membership", "Unread counts", "Typing indicators"],
+  "sections": [
+   { "eyebrow": "Built in", "title": "No separate chat app", "text": "Chat is part of the workspace, with the same login as everything else.", "points": ["Built into the workspace", "No separate chat subscription", "One login for your sellers", "#general and #sales channels set up for you"] },
+   { "eyebrow": "Real time", "title": "Messages arrive as they are sent", "text": "Real-time delivery, typing indicators and unread counts keep the team in step as deals move.", "points": ["Real-time delivery", "Typing indicators", "Unread counts on every channel", "Edit and delete messages"] },
+   { "eyebrow": "Organised", "title": "A channel for every team, region or campaign", "text": "Create channels for teams, territories or campaigns. A two-panel layout keeps conversations easy to follow.", "points": ["Channels for any team or topic", "Control who is in each channel", "A clear two-panel layout", "Full history on every channel"] },
+   { "eyebrow": "In context", "title": "Talk about deals where the deals are", "text": "Chat sits beside contacts, deals and tasks, so the data behind a conversation is one click away.", "points": ["Alongside contacts, deals and tasks", "No switching between apps", "One Revnator login", "Included on every plan"] }
+  ],
+  "compare": [
+   { "vs": "Slack", "text": "Chat is included and sits next to the pipeline, so there's no extra per-seat cost or extra tab." },
+   { "vs": "Microsoft Teams", "text": "Lightweight and connected to your revenue data." },
+   { "vs": "Email threads", "text": "Internal deal discussion moves out of the inbox and into a channel." }
+  ],
+  "facts": [],
+  "docs": []
+ },
+ {
+  "slug": "social-media",
+  "module": "operations",
+  "legacy": "/platform/social-media",
+  "name": "Social publishing",
+  "icon": "social",
+  "title": "Plan, write and publish social posts from the platform",
+  "lead": "Compose once and publish or schedule to LinkedIn, X, Facebook and Instagram. Drafts can be written for you, analytics show what works, and engagement lands on the contact timeline.",
+  "highlights": ["Four platforms", "Content calendar", "Post drafts from a brief", "Social analytics", "Social inbox"],
+  "sections": [
+   { "eyebrow": "Publish", "title": "Four platforms from one screen", "text": "Write once, adjust for each platform, then publish or schedule. Text, images and platform-specific formatting are supported.", "points": ["LinkedIn, X, Facebook and Instagram", "Adjust the post for each platform", "Images and rich formatting", "Draft, review and approve"] },
+   { "eyebrow": "Schedule", "title": "Plan weeks ahead", "text": "A content calendar shows every scheduled post. Drag to reschedule, click to edit.", "points": ["A drag-and-drop content calendar", "Schedule days or weeks ahead", "Suggested posting times", "Schedule a batch of posts at once"] },
+   { "eyebrow": "Drafts", "title": "A week of posts in minutes", "text": "Describe what you want to say and get posts written for each platform, in the tone and length you choose.", "points": ["Post drafts from a brief", "Tone and style controls", "Saved hashtag groups", "Templates for recurring posts"] },
+   { "eyebrow": "Analytics", "title": "See what works on every platform", "text": "One dashboard for engagement, reach and growth, and which posts lead to pipeline.", "points": ["Analytics across platforms", "Engagement and reach", "Your best-performing posts", "A social inbox for replies and mentions"] }
+  ],
+  "compare": [
+   { "vs": "Buffer and Hootsuite", "text": "Social publishing is part of the platform, with no separate subscription." },
+   { "vs": "A separate social tool", "text": "Engagement feeds the contact timeline, so you can see which prospects interact with your posts." },
+   { "vs": "Writing every post by hand", "text": "Drafts are written for each platform from a short brief." }
+  ],
+  "facts": [],
+  "docs": ["social-media"]
+ },
+ {
+  "slug": "pipeline",
+  "module": "analytics",
+  "legacy": "/platform/pipeline",
+  "name": "Pipeline",
+  "icon": "pipeline",
+  "title": "A pipeline that scores itself and flags risk",
+  "lead": "A drag-and-drop deal board where every deal has a win score, risk factors and a suggested next step. Deals that stall are flagged every day, and the forecast comes from the same data.",
+  "highlights": ["Drag-and-drop board", "Win score per deal", "Daily risk flags", "Forecasting", "Next steps"],
+  "sections": [
+   { "eyebrow": "Scoring", "title": "Every deal scored for its chance to win", "text": "Each deal gets a 0–100 score with the reasons, the risk factors and a suggested next step. Card borders turn green, amber or red so you can read the board at a glance.", "points": ["A 0–100 win score on every deal", "Written reasons and named risk factors", "A suggested next step on every deal", "Colour-coded cards"] },
+   { "eyebrow": "Risk", "title": "Stalled deals flagged before they slip", "text": "Every deal is checked each day for inactivity, time in stage, a quiet contact and missing tasks. The flag clears itself when the deal recovers.", "points": ["A daily check on every deal", "Flags inactivity, stalls and silence", "A badge, a notification and a suggestion", "Clears when the deal is back on track"] },
+   { "eyebrow": "Forecast", "title": "A forecast you can explain", "text": "The forecast weights the pipeline by stage probability and score, projects revenue and points out anomalies and risks in plain words.", "points": ["A stage-weighted forecast", "Insights, anomalies and recommendations", "A six-month projection", "A list of deals that need attention"] },
+   { "eyebrow": "Your process", "title": "Stages and fields that match how you sell", "text": "Set your own stages and probabilities, add deal fields, record why deals are won or lost, and switch between board and list.", "points": ["Custom stages, colours and probabilities", "Board and list views", "Won and lost tracking with reasons", "Custom deal fields"] }
+  ],
+  "compare": [
+   { "vs": "Pipedrive", "text": "The board also scores each deal and flags risk automatically." },
+   { "vs": "Salesforce", "text": "Forecasting works from the start, without add-ons or an admin." },
+   { "vs": "A spreadsheet", "text": "A sheet never tells you a deal went quiet 14 days ago. The daily check does." }
+  ],
+  "facts": [],
+  "docs": ["pipeline"]
+ },
+ {
+  "slug": "reports",
+  "module": "analytics",
+  "legacy": "/platform/reports",
+  "name": "Reports and dashboards",
+  "icon": "reports",
+  "title": "Reports that say what changed and what to do",
+  "lead": "Live dashboards for revenue, email, pipeline and tasks. Each report comes with written insights: the headline, the anomalies and the recommended next steps.",
+  "highlights": ["Live KPI dashboards", "Written insights", "Revenue and pipeline trends", "Email performance", "Task and activity reports"],
+  "sections": [
+   { "eyebrow": "Overview", "title": "The whole revenue picture on one page", "text": "Six KPI cards, each compared with the previous period: revenue won, pipeline value, emails sent, reply rate, tasks completed and new contacts. Revenue and activity charts sit below.", "points": ["Six KPIs with period comparison", "Revenue won by month over 12 months", "Weekly activity across email, tasks and deals", "Date ranges saved in the link, so you can share them"] },
+   { "eyebrow": "Insights", "title": "Each report explains itself", "text": "An insights card reads the data on screen and returns a headline, key points, anomalies and recommendations.", "points": ["A written headline and key points", "Anomalies spotted automatically", "Recommendations in priority order", "Matches the date range you choose"] },
+   { "eyebrow": "Email and pipeline", "title": "Detail on outreach and deals", "text": "The email and pipeline reports go past totals: a sent-to-replied funnel, subject-line analysis, a best-time-to-send heatmap, stage conversion and win/loss.", "points": ["Email funnel and subject-line analysis", "Best time to send", "Stage conversion and win/loss", "Campaigns compared with sequences"] },
+   { "eyebrow": "Export", "title": "Take any report with you", "text": "Every table exports to CSV, the overview prints cleanly for a quarterly review, and a data export pulls contacts, deals, email sends and tasks.", "points": ["CSV export on every table", "A print-ready overview", "Bulk export of contacts, deals, email and tasks", "Currency and default date range settings"] }
+  ],
+  "compare": [
+   { "vs": "Salesforce reports", "text": "Reports are ready as soon as you have data, with no report builder to configure." },
+   { "vs": "A BI tool", "text": "Reports run on your live data without anyone modelling it first." },
+   { "vs": "Spreadsheet exports", "text": "A spreadsheet is out of date by the next morning. Reports are live and point out what changed." }
+  ],
+  "facts": [],
+  "docs": ["reports"]
+ },
+ {
+   "slug": "revenue-intelligence",
+   "module": "intelligence",
+   "legacy": "/platform/ai-sdr",
+   "name": "Revenue Intelligence",
+   "icon": "ai-insight",
+   "title": "Your team’s judgement, and what the data shows, on every deal",
+   "lead": "Revenue Intelligence reads contacts, accounts, outreach and pipeline together. It scores, shows why, and names the next step. People decide, and approved actions run within your rules.",
+   "highlights": ["Scores with the reasons shown", "A next step on every deal", "Ask anything with Ctrl+K", "Your own AI key", "Self-hosted with Ollama"],
+   "sections": [
+    { "eyebrow": "", "title": "One layer that reads the whole record", "text": "Lead scores, deal scores, account health, reply analysis, meeting prep and the daily briefing all come from the same engine, reading the same record. Every score shows the signals behind it.", "points": ["Lead, deal and account scores from 0 to 100", "The signals behind each score, in plain words", "Reply analysis on email and WhatsApp", "A daily briefing of what changed"] },
+    { "eyebrow": "", "title": "It names the next step. People decide.", "text": "Revenue Intelligence suggests the next action on a contact or deal and says how sure it is. Actions you approve, such as sending a meeting brief or creating a task, run by rule and are logged.", "points": ["Next best action with a confidence level", "Approval rules for actions that run on their own", "Every action logged against the record", "Drafts for sequences and follow-ups, for review"] },
+    { "eyebrow": "", "title": "Ask about your revenue, anywhere", "text": "Press Ctrl+K (⌘K on a Mac) to ask about your pipeline or accounts, or to create tasks and update records. It remembers the conversation.", "points": ["Opens anywhere with Ctrl+K or ⌘K", "Answers questions about contacts, accounts and pipeline", "Creates tasks and updates records", "Remembers the conversation between sessions"] },
+    { "eyebrow": "", "title": "Your choice of AI, and where it runs", "text": "Use Revnator credits, connect your own provider key so no credits are used, or route every call to Ollama on hardware you control. You can switch at any time.", "points": ["Anthropic, OpenAI, Google, Groq, Mistral and Cohere", "No Revnator credits used on your own key", "Keys stored with AES-256-GCM encryption", "Ollama, on a laptop or a server you control"] }
+   ],
+   "compare": [
+    { "vs": "AI add-ons in each tool", "text": "Each add-on sees only its own tool’s data. Revenue Intelligence reads contacts, outreach, pipeline and reports together." },
+    { "vs": "A chatbot in another tab", "text": "It can see and act on your real records, within the rules you set." },
+    { "vs": "Tools tied to one model", "text": "Bring your own key, or self-host. You are not locked into one model or one price." }
+   ],
+   "facts": [],
+   "docs": ["ai-features"]
+ },
+ {
+  "slug": "apps-and-api",
+  "module": "integration",
+  "legacy": "/platform/integrations",
+  "name": "Integrations, API and MCP",
+  "icon": "api",
+  "title": "Connect your stack, and build on a public API",
+  "lead": "Connect inboxes, calendars, enrichment providers and AI keys. Build anything else on a versioned REST API, and let AI assistants work with your data through the MCP server.",
+  "highlights": ["Native integrations", "Email and calendar", "Your own enrichment keys", "Your own AI keys", "REST API and MCP"],
+  "sections": [
+   { "eyebrow": "Connect", "title": "Plug in the tools you use every day", "text": "Send from Gmail, Outlook or any SMTP inbox, sync Google and Outlook calendars both ways, and choose from a growing list of integrations.", "points": ["Gmail, Outlook and SMTP inboxes", "Two-way Google and Outlook calendar sync", "SendGrid and Stripe built in", "A growing directory of integrations"] },
+   { "eyebrow": "Your own providers", "title": "Your data and AI providers, with no markup", "text": "Connect your own enrichment and AI keys. You pay the provider directly and Revnator runs the work.", "points": ["Enrichment: Apollo, Hunter, ZeroBounce, Clearbit and People Data Labs", "AI: six providers, or self-hosted Ollama", "Keys stored with AES-256-GCM encryption", "No reseller margin"] },
+   { "eyebrow": "API", "title": "A versioned REST API for everything", "text": "Contacts, accounts, deals, sequences, tasks, pipeline, search and analytics, with scoped API keys you can revoke.", "points": ["A versioned /api/v1 REST API", "Scoped, revocable API keys", "Consistent JSON requests and responses", "Endpoints for contacts, deals, sequences, tasks and more"] },
+   { "eyebrow": "MCP server", "title": "Let AI assistants work with your data", "text": "The published @revnator/mcp server lets tools such as Claude Desktop and Cursor read and act on your workspace, through the same secure API.", "points": ["The @revnator/mcp package", "33 tools in nine groups", "Works with Claude Desktop, Cursor and other clients", "One API key and a copy-and-paste setup"] }
+  ],
+  "compare": [
+   { "vs": "App marketplaces", "text": "Connections are self-serve on every plan, without separate licence fees or an admin." },
+   { "vs": "Closed CRMs", "text": "A public API and an MCP server mean your data stays yours." },
+   { "vs": "Paying for middleware", "text": "Connect enrichment and AI keys directly and pay the provider, not a reseller." }
+  ],
+  "facts": [],
+  "docs": ["integrations", "api", "mcp-server"]
+ }
+]

@@ -3,6 +3,11 @@
 import Link from 'next/link'
 import { useEffect } from 'react'
 
+import { useErrorText } from '@/components/site/ErrorText'
+import { splitAt } from '@/lib/v2/siteText'
+
+// Text from Settings → Site settings → Error pages, passed down by the root
+// layout. If the layout itself failed, the built-in wording shows.
 export default function Error({
   error,
   reset,
@@ -13,30 +18,36 @@ export default function Error({
   useEffect(() => {
     console.error('Page error:', error)
   }, [error])
+  const t = useErrorText()
+  const lead = splitAt(t.lead, 'email')
 
   return (
-    <main className="flex min-h-[60vh] items-center justify-center px-6">
-      <div className="max-w-md text-center">
-        <p className="font-heading text-6xl font-extrabold text-error">500</p>
-        <h1 className="mt-4 font-heading text-2xl font-bold text-dark">Something went wrong</h1>
-        <p className="mt-4 font-body text-base leading-relaxed text-muted">
-          We hit an unexpected error. Please try again or contact support if the problem persists.
-        </p>
-        <div className="mt-8 flex items-center justify-center gap-4">
-          <button
-            onClick={reset}
-            className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-3 font-body text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
-          >
-            Try again
-          </button>
-          <Link
-            href="/"
-            className="inline-flex items-center justify-center rounded-lg border-[1.5px] border-primary px-6 py-3 font-body text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-white"
-          >
-            Go home
-          </Link>
+    <div className="ws-section">
+      <div className="ws-wrap">
+        <div className="ws-head">
+          <p className="ws-eyebrow">{t.eyebrow}</p>
+          <h1 className="ws-h1">{t.title}</h1>
+          <p className="ws-lead">
+            {lead ? (
+              <>
+                {lead[0]}
+                <a href={`mailto:${t.supportEmail}`}>{t.supportEmail}</a>
+                {lead[1]}
+              </>
+            ) : (
+              t.lead
+            )}
+          </p>
+          <div className="ws-actions">
+            <button type="button" onClick={reset} className="rv-btn rv-btn--l ws-cta ws-cta--primary">
+              {t.retryLabel}
+            </button>
+            <Link href="/" className="rv-btn rv-btn--l ws-cta ws-cta--secondary">
+              {t.homeLabel}
+            </Link>
+          </div>
         </div>
       </div>
-    </main>
+    </div>
   )
 }

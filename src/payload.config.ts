@@ -25,6 +25,9 @@ import { SuccessStories } from './collections/SuccessStories'
 import { DocSections } from './collections/DocSections'
 import { DocPages } from './collections/DocPages'
 import { LeadSubmissions } from './collections/LeadSubmissions'
+import { Capabilities } from './collections/Capabilities'
+import { Solutions } from './collections/Solutions'
+import { Resources } from './collections/Resources'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
 import { SiteSettings } from './globals/SiteSettings'
@@ -38,6 +41,7 @@ import { ContactPage } from './globals/ContactPage/config'
 import { NewsPage } from './globals/NewsPage/config'
 import { LegalPage } from './globals/LegalPage/config'
 import { ResourcesPage } from './globals/ResourcesPage/config'
+import { BlogPage, DocsPage } from './globals/BlogDocsPages/config'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
@@ -91,10 +95,17 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URI,
     },
+    // Schema changes reach deployed databases only through migrations in src/migrations,
+    // run by `npm run migrate` during the Netlify build. Automatic schema push is opt-in
+    // for `next dev` against a personal database branch (PAYLOAD_DB_PUSH=true). Never
+    // enable it against the shared dev, qual or production branches: pushed changes
+    // bypass migrations and make the next deploy's migration fail.
+    push: process.env.NODE_ENV === 'development' && process.env.PAYLOAD_DB_PUSH === 'true',
+    migrationDir: path.resolve(dirname, 'migrations'),
   }),
-  collections: [Pages, Posts, Media, Categories, Users, Modules, UseCases, Industries, BlogCategories, BlogPosts, NewsArticles, LegalDocuments, Ebooks, CaseStudies, Webinars, Whitepapers, Templates, SuccessStories, DocSections, DocPages, LeadSubmissions],
+  collections: [Pages, Capabilities, Modules, Solutions, UseCases, Resources, Posts, Media, Categories, Users, Industries, BlogCategories, BlogPosts, NewsArticles, LegalDocuments, Ebooks, CaseStudies, Webinars, Whitepapers, Templates, SuccessStories, DocSections, DocPages, LeadSubmissions],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer, SiteSettings, HomePage, PricingPage, WhyRevnatorPage, AboutPage, PlatformPage, SupportPage, ContactPage, NewsPage, LegalPage, ResourcesPage],
+  globals: [Header, Footer, SiteSettings, HomePage, PricingPage, WhyRevnatorPage, AboutPage, PlatformPage, SupportPage, ContactPage, NewsPage, LegalPage, ResourcesPage, BlogPage, DocsPage],
   plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,

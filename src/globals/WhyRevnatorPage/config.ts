@@ -11,7 +11,9 @@ import { revalidateWhyRevnatorPage } from './hooks/revalidateWhyRevnatorPage'
 export const WhyRevnatorPage: GlobalConfig = {
   slug: 'why-revnator',
   admin: {
-    group: 'Pages',
+    // v1 page settings. The site reads the Pages collection now; the data is kept until a clean-up migration removes it.
+    group: 'Legacy (v1)',
+    hidden: true,
   },
   access: {
     read: () => true,

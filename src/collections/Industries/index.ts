@@ -7,12 +7,13 @@ import {
 } from '@payloadcms/plugin-seo/fields'
 import { authenticated } from '../../access/authenticated'
 import { revalidateIndustry, revalidateIndustryDelete } from './hooks/revalidateIndustry'
-import { lucideIconOptions } from '../../fields/iconOptions'
 
 export const Industries: CollectionConfig = {
   slug: 'industries',
   admin: {
-    group: 'Sales OS',
+    // Not used by the v2 site; kept until a clean-up migration removes it.
+    group: 'Legacy (v1)',
+    hidden: true,
     useAsTitle: 'name',
     defaultColumns: ['name', 'slug', 'order', 'isPublished', 'updatedAt'],
   },
