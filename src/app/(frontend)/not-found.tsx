@@ -1,30 +1,42 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 
-export default function NotFound(): React.ReactElement {
+import { Cta } from '@/components/site/Cta'
+import { getSiteText } from '@/lib/v2/site'
+
+export const metadata: Metadata = { title: 'Page not found', robots: { index: false } }
+
+// Plain text on white: a missing page is a dead end, not a campaign, so it
+// gets none of the dark hero treatment the marketing pages use. The text and
+// the popular pages come from Settings → Site settings → Error pages.
+export default async function NotFound() {
+  const { notFound: t } = (await getSiteText()).errors
   return (
-    <main className="flex min-h-[60vh] items-center justify-center px-6">
-      <div className="max-w-md text-center">
-        <p className="font-heading text-6xl font-extrabold text-primary">404</p>
-        <h1 className="mt-4 font-heading text-2xl font-bold text-dark">Page not found</h1>
-        <p className="mt-4 font-body text-base leading-relaxed text-muted">
-          The page you&apos;re looking for doesn&apos;t exist or has been moved. Let&apos;s get you
-          back on track.
-        </p>
-        <div className="mt-8 flex items-center justify-center gap-4">
-          <Link
-            href="/"
-            className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-3 font-body text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
-          >
-            Go home
-          </Link>
-          <Link
-            href="/support"
-            className="inline-flex items-center justify-center rounded-lg border-[1.5px] border-primary px-6 py-3 font-body text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-white"
-          >
-            Get help
-          </Link>
+    <div className="ws-section">
+      <div className="ws-wrap ws-notfound">
+        <div className="ws-notfound__text">
+          <p className="ws-notfound__code">{t.code}</p>
+          <h1 className="ws-h1">{t.title}</h1>
+          <p className="ws-lead">{t.lead}</p>
+          <div className="ws-actions">
+            <Cta href={t.buttonHref} kind="primary">
+              {t.buttonLabel}
+            </Cta>
+          </div>
         </div>
+        <nav aria-label="Popular pages">
+          <ul className="ws-notfound__list">
+            {t.links.map((p) => (
+              <li key={p.href}>
+                <Link href={p.href}>
+                  <span className="ws-notfound__label">{p.label}</span>
+                  {p.text && <span className="ws-notfound__desc">{p.text}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
-    </main>
+    </div>
   )
 }

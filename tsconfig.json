@@ -48,6 +48,7 @@
   ],
   "exclude": [
     "node_modules",
+    "revnator-design-system",
     "tests",
     "tests/**",
     "playwright.config.ts"

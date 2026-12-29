@@ -1,28 +1,30 @@
 import type { BannerBlock as BannerBlockProps } from 'src/payload-types'
 
-import { cn } from '@/utilities/ui'
 import React from 'react'
+
 import RichText from '@/components/RichText'
+import { Icon } from '@/components/site/Icon'
+import type { IconName } from '@/design-system/icons'
 
 type Props = {
   className?: string
 } & BannerBlockProps
 
+// The design system alert (`rv-alert`): a full 1px status border and tint,
+// never a coloured side stripe.
+const STYLE: Record<NonNullable<BannerBlockProps['style']>, { cls: string; icon: IconName }> = {
+  info: { cls: 'rv-alert', icon: 'ai-insight' },
+  success: { cls: 'rv-alert rv-alert--success', icon: 'check' },
+  warning: { cls: 'rv-alert rv-alert--warning', icon: 'warning' },
+  error: { cls: 'rv-alert rv-alert--danger', icon: 'warning' },
+}
+
 export const BannerBlock: React.FC<Props> = ({ className, content, style }) => {
+  const s = STYLE[style ?? 'info'] ?? STYLE.info
   return (
-    <div className={cn('mx-auto my-8 w-full', className)}>
-      <div
-        className={cn('banner-block py-3 px-6 flex items-center rounded', {
-          // Info callouts use hardcoded brand tokens (not the theme-dependent
-          // `card` token) so they always render as a light box. The docs/blog
-          // prose text colors are light-theme-only, so a `card`-backed banner
-          // turned into an unreadable dark box whenever the dark theme was active.
-          'bg-bg border-l-4 border-primary text-body': style === 'info',
-          'border border-error bg-error/30': style === 'error',
-          'border border-success bg-success/30': style === 'success',
-          'border border-warning bg-warning/30': style === 'warning',
-        })}
-      >
+    <div className={className ? `ws-banner ${className}` : 'ws-banner'} role="note">
+      <div className={s.cls}>
+        <Icon name={s.icon} size={20} />
         <RichText data={content} enableGutter={false} enableProse={false} />
       </div>
     </div>

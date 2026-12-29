@@ -1,0 +1,215 @@
+[
+  {
+    "slug": "cold-email-playbook",
+    "type": "ebooks",
+    "featured": true,
+    "title": "The 2026 cold email playbook",
+    "summary": "How to write cold emails that get replies: templates, sequence structures and deliverability for teams that run their own outbound.",
+    "intro": "Cold email is the cheapest way to build B2B pipeline when it is done well. This playbook covers the strategies, templates and settings that get cold email read and answered.",
+    "meta": ["By the Revnator team", "45 pages", "20 min read"],
+    "inside": [
+      "Subject lines that get opened",
+      "Sequence structures for different kinds of buyer",
+      "A domain warm-up and deliverability checklist",
+      "Ten cold email templates",
+      "Benchmarks to measure your results against in 2026"
+    ],
+    "file": null
+  },
+  {
+    "slug": "pipeline-management-guide",
+    "type": "ebooks",
+    "title": "Pipeline management for growing teams",
+    "summary": "How to build, manage and forecast your pipeline as the team grows from 3 reps to 30.",
+    "intro": "Your pipeline shows where next quarter's revenue will come from. This guide covers everything from defining stages to forecasting accurately, for teams that are growing fast.",
+    "meta": ["By the Revnator team", "32 pages", "15 min read"],
+    "inside": [
+      "Pipeline stages that match how your buyers decide",
+      "Pipeline maths and coverage ratios",
+      "Forecasting methods compared",
+      "Common pipeline mistakes, and how to avoid them",
+      "Keeping the pipeline accurate as the team grows"
+    ],
+    "file": null
+  },
+  {
+    "slug": "state-of-sales-tools-2026",
+    "type": "whitepapers",
+    "draft": true,
+    "title": "The state of sales tools 2026",
+    "summary": "A survey of 500 sales teams on how they buy, use and feel about their tools, and why the market is ready to consolidate.",
+    "intro": "We surveyed 500 sales teams to understand how they buy, use and feel about their sales tools. The results show a market ready for consolidation.",
+    "meta": ["Revnator research report", "Q1 2026", "32 pages"],
+    "findings": [
+    ],
+    "contents": [
+      "Executive summary",
+      "Method and who took part",
+      "Tool sprawl today",
+      "The cost of fragmentation",
+      "What top performers do differently",
+      "The case for consolidating on one platform",
+      "Recommendations"
+    ],
+    "file": null
+  },
+  {
+    "slug": "ai-in-sales-report",
+    "type": "whitepapers",
+    "draft": true,
+    "title": "AI in sales: what actually works in 2026",
+    "summary": "Which uses of AI move the numbers for B2B sales teams, and which ones don't.",
+    "intro": "Most B2B sales teams have tried AI tools. Far fewer can show a return. This report separates the uses of AI that move the numbers from the ones that don't.",
+    "meta": ["Revnator research report", "Q2 2026", "28 pages"],
+    "findings": [
+    ],
+    "contents": [
+      "Where AI is used in B2B sales today",
+      "What works: personalised email",
+      "What doesn't: fully autonomous SDRs",
+      "A framework for putting AI to work",
+      "Measuring the return"
+    ],
+    "file": null
+  },
+  {
+    "slug": "discovery-call-script",
+    "type": "templates",
+    "title": "Discovery call script",
+    "summary": "A discovery call framework with questions grouped by BANT, pain points and next steps.",
+    "intro": "A structured discovery call framework, with questions grouped by BANT, pain points and next steps.",
+    "bestFor": "Account executives running first calls with qualified prospects",
+    "preview": "OPENING (2 min)\n\"Thanks for taking the time, {{first_name}}. I've done some research on {{company}} and I'd like to learn more about [specific initiative].\"\n\nSITUATION (5 min)\n- \"Walk me through how your team handles [process] today.\"\n- \"Which tools do you use for [function]?\"\n- \"How many people are involved in [workflow]?\"\n\nPAIN (10 min)\n- \"What's the biggest challenge with your current setup?\"\n- \"How much time does your team spend on [admin task]?\"",
+    "inside": [
+      "The full script, with timings for each part of the call",
+      "A BANT qualification checklist",
+      "Answers to common objections",
+      "Next steps and follow-up emails"
+    ],
+    "file": null
+  },
+  {
+    "slug": "cold-email-sequence-template",
+    "type": "templates",
+    "title": "Cold email sequence: five-step follow-up",
+    "summary": "A five-email sequence with subject line variants, personalisation notes and a sending schedule.",
+    "intro": "A five-email sequence with subject line variants, notes on personalisation and a recommended sending schedule.",
+    "bestFor": "Sales reps running outbound to mid-market SaaS companies",
+    "preview": "Subject: {{first_name}}, quick question about {{company}}\n\nHi {{first_name}},\n\nI noticed {{company}} is growing fast in {{industry}}. Teams like yours often struggle with [pain point].\n\nWe built Revnator to solve this: one platform for contacts, sequences, pipeline and analytics.\n\nWould a 15-minute call this week make sense?\n\nBest,\n{{sender_name}}",
+    "inside": [
+      "Five emails: introduction, follow-up, added value, social proof and break-up",
+      "Two subject lines to A/B test for each email",
+      "A sending schedule, with the best days and times",
+      "A guide to the personalisation fields, with examples"
+    ],
+    "file": null
+  },
+  {
+    "slug": "pipeline-forecasting-101",
+    "type": "webinars",
+    "title": "Pipeline forecasting 101: stop guessing, start knowing",
+    "summary": "Weighted forecasting, coverage ratios and quota planning based on your own data.",
+    "intro": "A practical session on weighted pipeline forecasting, coverage ratios and setting quotas from your own data.",
+    "meta": ["On demand", "45 minutes"],
+    "hosts": [{ "name": "Sabareesh S R", "role": "Founder and CEO, Revnator" }],
+    "inside": [
+      "How to calculate pipeline coverage",
+      "Weighted and unweighted forecasting compared",
+      "Setting realistic quotas from past results",
+      "A forecasting routine your team will keep to"
+    ],
+    "file": null
+  },
+  {
+    "slug": "cold-email-masterclass",
+    "type": "webinars",
+    "title": "Cold email masterclass: from zero to pipeline",
+    "summary": "Frameworks for building pipeline from nothing, with a live teardown of real campaigns.",
+    "intro": "Frameworks for building pipeline from nothing. Recorded live, with audience questions.",
+    "meta": ["Recorded 24 April 2026", "45 minutes"],
+    "hosts": [{ "name": "Sabareesh S R", "role": "Founder and CEO, Revnator" }],
+    "inside": [
+      "Writing subject lines that get opened",
+      "The five-step sequence structure",
+      "Warming up a new sending domain",
+      "A live teardown of real cold email campaigns"
+    ],
+    "file": null
+  },
+  {
+    "slug": "lighthouse-agency",
+    "type": "case-studies",
+    "draft": true,
+    "title": "How Lighthouse Agency tripled its pipeline",
+    "summary": "A 15-person marketing agency replaced spreadsheets and Pipedrive with Revnator and tripled its new-business pipeline.",
+    "customer": { "name": "Lighthouse Marketing Agency", "industry": "Marketing agency", "size": "15 people" },
+    "stats": [
+      { "value": "3×", "label": "pipeline growth" },
+      { "value": "60%", "label": "faster proposals" },
+      { "value": "12", "label": "new clients in Q1" },
+      { "value": "4", "label": "tools replaced" }
+    ],
+    "sections": [
+      { "eyebrow": "The challenge", "title": "Outgrowing spreadsheets and Pipedrive", "text": "Lighthouse had 15 people tracking prospects across Google Sheets, Pipedrive and email threads. New business was unpredictable. Nobody could see what was in the pipeline or why deals stalled." },
+      { "eyebrow": "The solution", "title": "One platform for agency sales", "text": "Lighthouse moved to Revnator and set up pipeline stages for its own process: lead, discovery call, proposal sent, negotiation, won. The team imported 3,200 contacts and built four outbound sequences, one for each target industry." },
+      { "eyebrow": "The results", "title": "A predictable pipeline and faster proposals", "text": "In its first quarter on Revnator, Lighthouse won 12 new clients, three times its previous quarterly average. Proposals went out 60% faster because all the context on each prospect was in one place, and the founder had a forecast he could trust." }
+    ],
+    "quote": { "text": "Revnator changed how our entire sales team operates. We pitch faster, onboard cleaner and retain better.", "name": "David L.", "role": "CEO, Lighthouse Marketing Agency" }
+  },
+  {
+    "slug": "techcorp-success",
+    "type": "case-studies",
+    "draft": true,
+    "title": "How TechCorp grew pipeline 2.5× in six months",
+    "summary": "TechCorp replaced four disconnected tools with Revnator and grew pipeline 2.5× within six months.",
+    "customer": { "name": "TechCorp", "industry": "SaaS", "size": "12 reps" },
+    "stats": [
+      { "value": "93%", "label": "higher reply rate" },
+      { "value": "2.5×", "label": "more meetings booked" },
+      { "value": "45%", "label": "shorter sales cycle" },
+      { "value": "6 months", "label": "to return on investment" }
+    ],
+    "sections": [
+      { "eyebrow": "The challenge", "title": "Too many disconnected tools", "text": "TechCorp's 12-person sales team used HubSpot as its CRM, Outreach for sequences, Calendly for booking and Slack to talk. Data sat in separate places, and reps spent 30% of their time on admin instead of selling." },
+      { "eyebrow": "The solution", "title": "One workflow from first touch to close", "text": "After comparing several platforms, TechCorp moved to Revnator over one weekend. The team imported 8,000 contacts, set up five sequences and configured its pipeline without help from IT." },
+      { "eyebrow": "The results", "title": "From scattered to scalable", "text": "Within three months, reply rates rose from 12% to 23% and pipeline coverage went from 2× to 5×. The sales cycle shortened by 45% because reps had the full context on every deal without switching tools." }
+    ],
+    "quote": { "text": "Revnator replaced three tools for us. Our reps spend less time on admin and more time closing.", "name": "Sarah M.", "role": "Head of Sales, TechCorp" }
+  },
+  {
+    "slug": "growthbase-story",
+    "type": "case-studies",
+    "draft": true,
+    "title": "How GrowthBase went from 0 to 50 meetings a month",
+    "summary": "A four-person SDR team at a seed-stage startup built its outbound engine on Revnator and reached 50 meetings a month in 90 days.",
+    "customer": { "name": "GrowthBase", "industry": "B2B SaaS", "size": "4 SDRs", "since": "3 months", "module": "Operations" },
+    "stats": [
+      { "value": "50", "label": "meetings booked a month, within 90 days" }
+    ],
+    "sections": [
+      { "title": "What was your outbound process before Revnator?", "text": "Honestly, we didn't have one. We were a four-person SDR team at a seed-stage startup. Our CRM was a Google Sheet, and our sequences were manual Gmail follow-ups with calendar reminders." },
+      { "title": "Why did you choose Revnator over bigger platforms?", "text": "Price and simplicity. The bigger platforms were quoting ten times what Revnator costs for our team, and we set Revnator up ourselves in an afternoon." },
+      { "title": "How did you ramp up so quickly?", "text": "The ready-made sequence templates. We adapted three of them for our customer segments and started sending within hours. Built-in warm-up meant our deliverability was good from day one." },
+      { "title": "What does your outbound engine look like now?", "text": "Each SDR runs three or four sequences aimed at different roles, and we book about 50 meetings a month as a team. The pipeline view shows exactly where every prospect stands." }
+    ],
+    "quote": { "text": "Setting up email sequences took five minutes. No onboarding call needed.", "name": "Priya R.", "role": "SDR Lead, GrowthBase" }
+  },
+  {
+    "slug": "scaleup-inc-story",
+    "type": "case-studies",
+    "draft": true,
+    "title": "How ScaleUp Inc booked 63% more meetings",
+    "summary": "A 12-rep SaaS sales team moved from scattered tools to one platform and booked 63% more meetings in three months.",
+    "customer": { "name": "ScaleUp Inc", "industry": "SaaS", "size": "12 reps", "since": "6 months", "module": "Operations" },
+    "stats": [
+      { "value": "63%", "label": "more meetings booked within three months" }
+    ],
+    "sections": [
+      { "title": "What was your team using before Revnator?", "text": "Salesforce as our CRM, Outreach for sequences, Calendly for booking and Slack to talk. Data was everywhere and nowhere. Reps spent their mornings getting oriented across four dashboards." },
+      { "title": "How did you find Revnator?", "text": "Our VP of Sales saw a demo at a conference and saw the value straight away: everything in one place. We started a trial that week." },
+      { "title": "What was the set-up like?", "text": "Much easier than we expected. We imported 8,000 contacts from Salesforce as a CSV on a Saturday morning, and by Monday our reps were sending sequences from Revnator. No training sessions, IT tickets or consultants." },
+      { "title": "What results have you seen so far?", "text": "In the first three months we booked 63% more meetings, reply rates went from 11% to 24% and our average sales cycle dropped from 45 days to 28." }
+    ],
+    "quote": { "text": "We went from chaos to clarity in a weekend.", "name": "James K.", "role": "Revenue Operations, ScaleUp Inc" }
+  }
+]

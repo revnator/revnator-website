@@ -13,9 +13,13 @@ import { beforeSyncWithSearch } from '@/search/beforeSync'
 
 import { Page, Post } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
+import { DEFAULT_TITLE } from '@/lib/v2/brand'
+import { MEDIA_ROOT, mediaFileURL } from '@/utilities/mediaFolder'
+import { mediaCacheHeaders } from './mediaCacheHeaders'
 
+// The layout's title template adds "| Revnator", so the generated title is the page title alone.
 const generateTitle: GenerateTitle<Post | Page> = ({ doc }) => {
-  return doc?.title ? `${doc.title} | Revnator` : 'Revnator — B2B Sales OS'
+  return doc?.title || DEFAULT_TITLE
 }
 
 const generateURL: GenerateURL<Post | Page> = ({ doc }) => {
@@ -28,17 +32,10 @@ export const plugins: Plugin[] = [
   s3Storage({
     collections: {
       media: {
+        // Adds the per-file prefix field. New uploads set it to a dated folder (src/collections/Media.ts).
+        prefix: MEDIA_ROOT,
         disablePayloadAccessControl: true,
-        generateFileURL: ({ filename, prefix }) => {
-          const base = process.env.CLOUDFLARE_R2_PUBLIC_URL
-          if (!base) {
-            return `/api/media/file/${filename}`
-          }
-          const parts = [base.replace(/\/$/, '')]
-          if (prefix) parts.push(prefix)
-          parts.push(encodeURIComponent(filename))
-          return parts.join('/')
-        },
+        generateFileURL: ({ filename, prefix }) => mediaFileURL(filename, prefix),
       },
     },
     bucket: process.env.CLOUDFLARE_R2_BUCKET!,
@@ -52,6 +49,8 @@ export const plugins: Plugin[] = [
       forcePathStyle: true,
     },
   }),
+  // After s3Storage, so its hook runs after the upload.
+  mediaCacheHeaders,
   redirectsPlugin({
     collections: ['pages', 'posts'],
     overrides: {

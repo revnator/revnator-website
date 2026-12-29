@@ -63,10 +63,49 @@ const describeTarget = (uri: string | undefined): string => {
  */
 const NUMERIC_DEFAULT = /^ALTER TABLE "([^"]+)" ALTER COLUMN "([^"]+)" SET DEFAULT (-?\d+(?:\.\d+)?);$/
 
-const removeFalsePositives = async (
+/**
+ * Postgres cuts identifiers to 63 bytes. Payload can generate a longer index name; the
+ * database then stores the shortened name, and drizzle-kit, which compares full names,
+ * reports `DROP INDEX "<short>"` plus `CREATE INDEX "<long>"` on every run. Drop such a
+ * pair only when the live index under the short name is on the same table and columns.
+ */
+const PG_MAX_IDENTIFIER = 63
+const DROP_INDEX = /^DROP INDEX "([^"]+)";$/
+const CREATE_INDEX = /^CREATE (UNIQUE )?INDEX "([^"]+)" ON "([^"]+)" USING (\w+) \((.+)\);$/
+
+const removeTruncatedIndexPairs = async (
   adapter: PostgresAdapter,
   statements: string[],
 ): Promise<string[]> => {
+  const skip = new Set<number>()
+  for (const [i, statement] of statements.entries()) {
+    const create = CREATE_INDEX.exec(statement.trim())
+    if (!create) continue
+    const [, unique, name, table, method, columns] = create
+    if (name.length <= PG_MAX_IDENTIFIER) continue
+    const short = name.slice(0, PG_MAX_IDENTIFIER)
+    const dropAt = statements.findIndex((s) => DROP_INDEX.exec(s.trim())?.[1] === short)
+    if (dropAt === -1) continue
+    const { rows } = await adapter.drizzle.execute(
+      sql`SELECT indexdef FROM pg_indexes
+          WHERE schemaname = 'public' AND indexname = ${short} AND tablename = ${table}`,
+    )
+    const live = rows[0]?.indexdef
+    const expected =
+      `CREATE ${unique ?? ''}INDEX ${short} ON public.${table} USING ${method} (${columns.replace(/"/g, '')})`
+    if (typeof live === 'string' && live === expected) {
+      skip.add(i)
+      skip.add(dropAt)
+    }
+  }
+  return statements.filter((_, i) => !skip.has(i))
+}
+
+const removeFalsePositives = async (
+  adapter: PostgresAdapter,
+  input: string[],
+): Promise<string[]> => {
+  const statements = await removeTruncatedIndexPairs(adapter, input)
   const real: string[] = []
   for (const statement of statements) {
     const match = NUMERIC_DEFAULT.exec(statement.trim())
