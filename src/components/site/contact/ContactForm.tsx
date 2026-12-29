@@ -1,6 +1,6 @@
 'use client'
 
-import { type FormEvent, useEffect, useState } from 'react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { postLead } from '@/lib/v2/lead'
@@ -9,6 +9,7 @@ import { type FormText, splitAt } from '@/lib/v2/siteText'
 import { Icon } from '../Icon'
 import { Field, PrivacyNote, SubmitButton, checkContact } from '../forms/fields'
 import { Sent } from '../forms/Sent'
+import { TURNSTILE_PENDING, Turnstile, type TurnstileHandle, turnstileEnabled } from '../forms/Turnstile'
 
 // Contact and demo form, ported from v2. Submissions go to /api/submit-form,
 // which validates, rate-limits and stores them in the Lead submissions
@@ -34,6 +35,8 @@ export function ContactForm({
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [serverMessage, setServerMessage] = useState<string | null>(null)
+  const [token, setToken] = useState<string | null>(null)
+  const turnstile = useRef<TurnstileHandle>(null)
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -45,6 +48,11 @@ export function ContactForm({
     setErrors(next)
     if (Object.keys(next).length) {
       form.querySelector<HTMLElement>(`[name="${Object.keys(next)[0]}"]`)?.focus()
+      return
+    }
+    if (turnstileEnabled && !token) {
+      setServerMessage(TURNSTILE_PENDING)
+      setState('error')
       return
     }
     setState('sending')
@@ -59,7 +67,9 @@ export function ContactForm({
       subject: `${intent === 'demo' ? contact.intentDemo : contact.intentQuestion}${team ? ` · ${team}` : ''}`,
       message: value('message'),
       website: String(data.get('website') ?? ''),
+      turnstileToken: token ?? '',
     })
+    turnstile.current?.reset()
     if (!r.ok) {
       setServerMessage(r.message)
       setState('error')
@@ -142,6 +152,7 @@ export function ContactForm({
         </label>
         <textarea className="rv-textarea" id="f-message" name="message" rows={4} />
       </div>
+      <Turnstile action="contact" onToken={setToken} ref={turnstile} />
       {state === 'error' && (
         <p className="rv-error" role="alert">
           <Icon name="warning" size={16} />
