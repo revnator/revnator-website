@@ -1,618 +1,272 @@
-# CLAUDE.md — Revnator Website
+# CLAUDE.md: Revnator website
 
-**Project owner:** Sabareesh S R (GitHub: sabareeshsr)
+**Owner:** Sabareesh S R (GitHub: sabareeshsr)
 **Repository:** github.com/revnator/revnator-website
 **Project path:** `D:\9. Developments\6. Revnator Website\revnator-website`
-**Reference project:** `D:\9. Developments\6. Revnator Website\Revnator Website Figma` (read-only, do not modify)
 
-This file is the single source of truth for how the Revnator website is built.
-Read this completely before starting any task. Every rule here is non-negotiable
-unless Sabareesh explicitly says otherwise in the current conversation.
+Read this file, then `PRODUCT.md`, `DESIGN.md` and `docs/design-system-rules.md`, before starting any task. The rules here hold unless Sabareesh says otherwise in the current conversation.
 
----
-
-## 1. Project Purpose
-
-This is the **marketing website** for Revnator — a B2B Sales OS SaaS platform.
-It is separate from the main Revnator app (which lives at `E:\7. Revnator\sales-os`).
-
-**Website goals:**
-- Convert visitors into free trial signups
-- Educate prospects about Revnator's 9 modules
-- Provide documentation for self-serve users
-- Publish blog content, case studies, and resources for SEO
-- Handle lead capture through forms and gated content
-
-**Website is NOT:**
-- A place to build app features
-- A user dashboard
-- Connected to the app database (uses its own Neon Postgres project)
+| File | What it decides |
+|---|---|
+| `PRODUCT.md` | Who the site is for, positioning, words to use and avoid, the early-access offer, design principles. |
+| `DESIGN.md` | The visual system: colours, type, elevation, components, motion. |
+| `docs/design-system-rules.md` | How to build with that system in this codebase: tokens, classes, blocks, explainers, review checklist. |
+| `AGENTS.md` | A short pointer to these files for other coding agents. |
+| `.cursor/rules/*.md` | General Payload CMS reference (access control, hooks, queries). Not project-specific. |
 
 ---
 
-## 2. Stack — Non-Negotiable
+## 1. What this site is
 
-| Layer | Technology | Version |
-|-------|-----------|---------|
-| Framework | Next.js (App Router, TypeScript strict mode) | 15.x |
-| CMS | Payload CMS (integrated with Next.js) | 3.x |
-| Database | Neon PostgreSQL (Singapore region) | 17 |
-| Storage | Cloudflare R2 via @payloadcms/storage-s3 | latest |
-| Styling | Tailwind CSS | 4.x |
-| Animation | Framer Motion | latest |
-| Icons | Lucide React | latest |
-| Forms | React Hook Form + Zod | latest |
-| Email | Resend (for form notifications) | latest |
-| Analytics | Plausible (privacy-first) | self-hosted or cloud |
-| Hosting | Netlify (free tier) | — |
-| DNS/CDN | Cloudflare | — |
+The marketing website for **Revnator, the revenue accelerator and revenue operating system for lean teams**. It is separate from the product app (`E:\7. Revnator\sales-os`) and has its own Neon Postgres project.
 
-**Do NOT install:**
-- MUI, Chakra UI, Ant Design, or any other UI framework
-- Redux, Zustand, Jotai, or any state management library (React Query or Payload hooks handle everything)
-- Styled-components, Emotion, or CSS-in-JS beyond what Next.js provides
-- React Router (Next.js App Router handles all routing)
-- Any package that duplicates existing functionality
+Goals, in order:
+1. Explain what Revnator is in one visit: one revenue system, from first touch to renewal.
+2. Show that it is real: real flows, real application screens (once they exist), honest stage.
+3. Get the visitor to **sign up for the beta** at `/get-started`.
+4. Publish documentation, blog posts and resources for self-serve users and search.
 
-**Do NOT use:**
-- JavaScript (TypeScript only, strict mode always on)
-- `any` type (use `unknown` or proper types)
-- Client components by default (server components first, `"use client"` only when needed)
-- Inline styles (Tailwind classes and CSS variables only)
-- Default exports for components (named exports only — easier to refactor)
+**Stage: early access.** Every primary call to action is "Sign up for beta" and links to `/get-started`. Nothing on the site says "free trial", "start free", "14-day trial" or "most chosen" until that is true. See `PRODUCT.md`.
+
+**Positioning.** Revnator is never described as an AI SDR, an AI sales agent, a sales ops tool, a sales engagement tool or a CRM add-on. AI is one layer (Intelligence), never the headline. The module that used to be called "AI SDR" is **Revenue Intelligence** (`/platform/revenue-intelligence`; `/platform/ai-sdr` redirects there).
+
+The site is not a place to build app features, a user dashboard, or anything connected to the app database.
 
 ---
 
-## 3. Design System — The Only Source of Truth
+## 2. Stack
 
-### 3.1 Colors (CSS variables, Tailwind tokens)
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 15 (App Router, TypeScript strict) |
+| CMS | Payload 3 (in the same Next.js app) |
+| Database | Neon Postgres 17, Singapore region, `@payloadcms/db-postgres` |
+| Storage | Cloudflare R2 through `@payloadcms/storage-s3` |
+| Styling | The Accelerator Design System (`rv-` classes) plus website classes (`ws-`), plain CSS in `src/styles/`. Tailwind 4 is still loaded for the few v1 template pages that have not been rebuilt. |
+| Font | Instrument Sans Variable (`@fontsource-variable/instrument-sans`), JetBrains Mono for code |
+| Icons | The design system icon set (`src/design-system/icons.ts`) through `components/site/Icon.tsx`. Lucide remains only in v1 leftovers. |
+| Forms | React Hook Form on the client, `/api/submit-form` on the server |
+| Hosting | Netlify; DNS and CDN on Cloudflare |
 
-```css
---color-primary:        #6E33B1    /* Brand purple — buttons, links, active states */
---color-primary-dark:   #5A2A94    /* Button hover, pressed states */
---color-accent:         #34D399    /* Emerald green — success, positive metrics */
---color-light:          #E4DBFF    /* Light purple — borders, tags, hover bg */
---color-dark:           #130F1E    /* Branded dark — hero, footer, headings */
---color-bg:             #F5F3FA    /* Off-white — page background */
---color-white:          #FFFFFF    /* Cards, modals, dropdowns */
---color-muted:          #9b8fad    /* Secondary text, placeholders */
---color-body:           #2D2640    /* Body paragraph text */
---color-error:          #e05555    /* Danger states */
---color-warning:        #F59E0B    /* Warning states */
-```
+Rules:
+- TypeScript only, strict mode, no `any` (use `unknown` and narrow). Seed scripts may loosen Local API types with a commented `eslint-disable` line, as `seed-v2.ts` does.
+- Server components by default. `'use client'` only for state, effects, event handlers or browser APIs.
+- Named exports for components. Next.js route files (`page.tsx`, `layout.tsx`) keep their required default export.
+- No new UI frameworks, CSS-in-JS, state libraries or routers. **Ask before installing any package.**
+- Framer Motion is installed but unused. Motion is CSS transitions on `transform` and `opacity`, driven by data attributes (see `docs/design-system-rules.md`).
 
-**Color usage rules (enforced):**
-- `#130F1E` → Hero sections, footer, heading text only
-- `#6E33B1` → Primary buttons, links, active nav, focus rings, badges
-- `#34D399` → Success indicators, positive stats, CTA accents
-- `#E4DBFF` → Borders, hover backgrounds, tag backgrounds, dividers
-- `#F5F3FA` → Page background, alternating light sections
-- `#FFFFFF` → Cards, modals, dropdown menus
-- `#2D2640` → Body paragraph text
+---
 
-**NEVER:**
-- Use pure black `#000000`
-- Use colors outside the official palette
-- Use Tailwind's default palette (red-500, blue-500, etc.) — only custom tokens
-- Apply colors via inline styles (use Tailwind classes or CSS variables)
+## 3. Design system
 
-### 3.1.1 Tailwind v4 Token Convention (CRITICAL)
+The visual source of truth is the **Accelerator Design System**: the separate project in `revnator-design-system/` (read-only here; it has its own repository and build). The website imports copies of its outputs:
 
-All color tokens are defined ONLY in `src/app/(frontend)/globals.css` inside the `@theme inline` block as hardcoded hex values:
+- `src/design-system/tokens.css`: generated tokens (`--rv-*`). Do not edit by hand; copy a new build over it.
+- `src/design-system/accelerator.css`: the `rv-` component library. Same rule.
+- `src/design-system/icons.ts`, `logo.ts`, `colours.json`: icon and logo geometry.
+- `src/styles/base.css`, `components.css`, `sections.css`, `pages.css`: website-only `ws-` classes.
 
-```css
-@theme inline {
-  --color-primary: #6E33B1;
-  --color-primary-dark: #5A2A94;
-  --color-accent: #34D399;
-  --color-light: #E4DBFF;
-  --color-dark: #130F1E;
-  --color-bg: #F5F3FA;
-  --color-muted: #9b8fad;
-  --color-body: #2D2640;
-  --color-error: #e05555;
-  --color-warning: #F59E0B;
-}
-```
+Summary (full detail in `DESIGN.md`):
+- Lagoon green (Growth Green `#02644F`) for actions, Gold `#DABC71` as the rare highlight, Stone neutrals, white surfaces, deep Lagoon 900 for the few dark fields.
+- Every corner square. Flat: hairlines and space, shadows only on overlays.
+- Instrument Sans at 400 and 500. Sentence case. Uppercase eyebrows only where they add information.
+- The **website CTA button** (`components/site/Cta.tsx`, arrow cell plus square mark) is the one deliberate exception to the design system's button.
 
-**DO NOT:**
-- Define colors in `tailwind.config.mjs` (Tailwind v4 reads from CSS, not the config file)
-- Use `var()` indirection like `--color-primary: var(--primary)` — this breaks Tailwind v4's internal `color-mix()` handling
-- Duplicate tokens in `:root` and `@theme inline`
+**Retired:** the v1 brand (purple `#6E33B1`, Plus Jakarta Sans, Inter, DM Mono, rounded 8 to 16px corners) no longer applies anywhere. The v1 colour names (`primary`, `dark`, `light` and so on) in the `@theme inline` block of `src/app/(frontend)/globals.css` now map to Lagoon and Stone values so leftover template pages match the brand. Do not use them in new code.
 
-This was the source of a hard-to-debug issue where `bg-primary` rendered as a washed-out lighter shade instead of solid `#6E33B1`.
+---
 
-### 3.2 Typography (all sans-serif, no exceptions)
+## 4. CMS architecture
+
+### 4.1 How pages are built
+
+| Route | Source | Renderer |
+|---|---|---|
+| `/`, `/platform`, `/why-revnator`, `/about`, `/pricing`, `/solutions`, `/for/agencies`, `/support`, `/contact`, `/legal`, `/news` | **Pages** collection (slug `home`, `platform`, ...). The layout is an array of v2 blocks. | `components/site/pages/BlockPage.tsx` → `blocks/v2/RenderV2Blocks.tsx` |
+| `/platform/<capability>` | **Capabilities** collection | `components/site/pages/CapabilityPage.tsx` |
+| `/platform/<module>` | **Modules** collection | `components/site/pages/ModulePage.tsx` |
+| `/solutions/<team>` | **Solutions** collection | `SolutionPage.tsx` |
+| `/use-cases/<slug>` | **Use cases** collection | `UseCasePage.tsx` |
+| `/resources/<type>/<slug>` | **Resources** collection | `ResourcePage.tsx` |
+| `/blog`, `/docs`, `/news/<slug>`, `/legal/<slug>` | Blog posts, Doc sections and pages, News articles, Legal documents | their route files |
+
+Capability and module slugs share `/platform/<slug>` and never overlap; the route tries a capability first.
+
+Naming: **Capability** (6: Data, Operations, Analytics, Intelligence, Integration, Whiteboard) > **Module** (12, such as Contacts, Pipeline, Revenue Intelligence) > **Feature** (the points on a module page).
+
+### 4.2 v2 page blocks (`src/blocks/v2/`)
+
+`pageHero`, `closing`, `statement`, `cards`, `pointRows`, `faq`, `comparisonTable`, `roadmap`, `flow`, `howItWorks`, `architecture`, `capabilityTiles`, `moduleCards`, `teamCards`, `collectionList`, `pricingPlans`, `pricingCompare`, `contactForm`.
+
+Each block has a field config in `config.ts`, a generated interface in `payload-types.ts` (`<Name>Block`) and a component in `content.tsx` or `lists.tsx`, registered in `RenderV2Blocks.tsx`. Adding a block means all four. The v1 blocks (`content`, `mediaBlock`, `formBlock`, `cta`, `archive`) are still in the schema but are not rendered.
+
+### 4.3 Globals still in use
+
+`site-settings` (site name, SEO defaults, emails), `header` and `footer` (seeded, not yet read: the header and footer currently come from `components/site/shell.ts`), `resources-page`. The other page globals (`home-page`, `pricing-page`, ...) are v1 and no longer read; they stay until a cleanup migration removes them.
+
+### 4.4 CMS rules
+
+- **Marketing copy lives in Payload**, not in components. Diagram labels inside explainer animations are the exception (they are illustration, described by a text alternative).
+- **Schema changes need Sabareesh's approval.** New fields are always optional.
+- After a schema change: `npm run generate:types`, then create a migration (section 7).
+- Content changes for the shared environments go through `src/scripts/seed-v2.ts` (personal branch) and then a reviewed migration or a manual admin edit. Never run seeds against dev, qual or production.
+- SEO fields on every collection; titles 60 characters, descriptions 160.
+- Hide instead of delete: `isPublished` on collections, drafts on Pages.
+
+---
+
+## 5. File structure
 
 ```
-Heading Font:  Plus Jakarta Sans (next/font/google)
-               Weights: 400, 500, 600, 700, 800
-Body Font:     Inter (next/font/google)
-               Weights: 300, 400, 500, 600, 700
-Mono Font:     DM Mono (next/font/google)
-               Weights: 400, 500
+src/
+  app/(frontend)/        Public routes (see 4.1). layout.tsx has the header, footer and metadata.
+  app/(payload)/         Payload admin.
+  app/api/submit-form/   Lead capture endpoint.
+  blocks/v2/             v2 page blocks: config.ts, content.tsx, lists.tsx, shared.tsx, RenderV2Blocks.tsx.
+  collections/           Payload collections, one folder each.
+  globals/               Payload globals (most are v1, see 4.3).
+  components/site/       Website components: header, footer, Cta, sections, page templates, explainers.
+  components/site/home/  Home explainers: RevenueFlow (hero), HowItWorks, TwoIntelligences.
+  design-system/         Copies of the Accelerator outputs. Do not edit by hand.
+  styles/                base.css, components.css, sections.css, pages.css (ws- classes).
+  lib/v2/                Cached Payload reads for v2 pages.
+  seed/v2/               Source content for seed-v2.ts.
+  scripts/               seed-v2.ts, migrate.ts, copy-media.ts, plus older one-off v1 seeds.
+  migrations/            Payload migrations, run by `npm run migrate` on deploy.
 ```
 
-**Type scale:**
-
-| Element | Font | Size | Line-height | Weight | Color |
-|---------|------|------|-------------|--------|-------|
-| Hero display | Plus Jakarta Sans | 52px | 1.12 | 800 | #FFFFFF on dark |
-| H1 | Plus Jakarta Sans | 40px | 48px | 700 | #130F1E |
-| H2 | Plus Jakarta Sans | 32px | 40px | 700 | #130F1E |
-| H3 | Plus Jakarta Sans | 24px | 32px | 600 | #130F1E |
-| H4 | Plus Jakarta Sans | 20px | 28px | 600 | #130F1E |
-| Body large | Inter | 18px | 28px | 400 | #2D2640 |
-| Body | Inter | 16px | 24px | 400 | #2D2640 |
-| Body small | Inter | 14px | 20px | 400 | #2D2640 |
-| Caption | Inter | 12px | 16px | 500 | #9b8fad |
-| Button | Inter | 13-15px | — | 600 | — |
-| Code | DM Mono | 14px | 22px | 400 | #E4DBFF on dark |
-| Section label | Plus Jakarta Sans | 12px uppercase | — | 600 | #6E33B1 |
-
-**Typography rules:**
-- NEVER use serif fonts anywhere
-- NEVER use italic on headings (body italic is fine for emphasis)
-- NEVER use font weights other than those listed above
-- Section labels always uppercase with `letter-spacing: 0.15em`
-- Heading letter-spacing: `-0.02em` for hero, `-0.01em` for H2
-
-### 3.3 Spacing Scale
-
-```
-4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128 (pixels)
-```
-
-- Section vertical padding: 96px desktop, 64px tablet, 48px mobile
-- Container max-width: 1280px
-- Container side padding: 24px mobile, 48px desktop
-- Card internal padding: 24px standard, 32px large
-- Component gap: 16px small, 24px medium, 32px large
-
-### 3.4 Component Patterns
-
-**Buttons:**
-- Primary: #6E33B1 bg, white text, 8px radius, 48px height, 24px h-padding
-- Secondary: transparent bg, 1.5px #6E33B1 border + text
-- Ghost (on dark): transparent bg, 1.5px rgba(255,255,255,0.25) border, white text
-- Sizes: sm (36px), md (44px), lg (52px)
-- Hover: slight scale(1.02) + subtle shadow
-- Always include focus ring: `focus:ring-2 focus:ring-primary focus:ring-offset-2`
-
-**Cards:**
-- White bg, 1px #E4DBFF border, 16px radius, 24px padding
-- Hover: translate-y(-4px) + subtle shadow
-- Glass cards (on dark): rgba(255,255,255,0.08) bg, backdrop-blur(16px), 1px rgba(255,255,255,0.15) border
-
-**Tags/Badges:**
-- #E4DBFF bg, #6E33B1 text, 20px pill radius, 4px 12px padding
-- Success variant: rgba(52,211,153,0.12) bg, #065F46 text
-
-**Inputs:**
-- #F5F3FA bg, 1px #E4DBFF border, 8px radius, 44px height
-- Focus: 1px #6E33B1 border, subtle ring
+Naming: components PascalCase, utilities camelCase, collection configs PascalCase, CSS kebab-case.
 
 ---
 
-## 4. CMS Architecture — Payload 3.0
+## 6. Git workflow
 
-### 4.1 Globals (Single-Instance Pages)
+### 🚫 Claude Code never runs git commands. 🚫
 
-| Slug | Purpose |
-|------|---------|
-| `site-settings` | Logo, favicon, social links, analytics IDs, SEO defaults |
-| `header` | Nav config, mega-menu items, CTA buttons |
-| `footer` | Footer columns, social links, newsletter config |
-| `home-page` | Homepage content (all sections as blocks) |
-| `platform-page` | Platform overview page |
-| `why-revnator` | Why Revnator page |
-| `pricing-page` | Pricing plans, toggle config, FAQ |
-| `support-page` | Support channels, knowledge base, FAQ |
+No `git add`, `commit`, `push`, `pull`, `merge`, `checkout`, `switch`, `branch`, `rebase`, `stash`, `reset`, `tag`, `remote`, or any other git command. Sabareesh runs all of them.
 
-### 4.2 Collections (Repeatable Content)
+When work is done, Claude Code:
+1. Lists every file it changed.
+2. Prints the commands for Sabareesh to run, with a Conventional Commits message (`feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `chore:`).
+3. Suggests the target branch but never switches.
+4. Reminds Sabareesh to check `git check-ignore -v .env.local` before committing.
 
-| Slug | Purpose |
-|------|---------|
-| `modules` | 9 platform module pages (Contacts, Accounts, Email, etc.) |
-| `use-cases` | 5 use case pages |
-| `resources` | Resource hub listing pages |
-| `resource-items` | Individual resources (ebooks, case studies, webinars, etc.) |
-| `blog-posts` | Blog articles |
-| `blog-categories` | Blog category taxonomy |
-| `doc-sections` | Docs top-level modules |
-| `doc-categories` | Docs feature categories (L2) |
-| `doc-pages` | Individual documentation pages |
-| `testimonials` | Customer testimonials |
-| `form-submissions` | Lead capture data |
-| `media` | All images and files (via R2) |
-| `users` | CMS admin users |
+If a git command is ever run by mistake, stop and tell Sabareesh straight away.
 
-### 4.3 Block System (Reusable Across All Pages)
-
-All page content uses a flexible `pageBlocks` array field with these block types:
-
-- `hero-block`
-- `feature-grid-block`
-- `feature-showcase-block`
-- `stats-block`
-- `testimonials-block`
-- `cta-block`
-- `faq-block`
-- `logo-cloud-block`
-- `comparison-table-block`
-- `rich-text-block`
-- `embed-block`
-- `form-block`
-- `integration-grid-block`
-- `pricing-table-block`
-- `case-study-block`
-
-Each block has its own TypeScript interface, React component, and Payload field definition. Blocks are the building blocks — adding a new block type requires creating all three.
-
-### 4.4 CMS Rules
-
-- **Every page is CMS-editable.** No hardcoded marketing content in React components.
-- **Schema changes require approval.** Always ask Sabareesh before modifying a collection or global field.
-- **New fields are always `required: false`.** Never break existing content by making a field mandatory.
-- **SEO fields on every collection and global.** Use the Payload SEO plugin for metaTitle, metaDescription, ogImage.
-- **Slugs are auto-generated from title but editable.** Always validate uniqueness.
-- **Soft delete only.** Add a `status` field (draft/published/archived) — never hard delete content.
+Branches: `feature/*`, `fix/*`, `chore/*` → `dev` → `qual` → `main`, through pull requests. Never push directly to `qual` or `main`; never force push. `main` deploys to production on Netlify.
 
 ---
 
-## 5. File Structure Conventions
+## 7. Database and migrations
 
-```
-revnator-website/
-├── src/
-│   ├── app/
-│   │   ├── (frontend)/             # Public website routes
-│   │   │   ├── page.tsx            # Homepage
-│   │   │   ├── platform/
-│   │   │   │   ├── page.tsx        # Platform overview
-│   │   │   │   └── [slug]/page.tsx # Module pages
-│   │   │   ├── use-cases/[slug]/page.tsx
-│   │   │   ├── pricing/page.tsx
-│   │   │   ├── why-revnator/page.tsx
-│   │   │   ├── blog/
-│   │   │   │   ├── page.tsx
-│   │   │   │   └── [slug]/page.tsx
-│   │   │   ├── resources/
-│   │   │   │   ├── page.tsx
-│   │   │   │   └── [type]/[slug]/page.tsx
-│   │   │   ├── docs/
-│   │   │   │   ├── page.tsx
-│   │   │   │   └── [...slug]/page.tsx
-│   │   │   ├── support/page.tsx
-│   │   │   └── layout.tsx          # Header + Footer wrapper
-│   │   ├── (payload)/              # Payload admin
-│   │   │   └── admin/[[...segments]]/page.tsx
-│   │   ├── api/                    # API routes (forms, revalidation)
-│   │   └── layout.tsx              # Root layout (html, body, fonts)
-│   ├── blocks/                     # Block components (one folder per block)
-│   │   ├── HeroBlock/
-│   │   ├── FeatureGridBlock/
-│   │   └── ...
-│   ├── components/                 # Shared UI components
-│   │   ├── ui/                     # Base primitives (Button, Card, Input)
-│   │   ├── Header/
-│   │   ├── Footer/
-│   │   ├── Navigation/
-│   │   └── ...
-│   ├── collections/                # Payload collection definitions
-│   │   ├── Modules.ts
-│   │   ├── BlogPosts.ts
-│   │   └── ...
-│   ├── globals/                    # Payload global definitions
-│   │   ├── SiteSettings.ts
-│   │   ├── HomePage.ts
-│   │   └── ...
-│   ├── lib/
-│   │   ├── payload.ts              # Payload client helpers
-│   │   ├── seo.ts                  # SEO utilities
-│   │   └── utils.ts                # cn(), formatDate(), etc.
-│   └── styles/
-│       └── globals.css
-├── public/
-│   ├── images/                     # Static assets (logo, favicon, OG defaults)
-│   └── fonts/                      # Not used — fonts via next/font/google
-├── payload.config.ts
-├── next.config.ts
-├── tailwind.config.ts
-├── tsconfig.json
-├── package.json
-├── .env.local                      # Never committed
-├── .gitignore
-└── CLAUDE.md                       # This file
+- `next dev` pushes schema changes automatically **only** when `PAYLOAD_DB_PUSH=true`, which is set only for a personal Neon branch. Never set it for the shared dev, qual or production branches.
+- Every schema change ships as a migration in `src/migrations/`: `npm run payload migrate:create <name>`. Review the generated SQL before handing it over.
+- The Netlify build runs `npm run migrate`: pending migrations, then a drift check. Drift fails the build.
+- `npm run seed:v2` refuses to run unless `PAYLOAD_DB_PUSH=true`. It creates or updates content by slug and can be run more than once.
+
+---
+
+## 8. SEO
+
+- Every page: title (60 characters), description (160), canonical URL, Open Graph image 1200 × 630, `summary_large_image` Twitter card.
+- Title template `%s | Revnator`; the home page sets its own full title.
+- Structured data: Organization on all pages, Article on blog posts, FAQPage where a FAQ block is present.
+- Sitemap by `next-sitemap` after build. Robots: dev and qual blocked, production open.
+- Images through `next/image` with alt text.
+
+---
+
+## 9. Performance and accessibility
+
+- Static generation with ISR (`revalidate = 3600`); Payload `afterChange` hooks call `revalidateTag()`.
+- No client-side fetching of marketing content.
+- Client components only for interaction and explainers; keep their JavaScript small.
+- Targets: LCP < 2.5s, CLS < 0.1, Lighthouse ≥ 95.
+- WCAG 2.2 AA: body text 7 : 1, secondary 4.5 : 1, controls 3 : 1, 44px touch targets, visible focus, landmarks, a skip link, full reduced-motion support.
+
+---
+
+## 10. Code quality
+
+- Explicit return types on exported functions.
+- Validate external input (forms, API bodies) on the server.
+- Comments explain why, not what. No commented-out code. TODOs link an issue.
+- Class strings: reuse `rv-` and `ws-` classes. Write new CSS in the matching `src/styles/` file. No inline styles except CSS custom properties that carry data (`style={{ '--i': n }}`).
+
+Before reporting a task complete, run:
+
+```bash
+npm run lint
+npx tsc --noEmit
 ```
 
-**File naming:**
-- React components: PascalCase (`HeroSection.tsx`)
-- Utilities/hooks: camelCase (`usePayload.ts`, `formatDate.ts`)
-- Payload configs: PascalCase matching the collection/global name
-- CSS files: kebab-case (`globals.css`)
+and load the changed pages from the dev server. Report what was checked and what was not.
 
 ---
 
-## 6. Git Workflow — Strict
+## 11. Commands
 
-### 6.1 Branches
-
-```
-main      ← production (deploys to revnator.com)
-  ↑
-qual      ← staging/QA environment
-  ↑
-dev       ← active development (feature branches merge here first)
-  ↑
-feature/* ← individual features
-fix/*     ← bug fixes
-chore/*   ← tooling, refactors, non-feature work
+```bash
+npm run dev                         # dev server on :3000
+npm run build                       # production build (runs next-sitemap after)
+npm run lint                        # ESLint
+npx tsc --noEmit                    # type check
+npm run generate:types              # regenerate src/payload-types.ts
+npm run generate:importmap          # after adding admin components
+npm run payload migrate:create <n>  # new migration
+npm run migrate                     # run migrations and check drift
+npm run migrate:check               # drift check only
+npm run seed:v2                     # load v2 content (personal branch only)
 ```
 
-### 6.2 Rules — CRITICAL
-
-**🚫 CLAUDE CODE MUST NEVER RUN ANY GIT COMMANDS. EVER. 🚫**
-
-Sabareesh handles ALL git operations manually. This is non-negotiable.
-
-This includes, but is not limited to:
-- `git init`
-- `git add`
-- `git commit`
-- `git push`
-- `git pull`
-- `git merge`
-- `git checkout` (no branch switching, no new branches)
-- `git branch`
-- `git rebase`
-- `git stash`
-- `git reset`
-- `git tag`
-- `git remote`
-- Any other git command
-
-**What Claude Code MUST do instead:**
-
-1. **When work is complete**, tell Sabareesh in plain text what commands to run, formatted like this:
-   ```
-   Ready to commit. From the project root, run:
-   git add [files]
-   git commit -m "feat: description"
-   git checkout dev
-   git merge feature/branch-name
-   ```
-2. **Never execute** those commands yourself — just display them.
-3. **Suggest the commit message** using Conventional Commits format:
-   - `feat: add homepage hero section`
-   - `fix: resolve CMS slug validation bug`
-   - `chore: update dependencies`
-   - `docs: update CLAUDE.md architecture section`
-   - `style: adjust button hover states`
-   - `refactor: extract shared form logic`
-4. **Suggest which branch to target** but don't execute the switch.
-5. **Always remind to verify `.env.local` is ignored** with `git check-ignore -v .env.local` before committing.
-
-**Branch strategy (for Sabareesh's reference, Claude Code executes nothing):**
-- Work happens on feature branches: `feature/[name]`, `fix/[name]`, `chore/[name]`
-- Feature branches merge into `dev` via PR
-- `dev` merges into `qual` when stable
-- `qual` merges into `main` after QA approval
-- Never push directly to `main` or `qual`
-- Never force push
-- Always run git commands from the project root:
-  `D:\9. Developments\6. Revnator Website\revnator-website`
-
-**If Claude Code ever runs a git command by mistake, immediately stop and alert Sabareesh.** Assume the action was wrong and wait for instructions on how to recover.
-
-### 6.3 Pull Request Flow (Sabareesh executes, Claude Code never)
-
-1. **Claude Code writes code on the local filesystem only** — no git commands
-2. **Claude Code reports what changed** when work is complete
-3. **Sabareesh reviews the changes** and runs git commands manually:
-   - Create feature branch from `dev`: `git checkout -b feature/homepage dev`
-   - Stage and commit: `git add .` then `git commit -m "..."`
-   - Push to remote: `git push origin feature/homepage`
-4. **Sabareesh opens PR** into `dev` on GitHub
-5. **Sabareesh reviews and merges** the PR
-6. When `dev` is stable, Sabareesh opens PR from `dev` → `qual`
-7. QA on qual → when approved, PR from `qual` → `main`
-8. `main` auto-deploys to production via Netlify
-
-**Claude Code's role ends at "code written on local filesystem."**
-**Everything after that is manual.**
+Git commands are for Sabareesh only (section 6).
 
 ---
 
-## 7. SEO Requirements — Every Page, No Exceptions
-
-- **Meta tags:** Title (max 60 chars), description (max 160 chars), canonical URL
-- **Open Graph:** og:title, og:description, og:image (1200×630), og:type
-- **Twitter Card:** summary_large_image
-- **Structured data:** Organization schema on all pages, Article schema on blog posts, FAQ schema where applicable
-- **Sitemap:** Auto-generated via next-sitemap, updates on build
-- **Robots.txt:** Proper directives per environment (dev/qual blocked from indexing, prod open)
-- **Core Web Vitals targets:**
-  - LCP < 2.5s
-  - FID < 100ms
-  - CLS < 0.1
-  - Lighthouse score ≥ 95 across all categories
-- **Images:** Always use next/image, always have alt text, lazy load below the fold
-- **Internal linking:** Module pages link to related modules, blog posts link to relevant docs
-
----
-
-## 8. Performance Rules
-
-- **Server components by default.** Add `"use client"` only when interactivity demands it (forms, toggles, dropdowns).
-- **Static generation (SSG)** for marketing pages whenever possible. Use ISR with 60s revalidation for blog and resources.
-- **Dynamic rendering** only for the admin panel and form submission endpoints.
-- **Code splitting per route.** Next.js handles this — don't fight it.
-- **Initial JS bundle < 100KB gzipped.** Check with `@next/bundle-analyzer`.
-- **Images optimized at upload time.** Cloudflare R2 serves them; Next.js Image component handles responsive sizing.
-- **No client-side data fetching for marketing content.** All content comes from Payload at build/revalidate time.
-- **Lazy load heavy components** below the fold (testimonial carousels, video embeds).
-
----
-
-## 9. Code Quality Rules
-
-### 9.1 TypeScript
-- Strict mode ON
-- No `any` — use `unknown` and narrow
-- Explicit return types on all exported functions
-- Use Zod for runtime validation of external data (forms, API responses)
-
-### 9.2 React
-- Server components by default
-- Named exports only
-- Props interfaces co-located with components
-- Destructure props in the function signature
-- No prop drilling beyond 2 levels — use context or composition
-
-### 9.3 Tailwind
-- Use `cn()` utility (from clsx + tailwind-merge) for conditional classes
-- No arbitrary values like `w-[347px]` unless absolutely necessary
-- Extract repeated class strings into component variants
-- Mobile-first responsive classes (`md:`, `lg:` modifiers)
-
-### 9.4 Comments
-- Comment WHY, not WHAT
-- Document non-obvious business logic
-- No commented-out code in commits
-- TODO comments must include a GitHub issue link
-
----
-
-## 10. What Claude Code Should and Should Not Do
-
-### ✅ DO
-
-- Read this CLAUDE.md at the start of every new conversation
-- Ask before making architectural decisions
-- Show the plan before executing complex changes
-- Verify file paths before editing (use absolute paths when possible)
-- Run `npm run lint` and `npm run typecheck` before reporting completion
-- Test in the browser after changes (or describe what to test)
-- Report every file changed at the end of a task
-- Use the Figma reference project as a visual guide, not a code source
-- Match colors, spacing, and typography exactly to this CLAUDE.md
-
-### ❌ DO NOT
-
-- **🚫 RUN ANY GIT COMMANDS. EVER.** Sabareesh handles all git manually. See Section 6.2.
-- Modify files in the Figma reference project (`Revnator Website Figma`)
-- Install packages without approval
-- Create new collections or globals without approval
-- Make schema changes without approval
-- Touch `.env.local` in git (not that you're running git anyway)
-- Use colors or fonts outside the official palette
-- Hardcode marketing content in React components
-- Use `any` types
-- Default export components
-- Add state management libraries
-- Fight Next.js patterns (App Router, server components, caching)
-- Assume context — always confirm before making assumptions
-
----
-
-## 11. Known Challenges and Precedents
-
-- **Figma reference is a Vite SPA.** Not reusable as code. Use only as visual reference.
-- **App database is separate.** Website has its own Neon Postgres project.
-- **Two GitHub accounts.** Repo owned by `revnator`, pushes from `sabareeshsr` (collaborator).
-- **Domain not yet configured.** Production URL will eventually be `revnator.com`; dev/qual use Netlify preview URLs.
-- **Logo not yet finalized.** Placeholder in use; real logo to be added later.
-
----
-
-## 12. Environment Variables Required
+## 12. Environment variables
 
 ```
-# Database
-DATABASE_URI=postgresql://...
+DATABASE_URI=            # Neon connection string
 PAYLOAD_SECRET=
-
-# Cloudflare R2
+PAYLOAD_DB_PUSH=         # true only on a personal branch
 CLOUDFLARE_R2_ACCESS_KEY_ID=
 CLOUDFLARE_R2_SECRET_ACCESS_KEY=
 CLOUDFLARE_R2_BUCKET=revnator-website
 CLOUDFLARE_R2_ENDPOINT=
 CLOUDFLARE_R2_ACCOUNT_ID=
-
-# Next.js
+CLOUDFLARE_R2_PUBLIC_URL=
 NEXT_PUBLIC_SERVER_URL=http://localhost:3000
-
-# Future additions
-RESEND_API_KEY=           # For form notifications (not yet configured)
-NEXT_PUBLIC_PLAUSIBLE_DOMAIN=  # For analytics (not yet configured)
-REVALIDATION_SECRET=      # For ISR revalidation (generate when needed)
+CRON_SECRET=
+PREVIEW_SECRET=
+RESEND_API_KEY=          # not yet configured
+NEXT_PUBLIC_PLAUSIBLE_DOMAIN=  # not yet configured
 ```
 
----
-
-## 13. Deployment Targets
-
-| Environment | Branch | URL | Purpose |
-|-------------|--------|-----|---------|
-| Development | dev | dev--revnator.netlify.app | Active work, unstable |
-| Quality | qual | qual--revnator.netlify.app | QA testing, pre-production |
-| Production | main | revnator.com | Live marketing site |
-
-All three environments deploy automatically via Netlify on push.
-Only `main` uses the production Neon database branch.
+`.env.local` is never committed. `.env.example` lists the names.
 
 ---
 
-## 14. Useful Commands
+## 13. Environments
 
-### For Claude Code to Run
+| Environment | Branch | URL |
+|---|---|---|
+| Development | dev | dev--revnator.netlify.app |
+| Quality | qual | qual--revnator.netlify.app |
+| Production | main | revnator.com |
 
-```bash
-# Development
-npm run dev                    # Start dev server (localhost:3000)
-npm run build                  # Production build
-npm run start                  # Start production build locally
-
-# Quality
-npm run lint                   # ESLint
-npm run typecheck              # TypeScript check
-
-# Payload
-npm run payload migrate        # Run pending migrations
-npm run payload migrate:create # Create a new migration
-npm run payload generate:types # Regenerate payload-types.ts
-```
-
-### For Sabareesh to Run Manually (Claude Code: DO NOT RUN THESE)
-
-```bash
-# Git — always from project root
-git status
-git checkout -b feature/name dev
-git add .
-git commit -m "feat: description"
-git push origin feature/name
-
-# Verify .env.local never leaks
-git check-ignore -v .env.local
-```
-
-**Reminder: Claude Code executes none of the git commands above.**
-It only suggests them in plain text when work is complete.
+Only `main` uses the production Neon branch.
 
 ---
 
-## 15. When in Doubt
+## 14. Open items
 
-- **Ask before assuming.**
-- **Match the Figma reference visually** but rebuild cleanly.
-- **Follow the design system exactly.**
-- **Server components first, client components only when necessary.**
-- **Every marketing content change goes through the CMS.**
-- **Every schema change goes through Sabareesh.**
+- The product app URL is not confirmed, so the site has no "Log in" link to the app yet.
+- No application screenshots exist yet. Module pages have a screenshot slot (Modules → Screenshots) that stays hidden in production until images are uploaded.
+- The header and footer still come from `components/site/shell.ts`; moving them to the Header and Footer globals is planned.
+- Blog posts, doc pages and news from the v1 seeds have had the editorial and positioning pass (`npm run editorial:v2`, rules in `src/scripts/editorial-text.ts` and `positioning-text.ts`) on the personal branch only. Dev, qual and production still hold the v1 text and need a reviewed migration. The eight "sales operating system" posts moved to new slugs; the old slugs redirect (`redirects.ts`).
 
----
+## 15. When in doubt
 
-*Last updated: April 9, 2026*
-*This file is version-controlled. Update it whenever architecture, design, or workflow decisions change.*
+Ask before assuming. Follow `PRODUCT.md` for words and `DESIGN.md` for looks. Server components first. Marketing copy through the CMS. Schema changes through Sabareesh.
+
+*Last updated: 27 December 2026.*

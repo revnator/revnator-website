@@ -11,7 +11,9 @@ import { revalidateWhitepaper, revalidateWhitepaperDelete } from './hooks/revali
 export const Whitepapers: CollectionConfig = {
   slug: 'whitepapers',
   admin: {
-    group: 'Resources',
+    group: 'Legacy (v1)',
+    // Replaced by the Resources collection; kept until a clean-up migration removes it.
+    hidden: true,
     useAsTitle: 'title',
     defaultColumns: ['title', 'status', 'pages', 'updatedAt'],
   },

@@ -1,0 +1,107 @@
+[
+ {
+  "slug": "crm",
+  "path": "/use-cases/crm",
+  "name": "CRM",
+  "icon": "contacts",
+  "eyebrow": "Use case · CRM",
+  "title": "A CRM sellers want to use",
+  "lead": "Contact management built for speed rather than for admins. Records fill themselves in, and you add fields only when you need them.",
+  "problemsTitle": "Why sellers avoid their CRM",
+  "problems": [
+   { "title": "Too much data entry", "text": "Time spent typing into records is time not spent with buyers." },
+   { "title": "Too many fields", "text": "Dozens of fields per contact, many of them required, built for reporting rather than selling." },
+   { "title": "Too expensive", "text": "Enterprise CRMs charge per seat for features most teams never open." }
+  ],
+  "sections": [
+   { "eyebrow": "Fast", "title": "Records in seconds, not minutes", "text": "Sensible defaults and automatic fill-in.", "points": ["Fields suggested as you type", "Bulk edit and update", "CSV import with column mapping", "Contacts and accounts linked automatically"] },
+   { "eyebrow": "Simple", "title": "Only the fields that matter", "text": "Start with a clean record and add custom fields as you grow.", "points": ["Clean default fields", "Custom fields of any type", "Lead statuses in your own order", "Field-level permissions"] }
+  ],
+  "features": ["contacts", "accounts", "pipeline"],
+  "closing": "Try a CRM that works with you"
+ },
+ {
+  "slug": "lead-generation",
+  "path": "/use-cases/lead-generation",
+  "name": "Lead generation",
+  "icon": "forms",
+  "eyebrow": "Use case · Lead generation",
+  "title": "Capture, follow up and convert leads in one place",
+  "lead": "Forms, sequences and pipeline joined end to end, so no lead waits in an inbox or a spreadsheet.",
+  "problemsTitle": "Where lead generation breaks down",
+  "problems": [
+   { "title": "Leads in too many places", "text": "Website forms, LinkedIn, events and referrals all land somewhere different." },
+   { "title": "Slow follow-up", "text": "Hours pass between capture and first contact, and interest fades." },
+   { "title": "No attribution", "text": "Nobody can say which campaigns produce revenue and which only produce leads." }
+  ],
+  "sections": [
+   { "eyebrow": "Capture", "title": "Every lead source, one list", "text": "Forms, imports and manual entry all create the same kind of record.", "points": ["Embedded forms that route themselves", "CSV import that removes duplicates", "Quick-add from anywhere", "Lead source on every contact"] },
+   { "eyebrow": "Convert", "title": "From lead to deal, quickly", "text": "Sequences start on capture and qualified leads become deals.", "points": ["Enrol in a sequence on capture", "Lead scoring and qualification", "Hand-off to the pipeline", "Revenue traced back to its source"] }
+  ],
+  "features": ["forms", "outreach", "contacts"],
+  "closing": "Stop losing leads"
+ },
+ {
+  "slug": "prospect-and-manage",
+  "path": "/use-cases/prospect-and-manage",
+  "name": "Prospecting and accounts",
+  "icon": "accounts",
+  "eyebrow": "Use case · Prospecting and accounts",
+  "title": "Find prospects, manage accounts, grow revenue",
+  "lead": "From the first cold email to expansion and renewal, manage the whole life of each business relationship on one record.",
+  "problemsTitle": "The gap between prospecting and accounts",
+  "problems": [
+   { "title": "Manual research", "text": "Hours on LinkedIn and search engines to find the right people." },
+   { "title": "Prospects and accounts apart", "text": "Prospects live in one tool and customers in another, with nothing linking them." },
+   { "title": "Missed expansion", "text": "Existing customers could buy more, but nobody is watching for the signal." }
+  ],
+  "sections": [
+   { "eyebrow": "Prospect", "title": "Reach the right people", "text": "Find, qualify and contact the people who matter.", "points": ["Enrichment with your own provider keys", "Target lists", "Email, LinkedIn and call steps", "Lead scoring"] },
+   { "eyebrow": "Manage", "title": "The whole account, start to renewal", "text": "From the first deal to expansion.", "points": ["Every contact, deal and task on the account", "Health score and risk level", "Written account summaries", "Account fields for tiers and territories"] }
+  ],
+  "features": ["accounts", "contacts", "outreach"],
+  "closing": "Run the whole account lifecycle in one place"
+ },
+ {
+  "slug": "forecast-and-plan",
+  "path": "/use-cases/forecast-and-plan",
+  "name": "Forecasting",
+  "icon": "forecast",
+  "eyebrow": "Use case · Forecasting",
+  "title": "Know your number before the quarter ends",
+  "lead": "A weighted forecast and revenue projection built from live deal data, so the number you report is the number in the pipeline.",
+  "problemsTitle": "Why forecasts miss",
+  "problems": [
+   { "title": "Spreadsheet forecasts", "text": "Managers rebuild the forecast from CRM exports every week." },
+   { "title": "Gut feel", "text": "A deal that is 'looking good' in the meeting looks different in the data." },
+   { "title": "Quarter-end surprises", "text": "Deals that were closing this month slip, quarter after quarter." }
+  ],
+  "sections": [
+   { "eyebrow": "Forecast", "title": "A forecast from the data", "text": "Weighted by stage probability and each deal's score.", "points": ["Pipeline weighted by stage probability", "Win score and risk on every deal", "A six-month projection", "Deals that need attention, listed"] },
+   { "eyebrow": "Plan", "title": "Plan from the same numbers", "text": "Leadership and sellers read the same dashboards.", "points": ["Forecast against target, by team and month", "Revenue won by month", "Stage conversion and win/loss", "Reports exported or printed for reviews"] }
+  ],
+  "features": ["pipeline", "reports", "revenue-intelligence"],
+  "closing": "Forecast with confidence"
+ },
+ {
+  "slug": "sales-operations",
+  "path": "/use-cases/sales-operations",
+  "name": "Sales operations",
+  "icon": "workflow",
+  "eyebrow": "Use case · Sales operations",
+  "title": "Run sales operations from one workspace",
+  "lead": "Daily work, tasks, missions and team coordination in one place, tied to the contacts, deals and calendar they belong to.",
+  "problemsTitle": "What sales operations teams struggle with",
+  "problems": [
+   { "title": "Tasks tracked by hand", "text": "Follow-ups are forgotten and managers can't see who is doing what." },
+   { "title": "Disconnected tools", "text": "Tasks in one app, pipeline in a sheet, calendar somewhere else, and none of them share data." },
+   { "title": "No visibility", "text": "Leadership has no live view of daily activity." }
+  ],
+  "sections": [
+   { "eyebrow": "Tasks", "title": "Every task in one place", "text": "Tasks linked to the contacts, deals and calendar they belong to.", "points": ["Tasks linked to contacts and deals", "List, board and calendar views", "Reminders and follow-ups", "Assignment with a clear owner"] },
+   { "eyebrow": "Missions", "title": "Playbooks that scale", "text": "Mission templates for common plays, such as outreach, account penetration and ABM.", "points": ["Five mission templates", "Eight tasks created per template", "Progress across the team", "On track, at risk or blocked, at a glance"] }
+  ],
+  "features": ["sales-ops", "calendar", "chat"],
+  "closing": "Take control of sales operations"
+ }
+]

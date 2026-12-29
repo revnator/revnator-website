@@ -153,6 +153,12 @@ export const LegalDocuments: CollectionConfig = {
       ],
     },
     {
+      name: 'order',
+      type: 'number',
+      defaultValue: 0,
+      admin: { position: 'sidebar', description: 'Order on the legal hub and in the sidebar. Lower numbers appear first.' },
+    },
+    {
       name: 'slug',
       type: 'text',
       required: true,

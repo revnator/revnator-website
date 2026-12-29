@@ -1,182 +1,189 @@
-import { notFound } from 'next/navigation'
-import Link from 'next/link'
 import type { Metadata } from 'next'
-import { unstable_cache } from 'next/cache'
-import { getPayload } from 'payload'
-import config from '@payload-config'
-import type { BlogPost } from '@/payload-types'
-import { getImageUrl, getImageAlt } from '@/lib/getImageUrl'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+
+import { PostCard, PostMeta, categoryName } from '@/components/site/blog/PostCard'
+import { Cta } from '@/components/site/Cta'
+import { Icon } from '@/components/site/Icon'
+import { Unavailable } from '@/components/site/pages/BlockPage'
+import { Prose, tocOf } from '@/components/site/Prose'
+import { getShellActions } from '@/lib/v2/shell'
+import { getImageUrl } from '@/lib/getImageUrl'
 import { getOgImageUrl } from '@/lib/getOgImageUrl'
+import { NOT_FOUND_METADATA, pageMetadata } from '@/lib/v2/seo'
+import { getBlogPost, getPostList, relatedPosts } from '@/lib/v2/blog'
+import { getBlogText } from '@/lib/v2/blogDocsText'
+import type { BlogPost } from '@/payload-types'
+import { getServerSideURL } from '@/utilities/getURL'
+import { rethrowRenderError } from '@/utilities/rethrowRenderError'
 
-import { BlogPostHeader } from '@/components/sections/BlogPostHeader'
-import { RichText } from '@payloadcms/richtext-lexical/react'
-import { BlogPostFooter } from '@/components/sections/BlogPostFooter'
-import { RelatedPosts } from '@/components/sections/RelatedPosts'
-import type { BlogPostCard } from '@/components/sections/_blog/types'
+export const revalidate = 3600
 
-function formatDate(dateString: string): string {
-  const date = new Date(dateString)
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+// Posts render on first request and are then cached (ISR).
+export async function generateStaticParams() {
+  return []
 }
 
-function toCard(doc: BlogPost): BlogPostCard {
-  const cat = typeof doc.category === 'object' ? doc.category : null
-  const imgUrl = getImageUrl(doc.featuredImage, 'blogFeatured')
-  return {
-    id: doc.id,
-    slug: doc.slug,
-    title: doc.title,
-    excerpt: doc.excerpt,
-    category: cat?.name ?? '',
-    date: formatDate(doc.publishedDate),
-    readTime: doc.readTime ?? '5 min read',
-    author: {
-      name: doc.authorName,
-      initials: doc.authorInitials,
-      bio: doc.authorBio ?? '',
-    },
-    tags: (doc.tags ?? []).map((t) => t.text),
-    featuredImage: imgUrl
-      ? { url: imgUrl, alt: getImageAlt(doc.featuredImage, doc.title) }
-      : null,
-  }
-}
+type Params = { params: Promise<{ slug: string }> }
 
-const getBlogPostBySlug = (slug: string) =>
-  unstable_cache(
-    async () => {
-      const payload = await getPayload({ config })
-      const result = await payload.find({
-        collection: 'blog-posts',
-        where: {
-          slug: { equals: slug },
-          status: { equals: 'published' },
-        },
-        limit: 1,
-        depth: 2,
-      })
-      return (result.docs[0] as BlogPost | undefined) ?? null
-    },
-    [`blog-post-${slug}`],
-    { tags: [`blog-post-${slug}`] },
-  )
-
-async function getRelatedPosts(post: BlogPost): Promise<BlogPostCard[]> {
-  const payload = await getPayload({ config })
-
-  // Use manually linked related posts if available
-  if (post.relatedPosts && post.relatedPosts.length > 0) {
-    const populated = post.relatedPosts.filter(
-      (rp): rp is BlogPost => typeof rp === 'object',
-    )
-    if (populated.length > 0) {
-      return populated.slice(0, 3).map(toCard)
-    }
-  }
-
-  // Fallback: 3 recent posts from the same category
-  const categoryId =
-    typeof post.category === 'object' ? post.category.id : post.category
-  const result = await payload.find({
-    collection: 'blog-posts',
-    where: {
-      status: { equals: 'published' },
-      id: { not_equals: post.id },
-      category: { equals: categoryId },
-    },
-    sort: '-publishedDate',
-    limit: 3,
-    depth: 1,
-  })
-
-  if (result.docs.length >= 3) {
-    return result.docs.map(toCard)
-  }
-
-  // If not enough from same category, fill with recent posts
-  const filler = await payload.find({
-    collection: 'blog-posts',
-    where: {
-      status: { equals: 'published' },
-      id: { not_equals: post.id },
-    },
-    sort: '-publishedDate',
-    limit: 3,
-    depth: 1,
-  })
-
-  return filler.docs.map(toCard)
-}
-
-export const dynamic = 'force-dynamic'
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
   try {
     const { slug } = await params
-    const postDoc = await getBlogPostBySlug(slug)()
-    if (!postDoc) return {}
-
-    const title = postDoc.meta?.title ?? `${postDoc.title} | Revnator Blog`
-    const description = postDoc.meta?.description ?? postDoc.excerpt
-
-    // OG image: meta image > featured image > site default (from layout)
-    const ogImageUrl =
-      getOgImageUrl(postDoc.meta?.image) || getOgImageUrl(postDoc.featuredImage)
-
-    return {
+    const p = await getBlogPost(slug)
+    if (!p) return NOT_FOUND_METADATA
+    const title = p.meta?.title || p.title
+    const description = p.meta?.description || p.excerpt
+    const og = getOgImageUrl(p.meta?.image) || getOgImageUrl(p.featuredImage)
+    return pageMetadata({
       title,
       description,
-      openGraph: {
-        title,
-        description,
-        images: ogImageUrl ? [{ url: ogImageUrl }] : undefined,
-      },
-    }
+      path: `/blog/${p.slug}`,
+      image: og,
+      type: 'article',
+      publishedTime: p.publishedDate,
+    })
   } catch {
-    return { title: 'Revnator', description: 'The sales OS for closers' }
+    return {}
   }
 }
 
-export default async function BlogPostPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>
-}): Promise<React.ReactElement> {
+const initials = (p: BlogPost) =>
+  p.authorInitials ||
+  p.authorName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join('')
+
+export default async function BlogPostPage({ params }: Params) {
+  const { slug } = await params
+  let post: BlogPost | null
+  let all: Awaited<ReturnType<typeof getPostList>>
   try {
-    const { slug } = await params
-    const postDoc = await getBlogPostBySlug(slug)()
+    ;[post, all] = await Promise.all([getBlogPost(slug), getPostList()])
+  } catch (error) {
+    rethrowRenderError(error)
+    console.error('Failed to render a blog post:', error)
+    return <Unavailable />
+  }
+  if (!post) notFound()
 
-    if (!postDoc) notFound()
+  const toc = tocOf(post.body)
+  const more = relatedPosts(post, all)
+  // The in-post box uses the header's quieter button (the demo), or the main
+  // one when the second button is switched off.
+  const [actions, { text: t }] = await Promise.all([getShellActions(), getBlogText()])
+  const boxAction = actions.secondary ?? actions.primary
+  const cat = typeof post.category === 'object' ? post.category : null
+  const site = getServerSideURL()
+  const image = getImageUrl(post.featuredImage, 'blogFeatured')
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.excerpt,
+    datePublished: post.publishedDate,
+    dateModified: post.updatedAt,
+    author: { '@type': 'Person', name: post.authorName },
+    publisher: { '@type': 'Organization', name: 'Revnator' },
+    mainEntityOfPage: `${site}/blog/${post.slug}`,
+    ...(image ? { image } : {}),
+  }
 
-    const postCard = toCard(postDoc)
-    const relatedPosts = await getRelatedPosts(postDoc)
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }}
+      />
+      <article className="ws-article">
+        <header className="ws-article__head">
+          <div className="ws-wrap">
+            <nav className="ws-crumbs" aria-label="Breadcrumb">
+              <ol>
+                <li>
+                  <Link href="/blog">{t.crumbLabel}</Link>
+                </li>
+                {cat && (
+                  <li>
+                    <Link href={`/blog/category/${cat.slug}`}>{categoryName(post)}</Link>
+                  </li>
+                )}
+              </ol>
+            </nav>
+            <h1 className="ws-h1">{post.title}</h1>
+            <p className="ws-lead">{post.excerpt}</p>
+            <p className="ws-article__meta">
+              <span className="rv-avatar rv-avatar--s" aria-hidden="true">
+                {initials(post)}
+              </span>
+              <span>{post.authorName}</span>
+              <span aria-hidden="true">·</span>
+              <PostMeta p={post} />
+            </p>
+          </div>
+        </header>
+        <div className="ws-wrap ws-article__body">
+          {toc.length > 2 && (
+            <aside className="ws-toc" aria-labelledby="toc-title">
+              <p id="toc-title" className="ws-eyebrow">
+                {t.tocLabel}
+              </p>
+              <ol>
+                {toc.map((t) => (
+                  <li key={t.id}>
+                    <a href={`#${t.id}`}>{t.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </aside>
+          )}
+          <div>
+            <Prose data={post.body} />
+            {(post.tags ?? []).length > 0 && (
+              <ul className="ws-tags" aria-label="Tags">
+                {(post.tags ?? []).map((t) => (
+                  <li key={t.id ?? t.text} className="rv-tag">
+                    {t.text}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <aside className="ws-article__cta ws-field ws-field--section" aria-label={t.boxTitle}>
+              <p className="ws-h3">{t.boxTitle}</p>
+              <p className="ws-body">{t.boxText}</p>
+              <div className="ws-actions">
+                <Cta href={boxAction.href} kind="light" size="m">
+                  {boxAction.label}
+                </Cta>
+                <Cta href={t.boxLinkHref} kind="outline-light" size="m">
+                  {t.boxLinkLabel}
+                </Cta>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </article>
 
-    return (
-      <main>
-        <BlogPostHeader post={postCard} />
-        <section className="bg-white pt-8 pb-12">
-          <div className="blog-prose mx-auto max-w-prose-narrow px-6 md:px-12">
-            <RichText data={postDoc.body} />
+      {more.length > 0 && (
+        <section className="ws-section ws-section--sunken" aria-labelledby="related-title">
+          <div className="ws-wrap">
+            <div className="ws-head ws-head--split">
+              <h2 id="related-title" className="ws-h2">
+                {t.relatedTitle}
+              </h2>
+              <Link className="ws-more" href="/blog">
+                {t.allArticlesLabel} <Icon name="arrow-right" size={16} />
+              </Link>
+            </div>
+            <div className="ws-posts">
+              {more.map((o) => (
+                <PostCard key={o.slug} p={o} level={3} />
+              ))}
+            </div>
           </div>
         </section>
-        <BlogPostFooter post={postCard} />
-        <RelatedPosts posts={relatedPosts} />
-      </main>
-    )
-  } catch (error) {
-    console.error('Failed to render blog post:', error)
-    return (
-      <main className="min-h-[60vh] flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="font-heading text-2xl font-bold text-dark">Page temporarily unavailable</h1>
-          <p className="mt-4 font-body text-muted">Please try again in a moment.</p>
-          <Link href="/" className="mt-6 inline-block font-body text-sm font-semibold text-primary hover:underline">Go to homepage</Link>
-        </div>
-      </main>
-    )
-  }
+      )}
+    </>
+  )
 }

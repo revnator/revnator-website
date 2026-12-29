@@ -10,7 +10,9 @@ import { revalidateNewsPage } from './hooks/revalidateNewsPage'
 export const NewsPage: GlobalConfig = {
   slug: 'news-page',
   admin: {
-    group: 'Pages',
+    // v1 page settings. The site reads the Pages collection now; the data is kept until a clean-up migration removes it.
+    group: 'Legacy (v1)',
+    hidden: true,
   },
   access: {
     read: () => true,

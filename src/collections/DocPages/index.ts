@@ -118,6 +118,24 @@ export const DocPages: CollectionConfig = {
                 description: "Link shown as 'Next' at the bottom of the page",
               },
             },
+            {
+              name: 'startHere',
+              label: 'Show under "Start here" on the documentation home',
+              type: 'checkbox',
+              defaultValue: false,
+              admin: {
+                description: 'Up to three pages are shown, in section then page order.',
+              },
+            },
+            {
+              name: 'summary',
+              type: 'textarea',
+              admin: {
+                rows: 2,
+                description: 'One sentence shown on the "Start here" card.',
+                condition: (_, siblingData) => Boolean(siblingData?.startHere),
+              },
+            },
           ],
         },
         {
